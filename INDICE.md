@@ -8,6 +8,7 @@ dijo cada día concreto. No borres carpetas viejas.
 
 | copia | señales | resultados |
 |---|---:|---:|
+| 2026-11-29 | 296 | 290 |
 | 2026-11-22 | 266 | 261 |
 | 2026-11-15 | 240 | 239 |
 | 2026-11-08 | 214 | 205 |
