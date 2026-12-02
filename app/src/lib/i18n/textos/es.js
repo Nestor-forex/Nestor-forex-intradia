@@ -308,6 +308,37 @@ export default {
     err_noSeGuardo: 'No se pudo guardar. Prueba otra vez.',
   },
 
+  // El recorrido de bienvenida (2026-12-02): unas pocas pantallas la primera vez.
+  // Ver `src/lib/recorrido.js`. Los nombres de las pestañas se LEEN de `nav.*`.
+  recorrido: {
+    deTotal: ({ n, total }) => `${n} de ${total}`,
+    saltar: `Saltar`,
+    atras: `Atrás`,
+    siguiente: `Siguiente`,
+    terminar: `Cerrar y empezar`,
+    irPerfil: `Poner mi perfil de riesgo`,
+    irPasos: ({ pasos }) => `Empezar el “${pasos}”`,
+    irCurso: `Abrir el curso`,
+    verOtraVez: `Ver otra vez la bienvenida`,
+    bienvenidaT: ({ app }) => `Te damos la bienvenida a ${app}`,
+    bienvenidaX: `Esta app reúne en un solo sitio lo que te llevaría una hora de mirar gráficos: qué divisas están fuertes y cuáles débiles, qué noticias vienen y cuánto cuesta abrir y mantener una operación. Es información para ahorrarte tiempo.`,
+    noSenalesT: `Lo primero: esto no son señales`,
+    noSenalesX: ({ liston }) => `Las direcciones, el Stop-loss y el Take-profit que vas a ver son experimentos: reglas que la app anota cada día y resuelve con precios reales para saber si funcionan. Mientras no lleguen a ${liston} operaciones reales, su número no significa nada. No las copies: la decisión siempre es tuya.`,
+    pestanasT: `Las pestañas de abajo`,
+    pestBarrido: `cómo está el mercado hoy`,
+    pestAnalizar: `armas tu operación con las herramientas de la app`,
+    pestDiario: `lo que tú operas`,
+    pestHistorial: `cómo van los experimentos`,
+    pestRiesgo: `tu perfil y la calculadora`,
+    pestAvisos: `los avisos que tú programas`,
+    perfilT: `Primero, tu perfil de riesgo`,
+    perfilX: ({ riesgo }) => `En la pestaña “${riesgo}” pones tu capital y cuánto quieres arriesgar en cada operación. Con eso la app calcula el lote y te avisa cuando llegas a tu freno del día. Tarda un minuto.`,
+    pasosT: `Si no sabes por dónde empezar`,
+    pasosX: ({ pasos, barrido }) => `Arriba del “${barrido}” está el “${pasos}”: te lleva por las herramientas en el orden en que se usan, desde la fuerza de las divisas hasta una operación armada. No elige por ti: el par y la dirección los pones tú.`,
+    cursoT: `Y el curso, siempre a mano`,
+    cursoX: ({ curso }) => `El botón “${curso}” de arriba abre lecciones cortas con video. Si algo de la app no se entiende, casi seguro hay una lección que lo explica.`,
+  },
+
   nav: {
     analizar: "Analizar",
     avisos: 'Avisos',

@@ -247,7 +247,7 @@ export function Leccion({ id, hecha, onTerminar, onSiguiente, onIr, t, muestra =
 // `web`: la página del curso para computador y tableta (curso.html). La lista de
 // módulos va a la izquierda y la lección a la derecha, con el ancho de lectura
 // acotado. En el teléfono no se pasa y todo va en una columna, como siempre.
-export default function Curso({ uid, ficha, onIr, web = false }) {
+export default function Curso({ uid, ficha, onIr, onRecorrido, web = false }) {
   const { t, idioma } = useIdioma()
   const curso = useCurso(uid, ficha)
   const [moduloId, setModuloId] = useState(null)
@@ -289,6 +289,12 @@ export default function Curso({ uid, ficha, onIr, web = false }) {
       {/* ⚠️ PRIMERO el aviso, antes de cualquier lección. */}
       <p style={{ ...TEXTO, fontSize: 12.5, color: 'var(--text-muted)' }}>{t('curso.aviso')}</p>
       {idioma !== 'es' && <p style={{ ...TEXTO, fontSize: 12.5, color: 'var(--amber)' }}>{t('curso.soloEspanol')}</p>}
+      {/* Volver a ver la bienvenida (2026-12-02): solo en la lista, no dentro de una lección. */}
+      {!web && onRecorrido && !modulo && !leccionId && !herramienta && (
+        <button type="button" className="btn-ghost" onClick={onRecorrido} style={{ alignSelf: 'flex-start' }}>
+          {t('recorrido.verOtraVez')}
+        </button>
+      )}
 
       {web ? (
         <div className="curso-web">

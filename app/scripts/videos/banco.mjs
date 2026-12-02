@@ -17,7 +17,9 @@ export const ALTO = 720
 // `reloj`: una fecha para fijar la hora del navegador. Solo la usan las escenas
 // del calendario, que se graban con la hora de la mañana del día de los datos
 // para que haya noticias por venir; el rótulo de esas escenas lo dice.
-export async function abrir(chromium, { datos, video, consulta = '', reloj = null }) {
+// `conRecorrido`: deja salir el recorrido de bienvenida. Por defecto NO sale,
+// porque taparía la pantalla en todos los videos.
+export async function abrir(chromium, { datos, video, consulta = '', reloj = null, conRecorrido = false, idioma = 'es' }) {
   const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' })
   const opciones = { viewport: { width: ANCHO, height: ALTO } }
   if (video) opciones.recordVideo = { dir: video, size: { width: ANCHO, height: ALTO } }
@@ -25,10 +27,11 @@ export async function abrir(chromium, { datos, video, consulta = '', reloj = nul
   // Las claves llevan el prefijo de ESTA app (nfs_ o nfi_): con el de la otra
   // la app arrancaría en inglés y con la tarjeta de primer arranque abierta.
   await ctx.addInitScript((c) => {
-    localStorage.setItem(c.idioma, 'es')
+    localStorage.setItem(c.idioma, c.lengua)
     localStorage.setItem(c.vista, 'vertical')
     localStorage.setItem(c.arranque, '1')
-  }, { idioma: clave('idioma'), vista: clave('vista'), arranque: clave('arranque_cerrado') })
+    if (!c.conRecorrido) localStorage.setItem(c.recorrido, '1')
+  }, { idioma: clave('idioma'), vista: clave('vista'), arranque: clave('arranque_cerrado'), recorrido: clave('recorrido_visto'), conRecorrido, lengua: idioma })
   // Lo que no es nuestro se corta (fuentes, Firebase). Va PRIMERO: Playwright
   // da prioridad a la última ruta registrada.
   await ctx.route('**/*', (r) => r.abort())

@@ -265,6 +265,37 @@ export default {
     err_noSeGuardo: "Não deu para salvar. Tente de novo.",
   },
 
+  // El recorrido de bienvenida (2026-12-02): unas pocas pantallas la primera vez.
+  // Ver `src/lib/recorrido.js`. Los nombres de las pestañas se LEEN de `nav.*`.
+  recorrido: {
+    deTotal: ({ n, total }) => `${n} de ${total}`,
+    saltar: `Pular`,
+    atras: `Voltar`,
+    siguiente: `Seguinte`,
+    terminar: `Fechar e começar`,
+    irPerfil: `Definir meu perfil de risco`,
+    irPasos: ({ pasos }) => `Começar o “${pasos}”`,
+    irCurso: `Abrir o curso`,
+    verOtraVez: `Ver de novo as boas-vindas`,
+    bienvenidaT: ({ app }) => `Boas-vindas ao ${app}`,
+    bienvenidaX: `Este app reúne num só lugar o que levaria uma hora olhando gráficos: quais moedas estão fortes e quais estão fracas, que notícias vêm aí e quanto custa abrir e manter uma operação. É informação para você economizar tempo.`,
+    noSenalesT: `Primeiro: isto não são sinais`,
+    noSenalesX: ({ liston }) => `As direções, o Stop-loss e o Take-profit que você vai ver são experimentos: regras que o app registra todo dia e resolve com preços reais para saber se funcionam. Enquanto não chegarem a ${liston} operações reais, os números delas não significam nada. Não copie: a decisão é sempre sua.`,
+    pestanasT: `As abas de baixo`,
+    pestBarrido: `como está o mercado hoje`,
+    pestAnalizar: `monte sua operação com as ferramentas do app`,
+    pestDiario: `o que você opera`,
+    pestHistorial: `como vão os experimentos`,
+    pestRiesgo: `seu perfil e a calculadora`,
+    pestAvisos: `os alertas que você programa`,
+    perfilT: `Primeiro, seu perfil de risco`,
+    perfilX: ({ riesgo }) => `Na aba “${riesgo}” você coloca seu capital e quanto quer arriscar em cada operação. Com isso o app calcula o lote e avisa quando você chega ao seu limite do dia. Leva um minuto.`,
+    pasosT: `Se você não sabe por onde começar`,
+    pasosX: ({ pasos, barrido }) => `No topo do “${barrido}” está o “${pasos}”: ele leva você pelas ferramentas na ordem em que são usadas, da força das moedas até uma operação montada. Não escolhe por você: o par e a direção são seus.`,
+    cursoT: `E o curso, sempre à mão`,
+    cursoX: ({ curso }) => `O botão “${curso}” no alto abre aulas curtas com vídeo. Se algo no app não ficar claro, quase com certeza há uma aula que explica.`,
+  },
+
   nav: {
     analizar: "Analisar", 
     avisos: "Alertas",historial: 'Histórico', barrido: 'Varredura', diario: 'Diário', riesgo: 'Risco', miembros: 'Membros' },

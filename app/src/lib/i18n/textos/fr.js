@@ -265,6 +265,37 @@ export default {
     err_noSeGuardo: "Impossible d'enregistrer. Réessaie.",
   },
 
+  // El recorrido de bienvenida (2026-12-02): unas pocas pantallas la primera vez.
+  // Ver `src/lib/recorrido.js`. Los nombres de las pestañas se LEEN de `nav.*`.
+  recorrido: {
+    deTotal: ({ n, total }) => `${n} sur ${total}`,
+    saltar: `Passer`,
+    atras: `Retour`,
+    siguiente: `Suivant`,
+    terminar: `Fermer et commencer`,
+    irPerfil: `Définir mon profil de risque`,
+    irPasos: ({ pasos }) => `Commencer “${pasos}”`,
+    irCurso: `Ouvrir le cours`,
+    verOtraVez: `Revoir la visite de bienvenue`,
+    bienvenidaT: ({ app }) => `Bienvenue dans ${app}`,
+    bienvenidaX: `Cette app rassemble en un seul endroit ce qui vous prendrait une heure de graphiques : quelles devises sont fortes et lesquelles sont faibles, quelles nouvelles arrivent, et combien coûte l’ouverture et le maintien d’une position. C’est de l’information pour vous faire gagner du temps.`,
+    noSenalesT: `D’abord : ce ne sont pas des signaux`,
+    noSenalesX: ({ liston }) => `Les directions, le Stop-loss et le Take-profit que vous verrez sont des expériences : des règles que l’app enregistre chaque jour et résout avec des prix réels pour savoir si elles fonctionnent. Tant qu’elles n’ont pas atteint ${liston} opérations réelles, leurs chiffres ne veulent rien dire. Ne les copiez pas : la décision vous appartient toujours.`,
+    pestanasT: `Les onglets du bas`,
+    pestBarrido: `l’état du marché aujourd’hui`,
+    pestAnalizar: `construire votre opération avec les outils de l’app`,
+    pestDiario: `ce que vous tradez`,
+    pestHistorial: `comment avancent les expériences`,
+    pestRiesgo: `votre profil et la calculatrice`,
+    pestAvisos: `les alertes que vous programmez`,
+    perfilT: `D’abord, votre profil de risque`,
+    perfilX: ({ riesgo }) => `Dans l’onglet “${riesgo}”, vous indiquez votre capital et ce que vous voulez risquer par opération. Avec cela, l’app calcule le lot et vous prévient quand vous atteignez votre limite du jour. Cela prend une minute.`,
+    pasosT: `Si vous ne savez pas par où commencer`,
+    pasosX: ({ pasos, barrido }) => `En haut de “${barrido}” se trouve “${pasos}” : il vous guide à travers les outils dans l’ordre où on les utilise, de la force des devises jusqu’à une opération complète. Il ne choisit pas à votre place : la paire et la direction, c’est vous.`,
+    cursoT: `Et le cours, toujours à portée de main`,
+    cursoX: ({ curso }) => `Le bouton “${curso}” en haut ouvre de courtes leçons vidéo. Si quelque chose n’est pas clair dans l’app, il y a presque sûrement une leçon qui l’explique.`,
+  },
+
   nav: {
     analizar: "Analyse", 
     avisos: "Alertes",historial: 'Historique', barrido: 'Scan', diario: 'Journal', riesgo: 'Risque', miembros: 'Membres' },

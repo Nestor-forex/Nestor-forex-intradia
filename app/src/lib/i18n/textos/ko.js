@@ -261,6 +261,37 @@ export default {
     err_noSeGuardo: "저장할 수 없습니다. 다시 시도하세요.",
   },
 
+  // El recorrido de bienvenida (2026-12-02): unas pocas pantallas la primera vez.
+  // Ver `src/lib/recorrido.js`. Los nombres de las pestañas se LEEN de `nav.*`.
+  recorrido: {
+    deTotal: ({ n, total }) => `${n} / ${total}`,
+    saltar: `건너뛰기`,
+    atras: `이전`,
+    siguiente: `다음`,
+    terminar: `닫고 시작하기`,
+    irPerfil: `내 위험 프로필 설정`,
+    irPasos: ({ pasos }) => `“${pasos}” 시작하기`,
+    irCurso: `강좌 열기`,
+    verOtraVez: `환영 안내 다시 보기`,
+    bienvenidaT: ({ app }) => `${app}에 오신 것을 환영합니다`,
+    bienvenidaX: `이 앱은 차트를 한 시간 들여다봐야 알 수 있는 것을 한곳에 모아 줍니다. 어떤 통화가 강하고 어떤 통화가 약한지, 어떤 뉴스가 다가오는지, 거래를 열고 유지하는 데 얼마가 드는지. 시간을 아껴 주는 정보입니다.`,
+    noSenalesT: `먼저: 이것은 신호가 아닙니다`,
+    noSenalesX: ({ liston }) => `앞으로 보게 될 방향, Stop-loss, Take-profit은 실험입니다. 앱이 매일 기록하고 실제 가격으로 결과를 내서 효과가 있는지 확인하는 규칙입니다. 실제 거래가 ${liston}건에 이를 때까지 그 숫자는 아무 의미가 없습니다. 따라 하지 마세요. 결정은 언제나 당신의 몫입니다.`,
+    pestanasT: `아래쪽 탭`,
+    pestBarrido: `오늘 시장의 모습`,
+    pestAnalizar: `앱의 도구로 거래를 구성하기`,
+    pestDiario: `당신이 하는 거래`,
+    pestHistorial: `실험의 진행 상황`,
+    pestRiesgo: `당신의 프로필과 계산기`,
+    pestAvisos: `당신이 설정하는 알림`,
+    perfilT: `먼저, 위험 프로필`,
+    perfilX: ({ riesgo }) => `“${riesgo}” 탭에서 자본금과 거래 한 번에 감수할 위험을 입력합니다. 이를 바탕으로 앱이 랏 크기를 계산하고, 하루 한도에 도달하면 알려 줍니다. 1분이면 됩니다.`,
+    pasosT: `어디서부터 시작할지 모르겠다면`,
+    pasosX: ({ pasos, barrido }) => `“${barrido}” 맨 위에 “${pasos}”가 있습니다. 통화의 강도부터 완성된 거래까지, 사용하는 순서대로 도구를 안내합니다. 대신 골라 주지는 않습니다. 통화쌍과 방향은 당신이 정합니다.`,
+    cursoT: `그리고 강좌는 언제나 곁에`,
+    cursoX: ({ curso }) => `위쪽의 “${curso}” 버튼을 누르면 짧은 동영상 강의가 열립니다. 앱에서 이해되지 않는 것이 있다면 거의 틀림없이 그것을 설명하는 강의가 있습니다.`,
+  },
+
   nav: {
     analizar: "분석", 
     avisos: "알림",historial: '기록', barrido: '스캔', diario: '매매일지', riesgo: '리스크', miembros: '멤버' },

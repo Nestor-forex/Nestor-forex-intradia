@@ -3041,3 +3041,15 @@ activa solo se ve la vista previa (temario y tres capturas de lecciones hechas
 con ESTA app, en `public/curso/vista-*.png`); con la ficha aprobada, el curso
 entero con los videos de Intradía. El nombre de la app sale bajo el título.
 ⚠️ Es una puerta, no una caja fuerte: los repositorios son públicos.
+
+---
+
+# El recorrido de bienvenida y la cabecera de 390 px (2026-12-02)
+
+Cambio emparejado con Swing, misma rama. `src/lib/recorrido.js`,
+`src/components/Recorrido.jsx` y `scripts/prueba-recorrido.mjs` son GEMELOS
+(158 en total). Seis pantallas la primera vez en cada aparato (qué es la app,
+que nada es una señal, las pestañas, el perfil de riesgo, el Paso a paso y el
+curso), y se vuelve a ver desde el curso. La cabecera ya no empuja «Salir»
+fuera de la pantalla: el correo se recorta y el nombre baja de línea. El
+detalle está en el `CLAUDE.md` de Swing.

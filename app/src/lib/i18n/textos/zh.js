@@ -261,6 +261,37 @@ export default {
     err_noSeGuardo: "无法保存。请再试一次。",
   },
 
+  // El recorrido de bienvenida (2026-12-02): unas pocas pantallas la primera vez.
+  // Ver `src/lib/recorrido.js`. Los nombres de las pestañas se LEEN de `nav.*`.
+  recorrido: {
+    deTotal: ({ n, total }) => `${n} / ${total}`,
+    saltar: `跳过`,
+    atras: `上一步`,
+    siguiente: `下一步`,
+    terminar: `关闭并开始`,
+    irPerfil: `设置我的风险档案`,
+    irPasos: ({ pasos }) => `开始“${pasos}”`,
+    irCurso: `打开课程`,
+    verOtraVez: `再看一遍欢迎介绍`,
+    bienvenidaT: ({ app }) => `欢迎使用 ${app}`,
+    bienvenidaX: `这个应用把你原本要花一小时看图表才能得到的信息放在一个地方：哪些货币强、哪些弱，接下来有什么新闻，以及开仓和持仓要花多少钱。它是帮你节省时间的信息。`,
+    noSenalesT: `首先：这些不是信号`,
+    noSenalesX: ({ liston }) => `你会看到的方向、Stop-loss 和 Take-profit 都是实验：应用每天记录、并用真实价格结算的规则，用来检验它们是否有效。在达到 ${liston} 笔真实交易之前，它们的数字没有任何意义。不要照抄：决定永远由你做。`,
+    pestanasT: `底部的标签页`,
+    pestBarrido: `今天的市场情况`,
+    pestAnalizar: `用应用的工具搭建你的交易`,
+    pestDiario: `你自己的交易`,
+    pestHistorial: `实验的进展`,
+    pestRiesgo: `你的档案和计算器`,
+    pestAvisos: `你自己设置的提醒`,
+    perfilT: `首先，你的风险档案`,
+    perfilX: ({ riesgo }) => `在“${riesgo}”标签页中填写你的资金，以及每笔交易愿意承担多少风险。应用会据此计算手数，并在你达到当日亏损上限时提醒你。只需一分钟。`,
+    pasosT: `如果你不知道从哪里开始`,
+    pasosX: ({ pasos, barrido }) => `在“${barrido}”顶部有“${pasos}”：它按使用顺序带你走过各个工具，从货币强弱一直到一笔完整的交易。它不会替你选择：货币对和方向由你决定。`,
+    cursoT: `还有课程，随时可用`,
+    cursoX: ({ curso }) => `顶部的“${curso}”按钮会打开简短的视频课程。如果应用里有什么不明白，几乎肯定有一节课会讲到。`,
+  },
+
   nav: {
     analizar: "分析", 
     avisos: "提醒",historial: '历史', barrido: '扫描', diario: '交易日志', riesgo: '风险', miembros: '成员' },

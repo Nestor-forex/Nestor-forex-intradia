@@ -261,6 +261,37 @@ export default {
     err_noSeGuardo: "Non si è potuto salvare. Riprova.",
   },
 
+  // El recorrido de bienvenida (2026-12-02): unas pocas pantallas la primera vez.
+  // Ver `src/lib/recorrido.js`. Los nombres de las pestañas se LEEN de `nav.*`.
+  recorrido: {
+    deTotal: ({ n, total }) => `${n} di ${total}`,
+    saltar: `Salta`,
+    atras: `Indietro`,
+    siguiente: `Avanti`,
+    terminar: `Chiudi e inizia`,
+    irPerfil: `Imposta il mio profilo di rischio`,
+    irPasos: ({ pasos }) => `Inizia “${pasos}”`,
+    irCurso: `Apri il corso`,
+    verOtraVez: `Rivedi il benvenuto`,
+    bienvenidaT: ({ app }) => `Ti diamo il benvenuto in ${app}`,
+    bienvenidaX: `Questa app raccoglie in un solo posto ciò che ti richiederebbe un’ora di grafici: quali valute sono forti e quali deboli, quali notizie stanno per uscire e quanto costa aprire e mantenere un’operazione. È informazione per farti risparmiare tempo.`,
+    noSenalesT: `Prima di tutto: questi non sono segnali`,
+    noSenalesX: ({ liston }) => `Le direzioni, lo Stop-loss e il Take-profit che vedrai sono esperimenti: regole che l’app registra ogni giorno e risolve con prezzi reali per capire se funzionano. Finché non arrivano a ${liston} operazioni reali, i loro numeri non significano nulla. Non copiarli: la decisione è sempre tua.`,
+    pestanasT: `Le schede in basso`,
+    pestBarrido: `com’è il mercato oggi`,
+    pestAnalizar: `costruisci la tua operazione con gli strumenti dell’app`,
+    pestDiario: `ciò che operi tu`,
+    pestHistorial: `come vanno gli esperimenti`,
+    pestRiesgo: `il tuo profilo e il calcolatore`,
+    pestAvisos: `gli avvisi che imposti tu`,
+    perfilT: `Prima, il tuo profilo di rischio`,
+    perfilX: ({ riesgo }) => `Nella scheda “${riesgo}” inserisci il tuo capitale e quanto vuoi rischiare per operazione. Con questo l’app calcola il lotto e ti avvisa quando raggiungi il tuo limite del giorno. Ci vuole un minuto.`,
+    pasosT: `Se non sai da dove cominciare`,
+    pasosX: ({ pasos, barrido }) => `In cima a “${barrido}” c’è “${pasos}”: ti guida tra gli strumenti nell’ordine in cui si usano, dalla forza delle valute a un’operazione completa. Non sceglie al posto tuo: coppia e direzione le decidi tu.`,
+    cursoT: `E il corso, sempre a portata di mano`,
+    cursoX: ({ curso }) => `Il pulsante “${curso}” in alto apre brevi lezioni video. Se qualcosa dell’app non è chiaro, quasi sicuramente c’è una lezione che lo spiega.`,
+  },
+
   nav: {
     analizar: "Analisi", 
     avisos: "Avvisi",historial: 'Storico', barrido: 'Scan', diario: 'Diario', riesgo: 'Rischio', miembros: 'Membri' },
