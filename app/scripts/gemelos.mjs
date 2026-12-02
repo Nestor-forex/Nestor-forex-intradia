@@ -170,6 +170,11 @@ export const GEMELOS = [
   'src/components/ImportarBroker.jsx',
   'src/lib/importarOperaciones.js',
   'src/components/Header.jsx',
+  // El recorrido de bienvenida (2026-12-02): igual en las dos apps; lo propio
+  // de cada una (nombre y prefijo) sale de identidad.js.
+  'src/lib/recorrido.js',
+  'src/components/Recorrido.jsx',
+  'scripts/prueba-recorrido.mjs',
   'src/components/MiembrosTab.jsx',
   'src/components/Pendiente.jsx',
   'src/components/RedDeSeguridad.jsx',

@@ -265,6 +265,37 @@ export default {
     err_noSeGuardo: "Could not save. Try again.",
   },
 
+  // El recorrido de bienvenida (2026-12-02): unas pocas pantallas la primera vez.
+  // Ver `src/lib/recorrido.js`. Los nombres de las pestañas se LEEN de `nav.*`.
+  recorrido: {
+    deTotal: ({ n, total }) => `${n} of ${total}`,
+    saltar: `Skip`,
+    atras: `Back`,
+    siguiente: `Next`,
+    terminar: `Close and start`,
+    irPerfil: `Set my risk profile`,
+    irPasos: ({ pasos }) => `Start “${pasos}”`,
+    irCurso: `Open the course`,
+    verOtraVez: `See the welcome tour again`,
+    bienvenidaT: ({ app }) => `Welcome to ${app}`,
+    bienvenidaX: `This app puts in one place what would take you an hour of looking at charts: which currencies are strong and which are weak, what news is coming, and how much it costs to open and hold a trade. It is information to save you time.`,
+    noSenalesT: `First of all: these are not signals`,
+    noSenalesX: ({ liston }) => `The directions, Stop-loss and Take-profit you will see are experiments: rules the app records every day and settles with real prices to find out whether they work. Until they reach ${liston} real trades, their numbers mean nothing. Do not copy them: the decision is always yours.`,
+    pestanasT: `The tabs at the bottom`,
+    pestBarrido: `how the market looks today`,
+    pestAnalizar: `build your trade with the app’s tools`,
+    pestDiario: `what you trade`,
+    pestHistorial: `how the experiments are doing`,
+    pestRiesgo: `your profile and the calculator`,
+    pestAvisos: `the alerts you set up`,
+    perfilT: `First, your risk profile`,
+    perfilX: ({ riesgo }) => `In the “${riesgo}” tab you enter your capital and how much you want to risk per trade. With that the app works out the lot size and warns you when you reach your daily limit. It takes a minute.`,
+    pasosT: `If you do not know where to start`,
+    pasosX: ({ pasos, barrido }) => `At the top of “${barrido}” there is “${pasos}”: it walks you through the tools in the order they are used, from currency strength to a complete trade. It does not choose for you: you pick the pair and the direction.`,
+    cursoT: `And the course, always at hand`,
+    cursoX: ({ curso }) => `The “${curso}” button at the top opens short video lessons. If something in the app is unclear, there is almost certainly a lesson that explains it.`,
+  },
+
   nav: {
     analizar: "Analyze", 
     avisos: "Alerts",historial: 'History', barrido: 'Scan', diario: 'Journal', riesgo: 'Risk', miembros: 'Members' },

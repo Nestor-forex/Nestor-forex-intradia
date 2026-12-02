@@ -261,6 +261,37 @@ export default {
     err_noSeGuardo: "Kaydedilemedi. Tekrar dene.",
   },
 
+  // El recorrido de bienvenida (2026-12-02): unas pocas pantallas la primera vez.
+  // Ver `src/lib/recorrido.js`. Los nombres de las pestañas se LEEN de `nav.*`.
+  recorrido: {
+    deTotal: ({ n, total }) => `${n} / ${total}`,
+    saltar: `Atla`,
+    atras: `Geri`,
+    siguiente: `İleri`,
+    terminar: `Kapat ve başla`,
+    irPerfil: `Risk profilimi ayarla`,
+    irPasos: ({ pasos }) => `“${pasos}” ile başla`,
+    irCurso: `Kursu aç`,
+    verOtraVez: `Karşılama turunu yeniden gör`,
+    bienvenidaT: ({ app }) => `${app} uygulamasına hoş geldin`,
+    bienvenidaX: `Bu uygulama, grafiklere bir saat bakarak öğreneceğin şeyleri tek bir yerde toplar: hangi para birimleri güçlü, hangileri zayıf, hangi haberler geliyor ve bir işlemi açmak ve tutmak ne kadara mal oluyor. Sana zaman kazandırmak için bilgidir.`,
+    noSenalesT: `Önce şunu bil: bunlar sinyal değil`,
+    noSenalesX: ({ liston }) => `Göreceğin yönler, Stop-loss ve Take-profit deneydir: uygulamanın her gün kaydettiği ve işe yarayıp yaramadığını anlamak için gerçek fiyatlarla sonuçlandırdığı kurallar. ${liston} gerçek işleme ulaşana kadar rakamlarının bir anlamı yoktur. Bunları kopyalama: karar her zaman senin.`,
+    pestanasT: `Alttaki sekmeler`,
+    pestBarrido: `bugün piyasanın durumu`,
+    pestAnalizar: `uygulamanın araçlarıyla işlemini kur`,
+    pestDiario: `senin yaptığın işlemler`,
+    pestHistorial: `deneylerin gidişatı`,
+    pestRiesgo: `profilin ve hesap makinesi`,
+    pestAvisos: `senin kurduğun uyarılar`,
+    perfilT: `Önce risk profilin`,
+    perfilX: ({ riesgo }) => `“${riesgo}” sekmesinde sermayeni ve her işlemde ne kadar risk almak istediğini girersin. Uygulama buna göre lot büyüklüğünü hesaplar ve günlük sınırına ulaştığında seni uyarır. Bir dakika sürer.`,
+    pasosT: `Nereden başlayacağını bilmiyorsan`,
+    pasosX: ({ pasos, barrido }) => `“${barrido}” sekmesinin üstünde “${pasos}” var: araçları kullanıldıkları sırayla, para birimlerinin gücünden tamamlanmış bir işleme kadar gösterir. Senin yerine seçmez: pariteyi ve yönü sen belirlersin.`,
+    cursoT: `Ve kurs, her zaman elinin altında`,
+    cursoX: ({ curso }) => `Üstteki “${curso}” düğmesi kısa video dersleri açar. Uygulamada anlamadığın bir şey olursa, onu anlatan bir ders neredeyse kesin vardır.`,
+  },
+
   nav: {
     analizar: "Analiz", 
     avisos: "Uyarılar",historial: 'Geçmiş', barrido: 'Tarama', diario: 'Günlük', riesgo: 'Risk', miembros: 'Üyeler' },

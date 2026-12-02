@@ -19,6 +19,8 @@ import Estacionalidad from './components/Estacionalidad'
 import HistorialTab from './components/HistorialTab'
 import TableroCompleto from './components/TableroCompleto'
 import Curso from './components/Curso'
+import Recorrido from './components/Recorrido'
+import { recorridoVisto } from './lib/recorrido'
 import { useConstancia } from './lib/useConstancia'
 import { useEstilo } from './lib/useEstilo'
 import MiEstilo from './components/MiEstilo'
@@ -83,6 +85,9 @@ export default function App() {
 
   const [screen, setScreen] = useState('splash')
   const [tab, setTab] = useState('barrido')
+  // El recorrido de bienvenida (2026-12-02): sale solo la primera vez en cada
+  // aparato, y desde el curso se puede volver a abrir. Ver `lib/recorrido.js`.
+  const [verRecorrido, setVerRecorrido] = useState(() => !recorridoVisto())
   // Lo que el «Paso a paso» le pasa al Analizador (par y dirección ya elegidos).
   // `n` cambia en cada salto para que el Analizador arranque de nuevo con ellos.
   const [inicioAnalizador, setInicioAnalizador] = useState(null)
@@ -386,7 +391,7 @@ export default function App() {
                   }}
                 />
               )}
-              {tab === 'curso' && <Curso uid={authUser.uid} ficha={perfil} onIr={(destino) => { setTab(destino); window.scrollTo?.(0, 0) }} />}
+              {tab === 'curso' && <Curso uid={authUser.uid} ficha={perfil} onIr={(destino) => { setTab(destino); window.scrollTo?.(0, 0) }} onRecorrido={() => setVerRecorrido(true)} />}
               {tab === 'historial' && <HistorialTab />}
               {tab === 'avisos' && <MisAvisos uid={authUser.uid} perfil={perfil} />}
               {tab === 'calc' && (
@@ -404,6 +409,19 @@ export default function App() {
             </main>
             <BottomNav tab={tab} onTab={setTab} esAdmin={esAdmin} />
           </>
+        )}
+
+        {/* Encima de todo y solo para quien ya está aprobado: a quien espera
+            aprobación no le sirve un recorrido por pestañas que no puede abrir. */}
+        {authUser && perfilEstado === 'aprobado' && verRecorrido && (
+          <Recorrido
+            onCerrar={() => setVerRecorrido(false)}
+            onIr={(destino) => {
+              setDetalleId(null)
+              setTab(destino)
+              window.scrollTo?.(0, 0)
+            }}
+          />
         )}
 
         {authUser && perfilEstado === 'aprobado' && detalle && (

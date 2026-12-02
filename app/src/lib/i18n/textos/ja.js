@@ -261,6 +261,37 @@ export default {
     err_noSeGuardo: "保存できません。もう一度お試しください。",
   },
 
+  // El recorrido de bienvenida (2026-12-02): unas pocas pantallas la primera vez.
+  // Ver `src/lib/recorrido.js`. Los nombres de las pestañas se LEEN de `nav.*`.
+  recorrido: {
+    deTotal: ({ n, total }) => `${n} / ${total}`,
+    saltar: `スキップ`,
+    atras: `戻る`,
+    siguiente: `次へ`,
+    terminar: `閉じて始める`,
+    irPerfil: `リスク設定をする`,
+    irPasos: ({ pasos }) => `「${pasos}」を始める`,
+    irCurso: `コースを開く`,
+    verOtraVez: `ようこそ画面をもう一度見る`,
+    bienvenidaT: ({ app }) => `${app} へようこそ`,
+    bienvenidaX: `このアプリは、チャートを1時間見てようやく分かることを一か所にまとめています。どの通貨が強くどれが弱いか、これからどんなニュースがあるか、取引を始めて持ち続けるのにいくらかかるか。時間を節約するための情報です。`,
+    noSenalesT: `まず最初に：これはシグナルではありません`,
+    noSenalesX: ({ liston }) => `表示される方向、Stop-loss、Take-profit は実験です。アプリが毎日記録し、実際の価格で結果を出して、うまくいくかどうかを確かめているルールです。実際の取引が ${liston} 回に達するまでは、その数字に意味はありません。真似しないでください。決めるのはいつもあなたです。`,
+    pestanasT: `下のタブ`,
+    pestBarrido: `今日の相場の様子`,
+    pestAnalizar: `アプリのツールで取引を組み立てる`,
+    pestDiario: `あなた自身の取引`,
+    pestHistorial: `実験の進み具合`,
+    pestRiesgo: `あなたの設定と計算機`,
+    pestAvisos: `あなたが設定する通知`,
+    perfilT: `まず、リスク設定から`,
+    perfilX: ({ riesgo }) => `「${riesgo}」タブで資金と、1回の取引でどれだけリスクを取るかを入力します。それをもとにアプリがロット数を計算し、1日の上限に達したら知らせます。1分で終わります。`,
+    pasosT: `どこから始めればいいか分からないときは`,
+    pasosX: ({ pasos, barrido }) => `「${barrido}」の上に「${pasos}」があります。通貨の強さから取引の完成まで、使う順番どおりにツールを案内します。あなたの代わりに選ぶことはありません。通貨ペアと方向はあなたが決めます。`,
+    cursoT: `そしてコースはいつでもすぐそばに`,
+    cursoX: ({ curso }) => `上の「${curso}」ボタンで短い動画レッスンが開きます。アプリで分からないことがあれば、ほぼ間違いなくそれを説明するレッスンがあります。`,
+  },
+
   nav: {
     analizar: "分析", 
     avisos: "アラート",historial: '履歴', barrido: 'スキャン', diario: '売買日誌', riesgo: 'リスク', miembros: 'メンバー' },
