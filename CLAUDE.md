@@ -3053,3 +3053,15 @@ que nada es una señal, las pestañas, el perfil de riesgo, el Paso a paso y el
 curso), y se vuelve a ver desde el curso. La cabecera ya no empuja «Salir»
 fuera de la pantalla: el correo se recorta y el nombre baja de línea. El
 detalle está en el `CLAUDE.md` de Swing.
+
+---
+
+# Los botones de Qwen (2026-12-06)
+
+«Explícamelo con Qwen» en el calendario, las tasas y las noticias, y «Analizar
+con Qwen» y «Pregúntale a Qwen» en el Analizador. Hablan con el MISMO puente que
+Swing (`nf-qwen.nesdian2204.workers.dev`). Todo es GEMELO (`qwen.js`,
+`qwenValidar.js`, `useQwen.js`, `BotonQwen.jsx`, `RespuestaQwen.jsx`,
+`QwenAnalizador.jsx`, `prueba-qwen-app.mjs`). Aquí no hay COT, así que no lleva
+ese botón; y al análisis se le dice que esta app no tiene tendencia en D1 ni en
+H4, solo en H1. El detalle está en el `CLAUDE.md` de Swing.
