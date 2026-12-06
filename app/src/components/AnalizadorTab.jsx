@@ -37,6 +37,8 @@ import { herramientasDeEstilo } from '../lib/estilo'
 import { useEstilo } from '../lib/useEstilo'
 import MiEstilo from './MiEstilo'
 import Laboratorio from './Laboratorio'
+import QwenAnalizador from './QwenAnalizador'
+import { HERRAMIENTAS_FUERA_DE_QWEN } from '../lib/qwen'
 
 const TEXTO = { fontSize: 12.5, color: 'var(--text-secondary)', lineHeight: 1.5, margin: 0 }
 const ROTULO = { fontSize: 11, fontWeight: 600, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: 0.4 }
@@ -924,6 +926,35 @@ export default function AnalizadorTab({ fichas = [], ratesUSD, uid, ficha, trade
           {exportado && <p style={{ ...TEXTO, fontSize: 11.5, color: 'var(--text-muted)' }}>{t(`exp.${exportado}`)}</p>}
         </div>
       )}
+
+      {/* Qwen (2026-12-06): dos escenarios armados con TODAS las herramientas
+          de la app, y la pregunta libre. Sin dirección: el lado de la tarjeta
+          de arriba no se le pasa. El Diario de la persona no viaja. */}
+      <QwenAnalizador
+        ficha={fichaPar}
+        estilo={miEstilo.estilo}
+        perfil={perfil}
+        armar={() =>
+          armarAnalisis({
+            ficha: fichaConPrecioVivo(fichaPar, { fuente: fp.fuente, quotes: mt5.quotes, lado: null }).ficha,
+            lado: null,
+            metodo,
+            herramientas: disponibles.filter((x) => !HERRAMIENTAS_FUERA_DE_QWEN.includes(x)),
+            perfil,
+            ratesUSD,
+            calendario: cal,
+            tasas: tasasPub?.tasas ?? null,
+            monedasDe,
+            freno,
+            mt5,
+            cot,
+            oro,
+            correlaciones,
+            estacionalidad,
+            trades,
+          })
+        }
+      />
 
       {/* El laboratorio (2026-11-18): probar una regla propia sobre las velas
           guardadas. Plegado, al final: es otra herramienta, no parte del

@@ -238,6 +238,16 @@ export const GEMELOS = [
   // tiene COT y no falla por eso.
   'src/lib/explicacion.js',
   'src/components/Explica.jsx',
+  // Qwen en las apps (2026-12-06): las dos hablan con el MISMO puente y juzgan
+  // las respuestas con las MISMAS reglas. Si una app enseñara lo que la otra
+  // esconde, una de las dos estaría rompiendo una regla sin que nada fallara.
+  'src/lib/qwen.js',
+  'src/lib/qwenValidar.js',
+  'src/lib/useQwen.js',
+  'src/components/BotonQwen.jsx',
+  'src/components/RespuestaQwen.jsx',
+  'src/components/QwenAnalizador.jsx',
+  'scripts/prueba-qwen-app.mjs',
   'scripts/prueba-explicacion.mjs',
   // Las noticias de los bancos centrales y de ING (2026-11-13). Las DOS apps
   // leen el archivo que publica Swing: las noticias son las mismas para velas

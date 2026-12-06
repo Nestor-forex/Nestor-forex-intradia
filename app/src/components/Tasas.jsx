@@ -1,6 +1,7 @@
 import { useT } from '../lib/i18n'
 import TarjetaPlegable from './TarjetaPlegable'
 import Explica from './Explica'
+import { datosParTasas, datosTasa } from '../lib/qwen'
 import { PAIR_NAMES, monedasDe } from '../lib/pairs'
 import { diasDelDatoMasViejo, diasVigente, difsPorPar, tasasOrdenadas } from '../lib/tasas'
 import { useTasas } from '../lib/useTasas'
@@ -268,7 +269,7 @@ function Suelta({ divisa, v, f, cambio, t }) {
       )}
 
       <div>
-        <Explica sangria={42}>
+        <Explica sangria={42} qwen={datosTasa({ divisa, v, fecha: f, cambio })}>
           <p style={{ margin: 0 }}>{t('explica.tasa.que', { banco: t(`explica.banco.${divisa}`), divisa, v: v.toFixed(3) })}</p>
           <p style={{ margin: 0 }}>{t('explica.tasa.mecanismo')}</p>
           {cambio && dias != null && (
@@ -294,7 +295,7 @@ function ExplicaPar({ par, dif, lado, tasas, t }) {
   const tq = tasas?.[q]?.v
   if (!Number.isFinite(tb) || !Number.isFinite(tq)) return null
   return (
-    <Explica>
+    <Explica qwen={datosParTasas({ par, tb, tq })}>
       <p style={{ margin: 0 }}>
         {t('explica.par.que', { par, b, q, tb: tb.toFixed(3), tq: tq.toFixed(3), dif: Math.abs(dif).toFixed(2) })}
       </p>

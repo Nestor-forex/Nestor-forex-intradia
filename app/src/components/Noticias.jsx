@@ -1,6 +1,8 @@
 import { useIdioma } from '../lib/i18n'
 import { useNoticias } from '../lib/useNoticias'
 import TarjetaPlegable from './TarjetaPlegable'
+import BotonQwen from './BotonQwen'
+import { datosNoticia } from '../lib/qwen'
 
 // NOTICIAS DE LOS BANCOS CENTRALES Y DE ING (2026-11-13).
 //
@@ -83,6 +85,12 @@ export default function Noticias() {
               >
                 <bdi>{n.t}</bdi>
               </a>
+              {/* «Explícamelo con Qwen» (2026-12-06): los titulares van en
+                  inglés y tal cual —el BCE y Nueva Zelanda piden no
+                  alterarlos—, así que un principiante no los entiende. Qwen
+                  lo explica aparte y rotulado como suyo; el titular original
+                  no se toca. */}
+              <BotonQwen datos={datosNoticia(n)} />
             </span>
           </li>
         ))}

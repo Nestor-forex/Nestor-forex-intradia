@@ -1,6 +1,7 @@
 import { useIdioma } from '../lib/i18n'
 import TarjetaPlegable from './TarjetaPlegable'
 import Explica from './Explica'
+import { datosEvento } from '../lib/qwen'
 import { explicacionEvento } from '../lib/explicacion'
 import {
   ALTO,
@@ -347,7 +348,7 @@ function ExplicaEvento({ ev, t }) {
   if (!x) return null
   const P = { margin: 0 }
   return (
-    <Explica sangria={88}>
+    <Explica sangria={88} qwen={datosEvento(ev, x)}>
       <p style={P}>{t(`explica.familia.${x.familia}`)}</p>
 
       {x.terminos.length > 0 && (

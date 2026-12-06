@@ -1,5 +1,6 @@
 import { useId, useState } from 'react'
 import { useT } from '../lib/i18n'
+import BotonQwen from './BotonQwen'
 
 // EL BOTÓN «¿QUÉ SIGNIFICA?» (2026-11-13).
 //
@@ -22,8 +23,12 @@ import { useT } from '../lib/i18n'
 // una columna de tres palabras por renglón en un teléfono (se vio en la
 // captura, no en las pruebas).
 //
+// `qwen` (2026-12-06): los datos de lo que se explica. Si vienen, debajo del
+// aviso sale «Explícamelo con Qwen» para quien siga sin entenderlo. Va DEBAJO:
+// la explicación de la app se lee primero, y gratis.
+//
 // Es GEMELO.
-export default function Explica({ children, sangria = 0 }) {
+export default function Explica({ children, sangria = 0, qwen = null }) {
   const t = useT()
   const [abierto, setAbierto] = useState(false)
   const id = useId()
@@ -81,6 +86,7 @@ export default function Explica({ children, sangria = 0 }) {
           >
             {t('explica.noEsSenal')}
           </p>
+          {qwen && <BotonQwen datos={qwen} />}
         </div>
       )}
     </div>
