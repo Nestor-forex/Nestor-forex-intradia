@@ -1,4 +1,5 @@
 import AvisoSombra from './AvisoSombra'
+import OpinionesIA from './OpinionesIA'
 import SenalesSombra from './SenalesSombra'
 import TarjetaPlegable from './TarjetaPlegable'
 import { useIdioma } from '../lib/i18n'
@@ -112,6 +113,12 @@ export default function HistorialTab() {
               propósito: el Barrido es donde está lo que la app PROPONE, y esto
               no se propone. Ver `SenalesSombra.jsx`. */}
           <SenalesSombra senales={senales} />
+
+          {/* Las opiniones de la IA, medidas y a la vista (2026-12-06). Van
+              junto a las reglas en pruebas porque son lo mismo: algo que se
+              anota y se resuelve con precios reales, y que todavía no es una
+              señal. Ver `OpinionesIA.jsx`. */}
+          <OpinionesIA />
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             {filas.map((f) => (

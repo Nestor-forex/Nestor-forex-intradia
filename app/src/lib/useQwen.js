@@ -11,6 +11,10 @@ import { juzgarRespuesta, pedirAlPuente } from './qwen'
 //   juicio: lo que se puede enseñar (ver `juzgarRespuesta`)
 //   codigo: por qué falló, si falló
 //
+// `preguntar` devuelve además `{ resp, juicio }` cuando llega la respuesta (o
+// `null` si falló o se pulsó otra vez antes): así quien pregunta puede anotar
+// la opinión de la IA en ese momento, sin vigilar el estado (2026-12-06).
+//
 // ⚠️ El token de la sesión se pide en el momento: caduca cada hora y Firebase
 // lo renueva solo si se le pide así.
 //
@@ -30,12 +34,14 @@ export function useQwen() {
       token = null
     }
     const resp = await pedirAlPuente({ tarea, datos, token })
-    if (mio !== turno.current) return
+    if (mio !== turno.current) return null
     if (!resp.ok) {
       setS({ estado: 'error', resp, juicio: null, codigo: resp.codigo })
-      return
+      return null
     }
-    setS({ estado: 'listo', resp, juicio: juzgarRespuesta(tarea, resp, comparar), codigo: null })
+    const juicio = juzgarRespuesta(tarea, resp, comparar)
+    setS({ estado: 'listo', resp, juicio, codigo: null })
+    return { resp, juicio }
   }, [])
 
   const cerrar = useCallback(() => {

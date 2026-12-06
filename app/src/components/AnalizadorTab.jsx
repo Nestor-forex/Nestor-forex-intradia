@@ -932,6 +932,9 @@ export default function AnalizadorTab({ fichas = [], ratesUSD, uid, ficha, trade
           de arriba no se le pasa. El Diario de la persona no viaja. */}
       <QwenAnalizador
         ficha={fichaPar}
+        fichas={fichas}
+        vela={vela}
+        uid={uid}
         estilo={miEstilo.estilo}
         perfil={perfil}
         armar={() =>

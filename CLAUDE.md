@@ -3065,3 +3065,15 @@ Swing (`nf-qwen.nesdian2204.workers.dev`). Todo es GEMELO (`qwen.js`,
 `QwenAnalizador.jsx`, `prueba-qwen-app.mjs`). Aquí no hay COT, así que no lleva
 ese botón; y al análisis se le dice que esta app no tiene tendencia en D1 ni en
 H4, solo en H1. El detalle está en el `CLAUDE.md` de Swing.
+
+---
+
+# Las opiniones de la IA, anotadas y medidas (2026-12-06)
+
+Cambio emparejado con Swing (misma rama). Cuando Qwen da su opinión de
+dirección en el Analizador y la app la enseña, se anota en
+`users/{uid}/opinionesIA` con la vara neutra (1,5 ATR, 1:1) y la tarjeta
+«Opiniones de la IA (Qwen)» del Historial enseña el resumen que publica el
+robot de Swing en `publico/opinionesIA`. Archivos gemelos: `opinionesIA.js`,
+`useOpinionesIA.js`, `OpinionesIA.jsx`, `prueba-opiniones-ia.mjs`. El robot
+vive solo en Swing. Detalle en el `CLAUDE.md` de Swing.
