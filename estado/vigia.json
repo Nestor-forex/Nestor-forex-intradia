@@ -1,5 +1,8 @@
 {
-  "actualizadoEl": "2026-12-07T06:24:25.254Z",
-  "vela": "2026-12-07 06:00:00",
-  "senales": []
+  "actualizadoEl": "2026-12-07T07:24:17.223Z",
+  "vela": "2026-12-07 07:00:00",
+  "senales": [
+    "USD/CHF|VENTA|rango",
+    "GBP/USD|VENTA|rango"
+  ]
 }
