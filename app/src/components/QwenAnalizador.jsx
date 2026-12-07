@@ -1,6 +1,9 @@
 import { useState } from 'react'
 import { useT } from '../lib/i18n'
+import { APP } from '../lib/identidad'
+import { fichaOpinion, opinionDeRespuesta } from '../lib/opinionesIA'
 import { LIMITE_DIARIO, MAX_PREGUNTA, datosEscenarios, datosLibre } from '../lib/qwen'
+import { anotarOpinion } from '../lib/useOpinionesIA'
 import { useQwen } from '../lib/useQwen'
 import RespuestaQwen from './RespuestaQwen'
 
@@ -20,13 +23,35 @@ import RespuestaQwen from './RespuestaQwen'
 // `armar()` devuelve `armarAnalisis({ lado: null, … })` con todas las
 // herramientas: se calcula al pulsar, no en cada pintada.
 //
+// LA OPINIÓN SE ANOTA PARA MEDIRLA (2026-12-06): si Qwen da su opinión y la app
+// la enseña, se anota con la vara neutra (ver `opinionesIA.js`) y debajo se
+// dice qué pasó: anotada, ya estaba, o por qué no se puede medir. Sin `uid` o
+// sin `vela` no se anota nada, y se dice.
+//
 // Es GEMELO.
-export default function QwenAnalizador({ ficha, armar, estilo = null, perfil = null }) {
+export default function QwenAnalizador({ ficha, armar, estilo = null, perfil = null, fichas = [], vela = null, uid = null }) {
   const t = useT()
   const esc = useQwen()
   const libre = useQwen()
   const [pregunta, setPregunta] = useState('')
+  // Qué pasó al anotar la opinión de cada botón.
+  const [medirEsc, setMedirEsc] = useState(null)
+  const [medirLibre, setMedirLibre] = useState(null)
   if (!ficha) return null
+
+  // Anota la opinión de una respuesta ya juzgada. Devuelve el estado que se
+  // enseña debajo, o null si la respuesta no traía opinión.
+  const medir = async (tarea, r, poner) => {
+    poner(null)
+    const op = opinionDeRespuesta(tarea, r?.juicio, ficha.name)
+    if (!op) return
+    const f = fichaOpinion({ app: APP, tarea, opinion: op, fichas, vela, modelo: r.resp?.modelo, version: r.resp?.version })
+    if (!f) return
+    if (f.motivo) return poner(f.motivo)
+    if (!uid) return poner('error')
+    poner('anotando')
+    poner(await anotarOpinion(uid, f.op))
+  }
 
   const par = ficha.name
   const ROT = { fontSize: 11, fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: 0.4 }
@@ -45,10 +70,24 @@ export default function QwenAnalizador({ ficha, armar, estilo = null, perfil = n
     alignSelf: 'flex-start',
   })
 
-  const analizar = () => {
+  const analizar = async () => {
+    setMedirEsc(null)
     const { datos, analisis } = datosEscenarios({ crudo: armar(), ficha, estilo, perfil })
-    esc.preguntar('escenarios', datos, analisis)
+    const r = await esc.preguntar('escenarios', datos, analisis)
+    if (r) await medir('escenarios', r, setMedirEsc)
   }
+  const preguntarLibre = async () => {
+    setMedirLibre(null)
+    const r = await libre.preguntar('libre', datosLibre(pregunta, ficha))
+    if (r) await medir('libre', r, setMedirLibre)
+  }
+  // El estado de la medición, debajo de la respuesta. Ámbar si no se pudo.
+  const medicion = (q, estado) =>
+    estado && q.estado === 'listo' ? (
+      <p style={{ ...TXT, fontSize: 12, color: ['anotando', 'ok', 'yaEstaba'].includes(estado) ? 'var(--text-muted)' : 'var(--amber)' }}>
+        {t(`qwenMedir.${estado}`)}
+      </p>
+    ) : null
 
   return (
     <div className="card" style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -61,6 +100,7 @@ export default function QwenAnalizador({ ficha, armar, estilo = null, perfil = n
         {t('qwen.esc.boton')}
       </button>
       <RespuestaQwen q={esc} tarea="escenarios" />
+      {medicion(esc, medirEsc)}
 
       <div style={{ borderTop: '1px solid var(--border)', marginTop: 4 }} />
 
@@ -81,11 +121,12 @@ export default function QwenAnalizador({ ficha, armar, estilo = null, perfil = n
         type="button"
         style={boton(libre.estado === 'pensando')}
         disabled={libre.estado === 'pensando' || !pregunta.trim()}
-        onClick={() => libre.preguntar('libre', datosLibre(pregunta, ficha))}
+        onClick={preguntarLibre}
       >
         {t('qwen.libre.boton')}
       </button>
       <RespuestaQwen q={libre} tarea="libre" />
+      {medicion(libre, medirLibre)}
     </div>
   )
 }

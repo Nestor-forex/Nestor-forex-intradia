@@ -249,6 +249,13 @@ export const GEMELOS = [
   'src/components/QwenAnalizador.jsx',
   'scripts/prueba-qwen-app.mjs',
   'scripts/prueba-explicacion.mjs',
+  // La medición de las opiniones de la IA (2026-12-06): las dos apps anotan con
+  // la MISMA vara y la tarjeta del Historial lee el MISMO resumen. Si una app
+  // midiera distinto, sus números no se podrían comparar con los de la otra.
+  'src/lib/opinionesIA.js',
+  'src/lib/useOpinionesIA.js',
+  'src/components/OpinionesIA.jsx',
+  'scripts/prueba-opiniones-ia.mjs',
   // Las noticias de los bancos centrales y de ING (2026-11-13). Las DOS apps
   // leen el archivo que publica Swing: las noticias son las mismas para velas
   // diarias que para velas de una hora.
