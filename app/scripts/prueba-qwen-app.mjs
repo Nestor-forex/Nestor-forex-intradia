@@ -32,6 +32,8 @@ import {
   pedirAlPuente,
   quedan,
   quitarAviso,
+  fuentesSeguras,
+  TAREAS_CON_INTERNET,
 } from '../src/lib/qwen.js'
 
 let fallos = 0
@@ -206,6 +208,43 @@ console.log('\n6 · El análisis con escenarios')
   const libre = datosLibre('¿Qué es el RSI?', { name: 'EUR/USD', precio: 1.123456, dec: 4, tend: 'Alcista', rsi: 55.56, atrPct: 0.456 })
   ok(libre.contexto.par === 'EUR/USD' && libre.contexto.precio === 1.1235 && libre.contexto.rsi === 55.6, 'la pregunta libre lleva lo básico del par, redondeado')
   ok(datosLibre('x'.repeat(2000), null).pregunta.length === 1000, 'la pregunta se corta a 1.000 letras')
+}
+
+// ── Internet y el nombre (2026-12-07) ────────────────────────────────────
+console.log('\nInternet y el nombre')
+{
+  const raw = (f) => readFileSync(new URL(f, import.meta.url), 'utf8')
+  ok(JSON.stringify(TAREAS_CON_INTERNET) === JSON.stringify(['libre', 'escenarios']), 'internet solo en la pregunta libre y en los dos escenarios')
+  let cuerpo = null
+  const f = async (u, i) => {
+    cuerpo = JSON.parse(i.body)
+    return new Response(JSON.stringify({ ok: true, texto: 'x' }), { status: 200 })
+  }
+  await pedirAlPuente({ tarea: 'libre', datos: {}, token: 't', internet: true, fetchFn: f })
+  ok(cuerpo.internet === true, 'la pregunta libre con la casilla marcada pide internet')
+  await pedirAlPuente({ tarea: 'explica', datos: {}, token: 't', internet: true, fetchFn: f })
+  ok(!('internet' in cuerpo), '«Explícamelo» nunca pide internet (sus respuestas se guardan y las lee todo el mundo)')
+  await pedirAlPuente({ tarea: 'libre', datos: {}, token: 't', fetchFn: f })
+  ok(!('internet' in cuerpo), 'sin la casilla no se pide')
+  const fs = fuentesSeguras([{ url: 'https://www.fxstreet.es/x', titulo: 'A' }, { url: 'javascript:alert(1)' }, { url: 'https://www.fxstreet.es/x' }, { url: 'ftp://x' }])
+  ok(fs.length === 1 && fs[0].sitio === 'fxstreet.es', 'las fuentes: solo http(s), sin repetir, y con el nombre del sitio')
+  const j = juzgarRespuesta('libre', { ok: true, texto: `Hola. ${AVISO_CORTO}`, internet: true, fuentes: [{ url: 'https://a.com/1', titulo: 't' }] }, {})
+  ok(j.internet === true && j.fuentes.length === 1, 'la respuesta dice si buscó en internet y qué páginas leyó')
+  const j2 = juzgarRespuesta('explica', { ok: true, texto: `Hola. ${AVISO_FINAL}`, internet: true, fuentes: [{ url: 'https://a.com/1' }] }, {})
+  ok(j2.internet !== true, 'en «Explícamelo» no se enseña nada de internet aunque el puente lo dijera')
+  const qa = raw('../src/components/QwenAnalizador.jsx')
+  ok((qa.match(/<CasillaInternet /g) || []).length === 2, 'cada botón del Analizador tiene su casilla «Buscar también en internet»')
+  ok(/<QueEs /.test(qa), 'arriba se explica qué es el Asistente Nestor')
+  const rq = raw('../src/components/RespuestaQwen.jsx')
+  ok(/<Fuentes /.test(rq) && /rel="noopener noreferrer"/.test(rq), 'las páginas que leyó salen como enlaces que se abren aparte')
+  // ⚠️ El nombre del modelo NO sale en pantalla, en ningún idioma (Néstor,
+  // 2026-12-07: «es como promocionarla sin recibir beneficios»).
+  const idiomas = ['es', 'en', 'de', 'fr', 'pt', 'it', 'ru', 'tr', 'ar', 'hi', 'zh', 'ja', 'ko']
+  const conNombre = idiomas.filter((l) => /(?<![A-Za-z])Qwen(?![A-Za-z])/.test(raw(`../src/lib/i18n/textos/${l}.js`).replace(/\b(deQwen|qwenFallo)\b/g, '')))
+  ok(conNombre.length === 0, `ningún idioma nombra el modelo en pantalla${conNombre.length ? ` (lo nombran: ${conNombre.join(', ')})` : ''}`)
+  const es = (await import('../src/lib/i18n/textos/es.js')).default
+  ok(/proveedor externo/.test(es.qwen.queEs.p3) && /inteligencia artificial/.test(es.qwen.queEs.p1), 'la explicación dice que es una IA y que el modelo es de un proveedor externo')
+  ok(/internet/.test(es.qwen.queEs.p2), 'y que puede buscar en internet si se lo piden')
 }
 
 console.log(fallos ? `\n✗ ${fallos} comprobaciones fallaron` : '\n✓ todo bien')

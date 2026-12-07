@@ -24,7 +24,8 @@ export function useQwen() {
   // Si se pulsa otra vez antes de que conteste, la respuesta vieja no pisa a la nueva.
   const turno = useRef(0)
 
-  const preguntar = useCallback(async (tarea, datos, comparar = datos) => {
+  // `opciones.internet`: la persona marcó «Buscar también en internet».
+  const preguntar = useCallback(async (tarea, datos, comparar = datos, opciones = {}) => {
     const mio = ++turno.current
     setS({ estado: 'pensando', resp: null, juicio: null, codigo: null })
     let token = null
@@ -33,7 +34,7 @@ export function useQwen() {
     } catch {
       token = null
     }
-    const resp = await pedirAlPuente({ tarea, datos, token })
+    const resp = await pedirAlPuente({ tarea, datos, token, internet: opciones?.internet === true })
     if (mio !== turno.current) return null
     if (!resp.ok) {
       setS({ estado: 'error', resp, juicio: null, codigo: resp.codigo })

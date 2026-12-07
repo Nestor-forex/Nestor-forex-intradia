@@ -75,6 +75,7 @@ export default function RespuestaQwen({ q, tarea }) {
   return (
     <div style={caja}>
       <p style={{ ...pie, fontWeight: 600 }}>{t('qwen.deQwen')}</p>
+      {j.internet && <p style={{ ...pie, fontWeight: 600, color: 'var(--text-secondary)' }}>{t('qwen.internet.con')}</p>}
       {idioma !== 'es' && <p style={pie}>{t('qwen.enEspanol')}</p>}
 
       {tarea === 'escenarios' ? (
@@ -84,6 +85,16 @@ export default function RespuestaQwen({ q, tarea }) {
           {j.texto}
         </p>
       )}
+
+      {tarea === 'escenarios' && j.internet && typeof j.analisis?.internet === 'string' && j.analisis.internet.trim() && (
+        <div style={{ padding: '8px 10px', border: '1px solid var(--border)', borderRadius: 6 }}>
+          <p style={{ margin: 0, fontWeight: 600 }}>{t('qwen.internet.contraste')}</p>
+          <p lang="es" dir="ltr" style={{ margin: '4px 0 0', textAlign: 'start' }}>
+            {j.analisis.internet}
+          </p>
+        </div>
+      )}
+      {j.internet && <Fuentes t={t} fuentes={j.fuentes} />}
 
       {tarea === 'libre' && j.opinion && (
         <Opinion t={t}>
@@ -101,6 +112,33 @@ export default function RespuestaQwen({ q, tarea }) {
 
       <p style={{ ...pie, paddingTop: 8, borderTop: '1px solid var(--border)' }}>{t('qwen.aviso')}</p>
       <p style={pie}>{contador}</p>
+    </div>
+  )
+}
+
+// Las páginas de internet que leyó, como enlaces. ⚠️ Solo direcciones http(s)
+// (`fuentesSeguras`), se abren aparte y sin pasarle a la página de quién viene.
+function Fuentes({ t, fuentes }) {
+  const xs = Array.isArray(fuentes) ? fuentes : []
+  if (!xs.length) return <p style={{ margin: 0, fontSize: 11.5, color: 'var(--text-muted)' }}>{t('qwen.internet.sinFuentes')}</p>
+  return (
+    <div>
+      <p style={{ margin: 0, fontWeight: 600 }}>{t('qwen.internet.fuentes')}</p>
+      <ul style={{ margin: '4px 0 0', paddingInlineStart: 18 }}>
+        {xs.map((f) => (
+          <li key={f.url} style={{ fontSize: 12 }}>
+            <a href={f.url} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--cta)', wordBreak: 'break-word' }}>
+              <bdi dir="ltr">{f.sitio}</bdi>
+            </a>
+            {f.titulo ? (
+              <span style={{ color: 'var(--text-muted)' }}>
+                {' '}
+                — {f.titulo}
+              </span>
+            ) : null}
+          </li>
+        ))}
+      </ul>
     </div>
   )
 }

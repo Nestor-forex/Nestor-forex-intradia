@@ -43,6 +43,9 @@ export const ESTRUCTURAS = Object.freeze(['Tendencia', 'Rango', 'Transición'])
 export const LIQUIDEZ = Object.freeze(['Buy-side', 'Sell-side', 'sin dato'])
 export const LADOS = Object.freeze(['COMPRA', 'VENTA'])
 export const MAX_PALABRAS_LIBRE = 230
+// Con internet se le permite más: tiene que contar qué encontró y de dónde
+// (las instrucciones le dicen 260; se deja el mismo margen de 30).
+export const MAX_PALABRAS_LIBRE_INTERNET = 290
 export const ESCENARIOS_IDS = Object.freeze(['A', 'B'])
 export const MAX_PALABRAS_OPINION = 60
 
@@ -123,7 +126,7 @@ export function validarExplica(texto, datos, aviso) {
  *
  * @param rotulo  el `ROTULO_OPINION` del puente
  */
-export function validarLibre(texto, aviso, rotulo) {
+export function validarLibre(texto, aviso, rotulo, { internet = false } = {}) {
   const fallos = []
   const t = typeof texto === 'string' ? texto.trim() : ''
   if (!t) return { ok: false, fallos: ['vacio'] }
@@ -138,7 +141,7 @@ export function validarLibre(texto, aviso, rotulo) {
   if (linea && !conRotulo) fallos.push('sinRotulo')
   if (conRotulo && !linea) fallos.push('sinLinea')
   if (RECOMIENDA.test(cuerpo) && !(linea && conRotulo)) fallos.push('recomienda')
-  if (contarPalabras(cuerpo) > MAX_PALABRAS_LIBRE) fallos.push('largo')
+  if (contarPalabras(cuerpo) > (internet ? MAX_PALABRAS_LIBRE_INTERNET : MAX_PALABRAS_LIBRE)) fallos.push('largo')
   if (/^#|\*\*|^\s*\|/m.test(t)) fallos.push('formato')
   return { ok: fallos.length === 0, fallos }
 }
