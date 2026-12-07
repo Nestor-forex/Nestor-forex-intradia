@@ -147,6 +147,8 @@ export const LISTAS_POR_PAR = [
   'setupsPausados',
   'setupsCaida',
   'setupsBollinger',
+  // Los niveles razonables de Swing (2026-12-07). En Intradía no existe y se salta.
+  'setupsRazonables',
 ]
 
 /** Listas de filas que nombran DOS pares (`a` y `b`): solo valen si se ven los dos. */
