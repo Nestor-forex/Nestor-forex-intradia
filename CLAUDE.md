@@ -3090,3 +3090,113 @@ internet»; sus opiniones se anotan con `internet: true` y se cuentan aparte en
 la tarjeta del Historial. El puente vive en Swing (`puente-qwen/worker.js`, v4)
 y hay que volver a pegarlo en Cloudflare. El detalle está en el `CLAUDE.md` de
 Swing.
+
+---
+
+# Lo que contó Qwen de sus competencias, y los tres experimentos que salieron (2026-12-07)
+
+Néstor le preguntó a Qwen por sus competencias de trading y trajo dos respuestas.
+Se comprobaron contra las fuentes (la página de Alpha Arena, el informe de la
+Universidad de Hong Kong y una auditoría independiente) antes de opinar.
+
+| | Alpha Arena (oct. 2025) | Univ. de Hong Kong (abr. 2026) |
+|---|---|---|
+| mercado | criptomonedas | **Forex**, oro e índice |
+| duración | **17 días** | **6 semanas** |
+| dinero | real (10.000 USD) | **simulado** (模拟交易) con precios reales |
+| Qwen | +22 % (1.º) | +9,9 % (1.º), **Qwen 3.5 Plus**, caída máxima ~30 % |
+
+⚠️ **Qwen dijo cosas falsas con total seguridad**: «no fueron simulados» (lo de
+Hong Kong sí), «limité las pérdidas de manera estricta» (allí cayó ~30 %; el que
+mejor manejó el riesgo fue Kimi), «duplicando la cuenta» (fue +22 %), y no
+mencionó que la temporada siguiente (acciones) la ganó Grok. Las dos respuestas
+se contradicen en las reglas de riesgo; esas reglas no aparecen en las fuentes.
+**Nada de lo que Qwen proponga entra sin medirse.**
+
+⚠️ **Una auditoría independiente de Alpha Arena: ningún modelo se distingue de la
+suerte** (el ganador, t = 0,54). En 17 días haría falta un Sharpe imposible. Es
+el mismo argumento que el ± y las 150 operaciones de estas apps.
+
+⚠️ **Para la web: no decir «usamos la IA que ganó las competencias».** No se
+puede demostrar que ganó por saber, y además no se nombra a Qwen.
+
+Néstor pidió los tres experimentos: **«las quiero todas para que las probemos»**.
+
+## 1. El MACD — listón escrito ANTES (solo Swing)
+
+`src/lib/macd.js` · `scripts/lib/preregistro-macd.mjs` · `scripts/medir-macd.mjs`
+· `scripts/prueba-macd.mjs` · `.github/workflows/macd.yml` (a mano, 14 créditos).
+
+Se juzga el cruce de la línea MACD con su señal, **12·26·9**, a favor. Se miden
+como información el cruce del cero y **otros dos juegos de parámetros (8·17·9 y
+19·39·9)**, que Néstor quería ver, y el CONTROL (el mismo disparo al revés). Que
+un juego de parámetros salga mejor **no lo asciende**: elegir el mejor de varios
+sobre los mismos días es el sobreajuste de siempre. Prior en contra: es seguir la
+tendencia con otro nombre, y en Swing todo lo de tendencia ha perdido.
+
+⚠️ Los cierres completos NO viajan en `p` (solo `serie20`), así que el guion los
+arma con la misma fórmula de `computarBarrido` y los recorta al largo de
+`p.highs` (solo el pasado). **Antes de medir comprueba que sus últimos 20
+coinciden con los del barrido**, y si no, no mide.
+
+📌 Una recta no sirve de mercado de prueba para el MACD: el histograma se queda
+pegado al cero con ruido de ±1e-16 y no hay un cruce de verdad. Se usa una onda.
+
+## 2. El stop móvil (trailing stop) — listón escrito ANTES (solo Swing)
+
+`scripts/lib/trailing.mjs` · `scripts/lib/preregistro-trailing.mjs` ·
+`scripts/medir-trailing.mjs` · `scripts/prueba-trailing.mjs` ·
+`.github/workflows/trailing.yml` (a mano, 14 créditos).
+
+Mismas señales de la app con la vara neutra; se juzga el **stop a 1 riesgo del
+mejor precio, desde el primer día, sin objetivo**, contra el objetivo fijo 1:1
+**que sale del mismo código** con el stop móvil apagado. Tres vecinas (1,5 y 2
+riesgos; 1 riesgo activado tras +1) entran en un criterio: hacen falta 2 de 3.
+Peor caso dentro de la vela (el stop solo se mueve al terminarla), y la salida se
+cuenta en el precio del stop (no hay apertura para descontar huecos: va a favor).
+
+⚠️ **El swap juega EN CONTRA aquí** (alarga las operaciones), al revés que en el
+breakeven. Y **mejorar a la app no es ganar**: la app parte de −0,04.
+
+📌 La primera comprobación de «el stop no retrocede» NO mordía: con distancia 1 el
+mejor precio nunca baja, así que el stop no puede retroceder. Se vio rompiendo el
+código a propósito; ahora usa distancia 2, donde «2 riesgos detrás» cae por
+debajo del stop inicial.
+
+## 3. El agente de IA que decide solo — «la Alpha Arena honesta» (las dos apps)
+
+```
+src/lib/agenteIA.js                 qué se le da, qué vale y cómo se cuenta   GEMELO
+src/lib/useAgenteIA.js · src/components/AgenteIA.jsx   la tarjeta            GEMELO
+scripts/prueba-agente-ia.mjs                                                 GEMELO
+scripts/agente-ia.mjs · scripts/lib/agente-ia-instrucciones.mjs    solo Swing
+scripts/lib/practica-robot.mjs      `resolverLista` + `resolverColeccionPlana`
+.github/workflows/agente-ia.yml     13:10 UTC lun-vie (+2 respaldos)
+```
+
+Cada día el Asistente Nestor recibe la tabla de cada app (sacada del barrido
+publicado, sin internet) y decide SOLO hasta 3 pares y su lado, o ninguno.
+`agenteIA/{id}` guarda cada operación y `agenteIA_dias/{app_dia}` el día; el robot
+de la práctica las resuelve con el mismo bucle (`resolverLista`, extraído para no
+tener dos copias) y publica `publico/agenteIA`. Tarjeta en el Historial de las dos.
+
+⚠️ Las decisiones que no se ablandan:
+- **La IA elige par y lado, NO los niveles**: vara neutra 1,5 ATR (1:1).
+- **«Ninguna» se anota** como día sin operar; si no, no se vería cuántas veces se
+  quedó fuera.
+- **Una respuesta mal hecha NO se arregla**: si una operación está mal, el día
+  entero queda no válido (quedarse con las buenas sería decidir por la IA).
+- **Una decisión por app y día**: mira `agenteIA_dias` ANTES de preguntar.
+- **No decide con un barrido viejo** (26 h Swing, 2 h Intradía).
+- **Sus instrucciones NO viven en el puente**: el puente prohíbe decir compra o
+  venta; el agente existe para decirlo y medirlo. `VERSION_AGENTE` aparte.
+- **Ningún teléfono puede leer ni tocar** `agenteIA` ni `agenteIA_dias` (no hay
+  regla); `publico/agenteIA` solo se lee.
+- El reloj de fuera NO lo pulsa (está en su lista con el motivo).
+
+Cuesta ~0,4 centavos por pregunta, ~1 centavo al día. Usa `OPENROUTER_KEY` (la
+llave de la sonda, tope 2 USD/mes) y `FIREBASE_SERVICE_ACCOUNT`.
+
+⚠️ **Hay que publicar las reglas de Firestore** o la tarjeta no puede leer el
+resumen. Y un workflow nuevo **no se puede lanzar desde una rama**: el MACD, el
+stop móvil y el agente se pulsan después de fusionar.

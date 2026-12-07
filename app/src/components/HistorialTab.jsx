@@ -1,5 +1,6 @@
 import AvisoSombra from './AvisoSombra'
 import OpinionesIA from './OpinionesIA'
+import AgenteIA from './AgenteIA'
 import SenalesSombra from './SenalesSombra'
 import TarjetaPlegable from './TarjetaPlegable'
 import { useIdioma } from '../lib/i18n'
@@ -119,6 +120,11 @@ export default function HistorialTab() {
               anota y se resuelve con precios reales, y que todavía no es una
               señal. Ver `OpinionesIA.jsx`. */}
           <OpinionesIA />
+
+          {/* El agente de IA que decide solo (2026-12-07): cada día elige él
+              solo en qué pares entraría, o en ninguno, y se mide igual que las
+              opiniones. Ver `AgenteIA.jsx`. */}
+          <AgenteIA />
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             {filas.map((f) => (

@@ -256,6 +256,14 @@ export const GEMELOS = [
   'src/lib/useOpinionesIA.js',
   'src/components/OpinionesIA.jsx',
   'scripts/prueba-opiniones-ia.mjs',
+  // El agente de IA que decide solo (2026-12-07): las dos apps enseñan el MISMO
+  // resumen (lo publica el robot de Swing) con la MISMA vara. La prueba es
+  // gemela; lo que solo existe en Swing (el programa que pregunta) lo
+  // comprueba solo si el archivo está.
+  'src/lib/agenteIA.js',
+  'src/lib/useAgenteIA.js',
+  'src/components/AgenteIA.jsx',
+  'scripts/prueba-agente-ia.mjs',
   // Las noticias de los bancos centrales y de ING (2026-11-13). Las DOS apps
   // leen el archivo que publica Swing: las noticias son las mismas para velas
   // diarias que para velas de una hora.
