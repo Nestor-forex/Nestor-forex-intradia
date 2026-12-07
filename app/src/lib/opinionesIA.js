@@ -49,7 +49,10 @@ export const LADOS_OPINION = Object.freeze(['COMPRA', 'VENTA'])
 
 // Los campos que se guardan. Las reglas de Firestore exigen exactamente éstos
 // (la prueba falla si se separan). `creado` lo pone el servidor.
-export const CAMPOS_OPINION = Object.freeze(['app', 'par', 'lado', 'entrada', 'sl', 'tp', 'vela', 'metodo', 'tarea', 'modelo', 'version', 'creado'])
+// `internet` (2026-12-07): si la persona marcó «Buscar también en internet».
+// Lo que opina CON internet se cuenta aparte de lo que opina SIN él, para que
+// se puedan comparar las dos. Las de antes no lo traen: cuentan como «sin».
+export const CAMPOS_OPINION = Object.freeze(['app', 'par', 'lado', 'entrada', 'sl', 'tp', 'vela', 'metodo', 'tarea', 'internet', 'modelo', 'version', 'creado'])
 export const MODELO_MAX = 60
 export const VERSION_MAX = 40
 
@@ -63,10 +66,12 @@ const num = (x) => typeof x === 'number' && Number.isFinite(x)
  * documento, y las reglas no dejan sobrescribirlo. Así una opinión repetida no
  * se cuenta dos veces.
  */
-export function idOpinion({ app, par, lado, vela }) {
+export function idOpinion({ app, par, lado, vela, internet = false }) {
   const p = String(par ?? '').replace(/[^A-Z]/g, '')
   const v = String(vela ?? '').replace(/[^0-9]/g, '')
-  return `${app}_${p}_${lado}_${v}`
+  // Con internet es otra medición: lleva su propio documento, para que la
+  // misma opinión con y sin internet no se pisen.
+  return `${app}_${p}_${lado}_${v}${internet === true ? '_web' : ''}`
 }
 
 /**
@@ -81,7 +86,7 @@ export function idOpinion({ app, par, lado, vela }) {
  *
  * @returns { op } | { motivo: 'sinOpinion'|'otroPar'|'sinNiveles'|'sinVela' } | null
  */
-export function fichaOpinion({ app, tarea, opinion, fichas, vela, modelo, version }) {
+export function fichaOpinion({ app, tarea, opinion, fichas, vela, modelo, version, internet = false }) {
   if (!TAREAS_OPINION.includes(tarea)) return null
   const par = typeof opinion?.par === 'string' ? opinion.par.trim().toUpperCase() : null
   const lado = opinion?.lado
@@ -102,6 +107,7 @@ export function fichaOpinion({ app, tarea, opinion, fichas, vela, modelo, versio
       vela,
       metodo: METODO_OPINION,
       tarea,
+      internet: internet === true,
       modelo: String(modelo || 'desconocido').slice(0, MODELO_MAX),
       version: String(version || 'desconocida').slice(0, VERSION_MAX),
     },
@@ -146,6 +152,7 @@ export function resumenOpiniones(ops, app) {
     descartadas: 0,
     sumaR: 0,
     porTarea: { libre: vacio(), escenarios: vacio() },
+    porInternet: { con: vacio(), sin: vacio() },
     porVersion: {},
     recientes: [],
   }
@@ -158,6 +165,7 @@ export function resumenOpiniones(ops, app) {
       const k = o.estado === 'ganada' ? 'ganadas' : 'perdidas'
       r[k]++
       r.porTarea[o.tarea][k]++
+      r.porInternet[o.internet === true ? 'con' : 'sin'][k]++
       const v = String(o.version || 'desconocida')
       r.porVersion[v] = r.porVersion[v] ?? vacio()
       r.porVersion[v][k]++
@@ -171,7 +179,7 @@ export function resumenOpiniones(ops, app) {
     .slice()
     .sort((a, b) => (msDe(b.creado) ?? 0) - (msDe(a.creado) ?? 0))
     .slice(0, MAX_RECIENTES)
-    .map((o) => ({ par: o.par, lado: o.lado, tarea: o.tarea, vela: o.vela, estado: o.estado || 'abierta' }))
+    .map((o) => ({ par: o.par, lado: o.lado, tarea: o.tarea, internet: o.internet === true, vela: o.vela, estado: o.estado || 'abierta' }))
   return r
 }
 

@@ -48,6 +48,35 @@ export const ESPERA_MS = 45000
 // `sentimiento`, los Prompts 4 y 3) se miden con la sonda y todavía no tienen
 // botón.
 export const TAREAS_APP = Object.freeze(['explica', 'libre', 'escenarios'])
+// Las que pueden buscar también en internet si la persona marca la casilla.
+// Copia de `TAREAS_CON_INTERNET` del puente (la prueba las compara).
+export const TAREAS_CON_INTERNET = Object.freeze(['libre', 'escenarios'])
+// Por si la respuesta trajera muchas: las que se enseñan como mucho.
+export const MAX_FUENTES = 8
+
+/**
+ * Las páginas de internet que consultó, listas para enseñar: solo direcciones
+ * http(s), sin repetir. ⚠️ Una dirección `javascript:` en un enlace sería un
+ * agujero: aunque el puente ya las filtra, aquí se vuelve a mirar.
+ */
+export function fuentesSeguras(xs) {
+  const vistas = new Set()
+  const salida = []
+  for (const f of Array.isArray(xs) ? xs : []) {
+    const url = typeof f?.url === 'string' ? f.url.trim() : ''
+    if (!/^https?:\/\//i.test(url) || vistas.has(url)) continue
+    let sitio = ''
+    try {
+      sitio = new URL(url).hostname.replace(/^www\./, '')
+    } catch {
+      continue
+    }
+    vistas.add(url)
+    salida.push({ url, titulo: String(f.titulo ?? '').slice(0, 160), sitio })
+    if (salida.length >= MAX_FUENTES) break
+  }
+  return salida
+}
 
 // ⚠️ Los fallos que impiden enseñar la respuesta. Los demás (larga de más, sin
 // el aviso exacto, un formato raro) se enseñan igual: la app pone SIEMPRE su
@@ -82,6 +111,7 @@ export const CODIGOS = Object.freeze([
   'noAprobado',
   'limiteDiario',
   'techoTotal',
+  'techoInternet',
   'qwenFallo',
   'sinRed',
   'tiempo',
@@ -100,7 +130,7 @@ export function codigoLegible(c) {
  * Le pregunta al puente. Nunca lanza: devuelve `{ ok: true, ...respuesta }` o
  * `{ ok: false, codigo }`.
  */
-export async function pedirAlPuente({ tarea, datos, token, fetchFn = fetch, url = URL_PUENTE, esperaMs = ESPERA_MS }) {
+export async function pedirAlPuente({ tarea, datos, token, internet = false, fetchFn = fetch, url = URL_PUENTE, esperaMs = ESPERA_MS }) {
   if (!TAREAS_APP.includes(tarea)) return { ok: false, codigo: 'otro' }
   if (!token) return { ok: false, codigo: 'sinSesion' }
   const ctrl = typeof AbortController === 'function' ? new AbortController() : null
@@ -109,7 +139,9 @@ export async function pedirAlPuente({ tarea, datos, token, fetchFn = fetch, url 
     const r = await fetchFn(url, {
       method: 'POST',
       headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
-      body: JSON.stringify({ tarea, datos }),
+      // `internet` solo viaja cuando se pide; el puente decide si la tarea lo
+      // admite (nunca en «Explícamelo»).
+      body: JSON.stringify(internet && TAREAS_CON_INTERNET.includes(tarea) ? { tarea, datos, internet: true } : { tarea, datos }),
       signal: ctrl?.signal,
     })
     let cuerpo = null
@@ -137,6 +169,8 @@ export async function pedirAlPuente({ tarea, datos, token, fetchFn = fetch, url 
 export function juzgarRespuesta(tarea, resp, enviado) {
   if (!resp || resp.ok !== true) return { mostrar: false, fallos: ['vacio'], graves: ['vacio'] }
   const graves = GRAVES[tarea] ?? []
+  // Si buscó en internet y qué páginas leyó (solo en libre y escenarios).
+  const red = TAREAS_CON_INTERNET.includes(tarea) && resp.internet === true ? { internet: true, fuentes: fuentesSeguras(resp.fuentes) } : { internet: false, fuentes: [] }
   if (tarea === 'explica') {
     const { fallos } = validarExplica(resp.texto, enviado, AVISO_FINAL)
     const g = fallos.filter((f) => graves.includes(f))
@@ -148,16 +182,16 @@ export function juzgarRespuesta(tarea, resp, enviado) {
     // juntos, y así se juzga exactamente lo que contestó Qwen.
     const op = resp.opinion && resp.opinion.par && resp.opinion.lado ? resp.opinion : null
     const original = op ? `${resp.texto}\nOPINIÓN IA: ${op.par} ${op.lado}` : resp.texto
-    const { fallos } = validarLibre(original, AVISO_CORTO, ROTULO_OPINION)
+    const { fallos } = validarLibre(original, AVISO_CORTO, ROTULO_OPINION, { internet: red.internet })
     const g = fallos.filter((f) => graves.includes(f))
-    return { mostrar: g.length === 0, fallos, graves: g, texto: quitarAviso(resp.texto, AVISO_CORTO), opinion: op }
+    return { mostrar: g.length === 0, fallos, graves: g, texto: quitarAviso(resp.texto, AVISO_CORTO), opinion: op, ...red }
   }
   if (tarea === 'escenarios') {
     const { obj } = leerJson(resp.texto)
     const { fallos } = validarEscenarios(obj, enviado)
     const g = fallos.filter((f) => graves.includes(f))
     const opinionMala = fallos.some((f) => FALLOS_OPINION.includes(f))
-    return { mostrar: g.length === 0, fallos, graves: g, analisis: obj, opinion: opinionMala ? null : (obj?.opinion_ia ?? null) }
+    return { mostrar: g.length === 0, fallos, graves: g, analisis: obj, opinion: opinionMala ? null : (obj?.opinion_ia ?? null), ...red }
   }
   return { mostrar: false, fallos: ['tarea'], graves: ['tarea'] }
 }

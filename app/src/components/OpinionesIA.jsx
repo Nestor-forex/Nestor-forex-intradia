@@ -56,6 +56,10 @@ export default function OpinionesIA() {
   else if (!res || !res.anotadas) cuerpo = <p style={TXT}>{t('opIA.vacio')}</p>
   else {
     const tareas = ['libre', 'escenarios'].filter((k) => res.porTarea?.[k] && res.porTarea[k].ganadas + res.porTarea[k].perdidas > 0)
+    // Con internet y sin internet, cada una por su lado (2026-12-07). Los dos
+    // renglones salen aunque uno esté en cero: esconderlo dejaría solo el que
+    // parece decir algo.
+    const red = res.porInternet && ['con', 'sin'].some((k) => res.porInternet[k] && res.porInternet[k].ganadas + res.porInternet[k].perdidas > 0)
     cuerpo = (
       <>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 10 }}>
@@ -87,6 +91,27 @@ export default function OpinionesIA() {
             })}
           </div>
         )}
+        {red && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+            <span style={ROT}>{t('opIA.porInternet.titulo')}</span>
+            {['sin', 'con'].map((k) => {
+              const g = res.porInternet[k]?.ganadas ?? 0
+              const p = res.porInternet[k]?.perdidas ?? 0
+              const cc = cifras({ ganadas: g, perdidas: p })
+              return (
+                <p key={k} style={TXT}>
+                  {t(`opIA.porInternet.${k}`)}: <N>{`${g}/${g + p}`}</N>
+                  {cc?.acierto !== null && cc?.acierto !== undefined && (
+                    <>
+                      {' · '}
+                      <N>{`${cc.acierto} %${cc.margen !== null ? ` ±${cc.margen}` : ''}`}</N>
+                    </>
+                  )}
+                </p>
+              )
+            })}
+          </div>
+        )}
         {Array.isArray(res.recientes) && res.recientes.length > 0 && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
             <span style={ROT}>{t('opIA.recientes')}</span>
@@ -95,7 +120,8 @@ export default function OpinionesIA() {
                 <N>{`${x.par} ${t(`lado.${x.lado}`)}`}</N>
                 <span>{t(`opIA.estado.${x.estado}`)}</span>
                 <span style={ROT}>
-                  {t(`opIA.tarea.${x.tarea}`)} · <bdi dir="ltr">{x.vela}</bdi>
+                  {t(`opIA.tarea.${x.tarea}`)}
+                  {x.internet ? ` · ${t('opIA.porInternet.con')}` : ''} · <bdi dir="ltr">{x.vela}</bdi>
                 </span>
               </p>
             ))}

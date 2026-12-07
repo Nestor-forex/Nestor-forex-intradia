@@ -136,6 +136,28 @@ console.log('\n6 · Las reglas de Firestore y la pantalla')
   ok(/<AvisoSombra ops=\{c\.resueltas\} \/>/.test(op), 'lleva el aviso de cuántas faltan para las 150')
 }
 
+console.log('\n7 · Con internet y sin internet, cada una aparte (2026-12-07)')
+{
+  const sin = fichaOpinion({ app: 'swing', tarea: 'libre', opinion: { par: 'EUR/USD', lado: 'COMPRA' }, fichas: FICHAS, vela: '2026-12-07' })
+  const con = fichaOpinion({ app: 'swing', tarea: 'libre', opinion: { par: 'EUR/USD', lado: 'COMPRA' }, fichas: FICHAS, vela: '2026-12-07', internet: true })
+  ok(sin.op.internet === false && con.op.internet === true, 'la ficha dice siempre si buscó en internet (true o false, nunca vacío)')
+  ok(idOpinion(con.op) === idOpinion(sin.op) + '_web', 'con internet es otro documento: la misma opinión con y sin internet no se pisa')
+  ok(fichaOpinion({ app: 'swing', tarea: 'libre', opinion: { par: 'EUR/USD', lado: 'COMPRA' }, fichas: FICHAS, vela: 'x', internet: 'si' }).op.internet === false, 'solo `true` cuenta como internet')
+  const ops = [
+    { app: 'swing', tarea: 'libre', internet: true, estado: 'ganada', r: 1 },
+    { app: 'swing', tarea: 'libre', internet: true, estado: 'perdida', r: -1 },
+    { app: 'swing', tarea: 'escenarios', internet: false, estado: 'ganada', r: 1 },
+    { app: 'swing', tarea: 'libre', estado: 'perdida', r: -1 },
+  ]
+  const r = resumenOpiniones(ops, 'swing')
+  ok(r.porInternet.con.ganadas === 1 && r.porInternet.con.perdidas === 1, 'el resumen cuenta aparte las de internet')
+  ok(r.porInternet.sin.ganadas === 1 && r.porInternet.sin.perdidas === 1, 'y las de antes (sin el campo) cuentan como «sin internet»')
+  const qa = readFileSync(join(aqui, '../src/components/QwenAnalizador.jsx'), 'utf8')
+  ok(/internet: r\.juicio\?\.internet === true/.test(qa), 'la pantalla anota internet según lo que dijo el PUENTE, no según la casilla')
+  const oi = readFileSync(join(aqui, '../src/components/OpinionesIA.jsx'), 'utf8')
+  ok(/porInternet/.test(oi), 'la tarjeta del Historial enseña con internet y sin internet')
+}
+
 if (mal) {
   console.log(`\n✗ ${mal} comprobaciones fallaron\n`)
   process.exit(1)

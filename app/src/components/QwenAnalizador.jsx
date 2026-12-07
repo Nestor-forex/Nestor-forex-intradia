@@ -28,6 +28,14 @@ import RespuestaQwen from './RespuestaQwen'
 // dice qué pasó: anotada, ya estaba, o por qué no se puede medir. Sin `uid` o
 // sin `vela` no se anota nada, y se dice.
 //
+// EL NOMBRE (Néstor, 2026-12-07): en pantalla es el «Asistente Nestor», no el
+// nombre del modelo. Arriba se explica qué es: una IA integrada en las apps,
+// que funciona con un modelo de un proveedor externo.
+//
+// INTERNET (2026-12-07): cada botón tiene su casilla «Buscar también en
+// internet». Gasta la MISMA consulta, tarda algo más, y lo que opine con
+// internet se mide APARTE (ver `opinionesIA.js`).
+//
 // Es GEMELO.
 export default function QwenAnalizador({ ficha, armar, estilo = null, perfil = null, fichas = [], vela = null, uid = null }) {
   const t = useT()
@@ -37,6 +45,9 @@ export default function QwenAnalizador({ ficha, armar, estilo = null, perfil = n
   // Qué pasó al anotar la opinión de cada botón.
   const [medirEsc, setMedirEsc] = useState(null)
   const [medirLibre, setMedirLibre] = useState(null)
+  // Las dos casillas de internet, cada una la suya.
+  const [webEsc, setWebEsc] = useState(false)
+  const [webLibre, setWebLibre] = useState(false)
   if (!ficha) return null
 
   // Anota la opinión de una respuesta ya juzgada. Devuelve el estado que se
@@ -45,7 +56,9 @@ export default function QwenAnalizador({ ficha, armar, estilo = null, perfil = n
     poner(null)
     const op = opinionDeRespuesta(tarea, r?.juicio, ficha.name)
     if (!op) return
-    const f = fichaOpinion({ app: APP, tarea, opinion: op, fichas, vela, modelo: r.resp?.modelo, version: r.resp?.version })
+    // Si buscó en internet lo dice el PUENTE, no la casilla: si el puente no lo
+    // admitió, esa opinión se hizo sin internet y cuenta como tal.
+    const f = fichaOpinion({ app: APP, tarea, opinion: op, fichas, vela, modelo: r.resp?.modelo, version: r.resp?.version, internet: r.juicio?.internet === true })
     if (!f) return
     if (f.motivo) return poner(f.motivo)
     if (!uid) return poner('error')
@@ -73,12 +86,13 @@ export default function QwenAnalizador({ ficha, armar, estilo = null, perfil = n
   const analizar = async () => {
     setMedirEsc(null)
     const { datos, analisis } = datosEscenarios({ crudo: armar(), ficha, estilo, perfil })
-    const r = await esc.preguntar('escenarios', datos, analisis)
+    const r = await esc.preguntar('escenarios', datos, analisis, { internet: webEsc })
     if (r) await medir('escenarios', r, setMedirEsc)
   }
   const preguntarLibre = async () => {
     setMedirLibre(null)
-    const r = await libre.preguntar('libre', datosLibre(pregunta, ficha))
+    const datos = datosLibre(pregunta, ficha)
+    const r = await libre.preguntar('libre', datos, datos, { internet: webLibre })
     if (r) await medir('libre', r, setMedirLibre)
   }
   // El estado de la medición, debajo de la respuesta. Ámbar si no se pudo.
@@ -92,10 +106,12 @@ export default function QwenAnalizador({ ficha, armar, estilo = null, perfil = n
   return (
     <div className="card" style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 10 }}>
       <span style={ROT}>{t('qwen.an.titulo')}</span>
+      <QueEs t={t} txt={TXT} />
       <p style={TXT}>{t('qwen.an.desc', { limite: LIMITE_DIARIO })}</p>
 
       <p style={{ ...TXT, fontWeight: 600, color: 'var(--text-primary)' }}>{t('qwen.esc.titulo', { par })}</p>
       <p style={TXT}>{t('qwen.esc.desc')}</p>
+      <CasillaInternet t={t} txt={TXT} marcada={webEsc} cambiar={setWebEsc} />
       <button type="button" style={boton(esc.estado === 'pensando')} disabled={esc.estado === 'pensando'} onClick={analizar}>
         {t('qwen.esc.boton')}
       </button>
@@ -117,6 +133,7 @@ export default function QwenAnalizador({ ficha, armar, estilo = null, perfil = n
         style={{ resize: 'vertical', fontFamily: 'inherit' }}
       />
       <p dir="ltr" style={{ ...TXT, fontSize: 11, color: 'var(--text-muted)', textAlign: 'start' }}>{t('qwen.libre.letras', { n: pregunta.length, max: MAX_PREGUNTA })}</p>
+      <CasillaInternet t={t} txt={TXT} marcada={webLibre} cambiar={setWebLibre} />
       <button
         type="button"
         style={boton(libre.estado === 'pensando')}
@@ -128,5 +145,36 @@ export default function QwenAnalizador({ ficha, armar, estilo = null, perfil = n
       <RespuestaQwen q={libre} tarea="libre" />
       {medicion(libre, medirLibre)}
     </div>
+  )
+}
+
+// Qué es el Asistente Nestor, plegado para no ocupar la pantalla, pero con el
+// título a la vista: sin él, el nombre no dice que es una inteligencia
+// artificial (Néstor, 2026-12-07).
+function QueEs({ t, txt }) {
+  return (
+    <details style={{ border: '1px solid var(--border)', borderRadius: 8, padding: '8px 10px' }}>
+      <summary style={{ cursor: 'pointer', fontSize: 13, fontWeight: 700, color: 'var(--text-primary)' }}>{t('qwen.queEs.titulo')}</summary>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 8 }}>
+        {['p1', 'p2', 'p3', 'p4'].map((k) => (
+          <p key={k} style={txt}>
+            {t(`qwen.queEs.${k}`)}
+          </p>
+        ))}
+      </div>
+    </details>
+  )
+}
+
+// «Buscar también en internet»: gasta la misma consulta y se mide aparte.
+function CasillaInternet({ t, txt, marcada, cambiar }) {
+  return (
+    <label style={{ display: 'flex', gap: 8, alignItems: 'flex-start', cursor: 'pointer' }}>
+      <input type="checkbox" checked={marcada} onChange={(e) => cambiar(e.target.checked)} style={{ marginTop: 3, width: 18, height: 18, flexShrink: 0 }} />
+      <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+        <span style={{ ...txt, fontWeight: 600, color: 'var(--text-primary)' }}>{t('qwen.internet.casilla')}</span>
+        <span style={{ ...txt, fontSize: 11.5, color: 'var(--text-muted)' }}>{t('qwen.internet.nota')}</span>
+      </span>
+    </label>
   )
 }

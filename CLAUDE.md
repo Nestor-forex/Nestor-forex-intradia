@@ -3077,3 +3077,16 @@ dirección en el Analizador y la app la enseña, se anota en
 robot de Swing en `publico/opinionesIA`. Archivos gemelos: `opinionesIA.js`,
 `useOpinionesIA.js`, `OpinionesIA.jsx`, `prueba-opiniones-ia.mjs`. El robot
 vive solo en Swing. Detalle en el `CLAUDE.md` de Swing.
+
+---
+
+# El «Asistente Nestor» y la búsqueda en internet (2026-12-07)
+
+Cambio emparejado con Swing (misma rama). En pantalla, «Qwen» pasa a llamarse
+«Asistente Nestor» en los 13 idiomas, con una explicación de qué es (una IA
+integrada en las apps que funciona con un modelo de un proveedor externo). En
+el Analizador, cada botón del asistente tiene la casilla «Buscar también en
+internet»; sus opiniones se anotan con `internet: true` y se cuentan aparte en
+la tarjeta del Historial. El puente vive en Swing (`puente-qwen/worker.js`, v4)
+y hay que volver a pegarlo en Cloudflare. El detalle está en el `CLAUDE.md` de
+Swing.
