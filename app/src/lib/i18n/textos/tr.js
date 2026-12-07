@@ -965,6 +965,7 @@ export default {
       tendencia: "Uygulama sinyalleri — trend modu",
       rango: "Uygulama sinyalleri — yatay mod",
       retroceso: "Geri çekilme (testte)",
+      razonable: "Makul seviyeler (R/B 1:1 ile 1:3 arası)",
     },
   },
   avisos: {
@@ -1067,9 +1068,14 @@ export default {
   // `components/SenalesSombra.jsx` — el aviso va ANTES de cualquier número a
   // propósito: aquí lo caro no es leer mal un dato, es creer que esta lista
   // es lo que la app propone.
+  razonable: {
+    titulo: "Makul seviyeler: R/B 1:1 ile 1:3 arası",
+    explica: "Uygulamanın trend modundaki girişlerin aynısı, ama başka seviyelerle: Stop-loss, paritenin normal bir saatte hareket ettiği miktarın 1,5 katında (ATR) ve Take-profit en yakın engelde (son 20 mumun en yükseği ya da en düşüğü veya bir seans pivotu), her zaman 1:1 ile 1:3 arasında. Engel daha yakınsa 1:1, daha uzaksa 1:3 konur. Böylece hiçbir işlem kazanmak istediğinden fazlasını riske atmaz.",
+    ojo: "Uygulamanın sinyalleriyle aynı pariteleri tekrarlayabilir: giriş aynıdır, seviyeler değişir. Bu bir deneydir: riski yönetmek kazancı garanti etmez, bu yüzden gerçek işlemlerle ölçülür.",
+  },
   sombraSenales: {
     titulo: 'Test aşamasındaki kuralın verdiği sinyal',
-    desc: 'Geri çekilme: gözcünün önermeden kaydettiği kural',
+    desc: "Gözcünün önermeden kaydettiği kurallar: geri çekilme ve makul seviyeler",
     paraQue:
       'Başarı oranı için aylarca beklemek yerine onu mum mum takip edebilmek için: hangi pariteyi, hangi saatte, hangi yönde ve hangi seviyelerle işaretledi. Hangisinin işleme alınacağını SÖYLEMEZ — doğrulanmamış bir deneydir, bu yüzden uygulamanın kendi sinyallerinden ayrı durur.',
     avance: ({ n }) => `${n} sinyal görünüyor`,
@@ -1099,6 +1105,9 @@ export default {
     appTitulo: 'Uygulamanın kendi sinyalleri',
     sombraTitulo: 'Geri çekilme kuralının geçmişi',
     esSombra: 'GERİ ÇEKİLME',
+    esRazonable: "MAKUL SEVİYELER",
+    razonableTitulo: "«Makul seviyeler» geçmişi",
+    razonableIntro: "Testteki ikinci kural: trend modundaki girişlerin AYNISI, ama Stop-loss paritenin bir saatlik hareketinin 1,5 katında ve Take-profit en yakın engelde, her zaman 1:1 ile 1:3 arasında. Böylece hiçbir işlem kazanmak istediğinden fazlasını riske atmaz. ⚠️ GÖZLEM ALTINDA ve doğrulanmadı: riski korumak kazancı garanti etmez. Bir öneri değildir.",
     sombraIntro: 'Hâlâ denenen farklı bir kural: fiyat EMA21’i kırmadan EMA9’a kadar geri geldiğinde giriyor. Gözcü, gerçek işlem sayısı biriktirmek için kaydediyor; ama bu kural size ÖNERİLMİYOR ve hiçbiri için bildirim almadınız. Rakamları ayrı duruyor ve asla yukarıdakilere eklenmiyor: bunlar farklı kurallar ve bir ortalama hiçbirini anlatmaz.',
     titulo: 'Sinyal geçmişi',
     intro: 'Gözcünün bulduğu her sinyal ve sonrasında olanlar.',

@@ -85,7 +85,9 @@ const data = computarBarrido(barras, rates, rangos, { largo })
 // la app enseña — y el historial es lo único irrecuperable del proyecto.
 const vista = derivarVista(data, { topN: 3, incluirRetrocesos: true })
 
-const { actuales, nuevas } = compararConAnterior(vista.setups, estadoPrevio)
+// ⚠️ Los niveles razonables (2026-12-07) van en su propia lista, así que hay que
+// sumarlos aquí: sin esta línea su historial no crece y no da ningún error.
+const { actuales, nuevas } = compararConAnterior([...vista.setups, ...vista.setupsRazonables], estadoPrevio)
 
 // Cuáles pueden llegar a un celular y cuáles solo se anotan. La regla está en
 // `vigia-nucleo.mjs`, con su prueba: es la promesa de que una señal sin
@@ -110,6 +112,9 @@ for (const { id, s } of nuevas) {
       // viejo siguen leyéndose igual (sin el campo = no es de sombra) y no
       // hay que reescribir nada.
       ...(esSombra(s) ? { sombra: true } : {}),
+      // Con qué vara se anotaron: si un día cambian, las de antes no se
+      // promedian con las nuevas sin querer.
+      ...(s.tipo === 'razonable' ? { vara: 'razonable' } : {}),
       precio: c.precio,
       sl: c.sl,
       tp: c.tp,
@@ -252,10 +257,13 @@ if (resumen.todas.total) {
 // mezclaran, el porcentaje que mira Néstor incluiría un tipo de señal que la
 // app ni siquiera le muestra. Esta línea es el contador de la espera: cuando
 // llegue a 150-200 operaciones, el número ya significará algo.
-if (resumen.sombra.total) {
+// Desde el 2026-12-07 hay dos reglas en la sombra: cada una en su línea, porque
+// sumarlas daría un número que no describe a ninguna.
+for (const [nombre, c] of [['retroceso', resumen.retroceso], ['niveles razonables', resumen.razonable]]) {
+  if (!c?.total) continue
   console.log(
-    `En sombra (sin avisar, en pruebas): ${resumen.sombra.ganadas}/${resumen.sombra.total}` +
-      ` (${resumen.sombra.acierto}%), ${resumen.sombra.pips >= 0 ? '+' : ''}${resumen.sombra.pips} pips`
+    `En sombra · ${nombre} (sin avisar, en pruebas): ${c.ganadas}/${c.total}` +
+      ` (${c.acierto}%), ${c.pips >= 0 ? '+' : ''}${c.pips} pips`
   )
 }
 console.log(`Avisos al celular: ${JSON.stringify(avisos)}`)

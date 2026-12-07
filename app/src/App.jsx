@@ -449,6 +449,7 @@ export default function App() {
             rangos={vista.rangos}
             sesion={vista.sesion}
             setups={vista.setups}
+            setupsRazonables={vista.setupsRazonables}
             corte={vista.corte}
                     fp={fp}
                     mt5Hora={mt5.actualizadoEl}

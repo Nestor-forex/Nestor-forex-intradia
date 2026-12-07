@@ -46,7 +46,61 @@ function RazonList({ items, emptyText }) {
   )
 }
 
-export default function TableroCompleto({ onVolver, onVerSetup, filtro = null, loading, error, sinConfigurar, stale, guardadoEl, monedas, pares, compras, ventas, vigilancia, rangos = [], setups, corte, fp = null, mt5Hora = null, generadoEl, horasViejo, costePorAntiguedad, sesion: sesionDatos }) {
+// La tarjeta de una señal. Sale de dentro del tablero (2026-12-07) para poder
+// usarla también en la sección de los niveles razonables sin copiar el JSX.
+// `marca` = la etiqueta ámbar de un experimento; sin ella, una señal de la app.
+function SetupCard({ s, t, onVerSetup, marca = null }) {
+  return (
+    <div className="card">
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+        <span className="mono" style={{ fontWeight: 600, fontSize: 16, display: 'flex', alignItems: 'center', gap: 8 }}>
+          <span dir="ltr">{s.name}</span>
+          {marca && (
+          <span style={{ fontSize: 10, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--amber)', border: '1px solid var(--amber)', borderRadius: 5, padding: '1px 6px' }}>
+            {marca}
+          </span>
+        )}
+        {s.tipo === 'rango' && (
+            <span style={{ fontSize: 10, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'oklch(0.72 0.11 255)', border: '1px solid oklch(0.36 0.06 255)', borderRadius: 5, padding: '1px 6px' }}>
+              {t('setup.badgeRango')}
+            </span>
+          )}
+        </span>
+        <Chip color={s.lado === 'COMPRA' ? 'var(--green)' : 'var(--red)'}>{t(`lado.${s.lado}`)}</Chip>
+      </div>
+      <div className="mono" style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '6px 12px', fontSize: 12.5 }}>
+        <span style={{ color: 'var(--text-muted)' }}>{t('setup.soporte')}</span>
+        <span dir="ltr">{s.sup}</span>
+        <span style={{ color: 'var(--text-muted)' }}>{t('setup.resistencia')}</span>
+        <span dir="ltr">{s.res}</span>
+        <span style={{ color: 'var(--text-muted)' }}>{t('setup.entrada')}</span>
+        <span dir="ltr">{s.entrada}</span>
+        <span style={{ color: 'var(--text-muted)' }}>{t('setup.stopLoss')}</span>
+        <span dir="ltr">{s.sl}</span>
+        <span style={{ color: 'var(--text-muted)' }}>{t('setup.takeProfit')}</span>
+        <span dir="ltr">{s.tp}</span>
+        <span style={{ color: 'var(--text-muted)' }}>{t('setup.rb')}</span>
+        <span dir="ltr" style={{ color: s.rrOk ? 'var(--green)' : 'var(--amber)' }}>{s.rr}</span>
+      </div>
+      <div className="mono" style={{ marginTop: 10, fontSize: 11.5, color: 'var(--text-muted)' }}>
+        {t('setup.pivotes', { s2: s.pivots.s2, s1: s.pivots.s1, p: s.pivots.p, r1: s.pivots.r1, r2: s.pivots.r2 })}
+      </div>
+      <p style={{ margin: '12px 0 0', fontSize: 12.5, color: 'var(--text-secondary)', lineHeight: 1.5 }}>{t('setup.invalida')} {s.inval}</p>
+      {onVerSetup && (
+        <button
+          type="button"
+          className="btn"
+          style={{ marginTop: 12, width: '100%' }}
+          onClick={() => onVerSetup(s)}
+        >
+          {t('setup.verDetalle')}
+        </button>
+      )}
+    </div>
+  )
+}
+
+export default function TableroCompleto({ onVolver, onVerSetup, filtro = null, loading, error, sinConfigurar, stale, guardadoEl, monedas, pares, compras, ventas, vigilancia, rangos = [], setups, setupsRazonables = [], corte, fp = null, mt5Hora = null, generadoEl, horasViejo, costePorAntiguedad, sesion: sesionDatos }) {
   const { t, locale } = useIdioma()
   const fecha = useMemo(() => fmtFechaHoy(locale), [locale])
   // La sesión sale de la hora de la última vela (la calcula el barrido); si
@@ -231,50 +285,28 @@ export default function TableroCompleto({ onVolver, onVerSetup, filtro = null, l
           <h2 className="section-title">{t('tablero.setups')}</h2>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
             {setups.map((s) => (
-              <div key={s.name + s.lado + s.tipo} className="card">
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-                  <span className="mono" style={{ fontWeight: 600, fontSize: 16, display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <span dir="ltr">{s.name}</span>
-                    {s.tipo === 'rango' && (
-                      <span style={{ fontSize: 10, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'oklch(0.72 0.11 255)', border: '1px solid oklch(0.36 0.06 255)', borderRadius: 5, padding: '1px 6px' }}>
-                        {t('setup.badgeRango')}
-                      </span>
-                    )}
-                  </span>
-                  <Chip color={s.lado === 'COMPRA' ? 'var(--green)' : 'var(--red)'}>{t(`lado.${s.lado}`)}</Chip>
-                </div>
-                <div className="mono" style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '6px 12px', fontSize: 12.5 }}>
-                  <span style={{ color: 'var(--text-muted)' }}>{t('setup.soporte')}</span>
-                  <span dir="ltr">{s.sup}</span>
-                  <span style={{ color: 'var(--text-muted)' }}>{t('setup.resistencia')}</span>
-                  <span dir="ltr">{s.res}</span>
-                  <span style={{ color: 'var(--text-muted)' }}>{t('setup.entrada')}</span>
-                  <span dir="ltr">{s.entrada}</span>
-                  <span style={{ color: 'var(--text-muted)' }}>{t('setup.stopLoss')}</span>
-                  <span dir="ltr">{s.sl}</span>
-                  <span style={{ color: 'var(--text-muted)' }}>{t('setup.takeProfit')}</span>
-                  <span dir="ltr">{s.tp}</span>
-                  <span style={{ color: 'var(--text-muted)' }}>{t('setup.rb')}</span>
-                  <span dir="ltr" style={{ color: s.rrOk ? 'var(--green)' : 'var(--amber)' }}>{s.rr}</span>
-                </div>
-                <div className="mono" style={{ marginTop: 10, fontSize: 11.5, color: 'var(--text-muted)' }}>
-                  {t('setup.pivotes', { s2: s.pivots.s2, s1: s.pivots.s1, p: s.pivots.p, r1: s.pivots.r1, r2: s.pivots.r2 })}
-                </div>
-                <p style={{ margin: '12px 0 0', fontSize: 12.5, color: 'var(--text-secondary)', lineHeight: 1.5 }}>{t('setup.invalida')} {s.inval}</p>
-                {onVerSetup && (
-                  <button
-                    type="button"
-                    className="btn"
-                    style={{ marginTop: 12, width: '100%' }}
-                    onClick={() => onVerSetup(s)}
-                  >
-                    {t('setup.verDetalle')}
-                  </button>
-                )}
-              </div>
+              <SetupCard key={s.name + s.lado + s.tipo} s={s} t={t} onVerSetup={onVerSetup} />
             ))}
           </div>
         </section>
+
+        {/* ⚠️ LOS NIVELES RAZONABLES, LA SEGUNDA REGLA EN PRUEBAS (2026-12-07).
+            Las MISMAS entradas que el modo tendencia de arriba, con el R/B
+            siempre entre 1:1 y 1:3, así que pueden repetir par y lado: la
+            diferencia son los niveles, y el texto lo dice. Sin «Ver detalle»:
+            el detalle se busca por par y lado y abriría la señal de la app. */}
+        {setupsRazonables.length > 0 && (
+          <section>
+            <h2 className="section-title">{t('razonable.titulo')}</h2>
+            <p style={{ margin: '0 0 8px', fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.6 }}>{t('razonable.explica')}</p>
+            <p style={{ margin: '0 0 12px', fontSize: 13, color: 'var(--amber)', lineHeight: 1.6 }}>{t('razonable.ojo')}</p>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+              {setupsRazonables.map((s) => (
+                <SetupCard key={s.name + s.lado + s.tipo} s={s} t={t} marca={t('historial.esRazonable')} />
+              ))}
+            </div>
+          </section>
+        )}
         </>
         )}
 

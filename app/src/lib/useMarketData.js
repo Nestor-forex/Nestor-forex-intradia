@@ -205,6 +205,9 @@ export function useMarketData({ thr = 0.5, topN = 3 } = {}) {
     rangos: vista?.rangos ?? [],
     sesion: vista?.sesion ?? null,
     setups: vista?.setups ?? [],
+    // Los niveles razonables (2026-12-07): las mismas entradas que el modo
+    // tendencia con el R/B entre 1:1 y 1:3, en su propia sección del tablero.
+    setupsRazonables: vista?.setupsRazonables ?? [],
     // Compresión y posición en el rango.
     //
     // ⚠️ Pasa por el hook desde el primer día, que es la lección del

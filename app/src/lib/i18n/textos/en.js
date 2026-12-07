@@ -969,6 +969,7 @@ export default {
       tendencia: "App signals — trend mode",
       rango: "App signals — range mode",
       retroceso: "Pullback (in testing)",
+      razonable: "Reasonable levels (R/R 1:1 to 1:3)",
     },
   },
   avisos: {
@@ -1071,9 +1072,14 @@ export default {
   // `components/SenalesSombra.jsx` — el aviso va ANTES de cualquier número a
   // propósito: aquí lo caro no es leer mal un dato, es creer que esta lista
   // es lo que la app propone.
+  razonable: {
+    titulo: "Reasonable levels: R/R from 1:1 to 1:3",
+    explica: "The same entries as the app's trend mode, but with different levels: the Stop-loss at 1.5 times what the pair moves in a normal hour (the ATR) and the Take-profit at the nearest obstacle (the high or low of the last 20 candles, or a session pivot), always between 1:1 and 1:3. If the obstacle is closer it is set to 1:1, and if it is farther, to 1:3. That way no trade risks more than it aims to win.",
+    ojo: "It may repeat the same pairs as the app's signals: the entry is the same and the levels change. It is an experiment: managing risk does not guarantee winning, which is why it is measured with real trades.",
+  },
   sombraSenales: {
     titulo: 'What the rule under test signalled',
-    desc: 'The pullback: the rule the watcher records without proposing it',
+    desc: "The rules the watcher records without proposing them: the pullback and the reasonable levels",
     paraQue:
       'So you can follow it candle by candle instead of waiting months for its hit rate: which pair it flagged, at what hour, which way and at what levels. It does NOT say which one to trade — it is an unvalidated experiment, which is why it sits apart from the app\'s own signals.',
     avance: ({ n }) => `${n} signals shown`,
@@ -1103,6 +1109,9 @@ export default {
     appTitulo: 'The app\'s own signals',
     sombraTitulo: 'Pullback rule history',
     esSombra: 'PULLBACK',
+    esRazonable: "REASONABLE LEVELS",
+    razonableTitulo: "History of “reasonable levels”",
+    razonableIntro: "The second rule in testing: the SAME entries as the trend mode, but with the Stop-loss at 1.5 times what the pair moves in an hour and the Take-profit at the nearest obstacle, always between 1:1 and 1:3. That way no trade risks more than it aims to win. ⚠️ It is UNDER OBSERVATION and not validated: managing risk does not guarantee winning. It is not a recommendation.",
     sombraIntro: 'A different rule still being tested: it enters when the price falls back to the EMA9 without breaking the EMA21. The watcher records it to build up real trades, but it is NOT proposed and you never got an alert for any of them. Its numbers stay separate and are never added to the ones above: they are different rules and an average would describe neither.',
     titulo: 'Signal history',
     intro: 'Every signal the watcher found, and what happened next.',

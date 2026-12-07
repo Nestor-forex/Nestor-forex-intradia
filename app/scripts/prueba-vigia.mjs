@@ -145,6 +145,7 @@ console.log('\n10. Todo lo que una señal CALCULA, o se anota o está decidido q
     sup: 'soporte del momento, recalculable igual que la EMA',
     res: 'resistencia del momento, ídem',
     pivote: 'el pivote de sesión, ídem',
+    pivots: 'los cuatro pivotes de sesión (2026-12-07), solo para que el banco mida los niveles razonables con los mismos obstáculos que la app; se recalculan igual que el pivote',
     rangoLo: 'borde bajo del rango; solo existe en el modo rango y se recalcula',
     rangoHi: 'borde alto del rango; ídem',
     atrAbs: 'el ATR en precio. `pipRiesgo` y `pipBeneficio`, que sí se anotan, ya salen de él',

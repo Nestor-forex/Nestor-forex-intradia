@@ -3200,3 +3200,47 @@ llave de la sonda, tope 2 USD/mes) y `FIREBASE_SERVICE_ACCOUNT`.
 ⚠️ **Hay que publicar las reglas de Firestore** o la tarjeta no puede leer el
 resumen. Y un workflow nuevo **no se puede lanzar desde una rama**: el MACD, el
 stop móvil y el agente se pulsan después de fusionar.
+
+---
+
+# Los «niveles razonables», también en Intradía (2026-12-07)
+
+Néstor eligió la «opción 2»: medirlo aquí con su propio listón y anotarlo en la
+sombra. En el registro real de esta app el problema es más pequeño que en
+Swing: **42 de 171 señales del modo tendencia (25 %) por debajo de 1:1, y 0 de
+127 del modo rango**. Por eso la regla solo toca el modo tendencia.
+
+```
+src/lib/marketCalc.js                          nivelesRazonablesDe · obstaculosDe · setupsRazonables
+scripts/lib/geometrias.mjs                     `razonable` (importa la MISMA función)
+scripts/lib/preregistro-niveles-razonables.mjs el listón, fecha 2026-12-07     PRIMO
+scripts/medir-niveles.mjs + niveles.yml        la medición de partida (28 créditos)   PRIMO
+scripts/prueba-niveles-razonables.mjs          39 comprobaciones
+```
+
+- **Mismas entradas que el modo tendencia** (3 por lado), Stop-loss al mismo
+  1,5 ATR (`RIESGO_ATR_RAZONABLE = ATR_STOP`), Take-profit en el obstáculo más
+  cercano por delante —máximo/mínimo de 20 velas, R1/R2 o S1/S2, los mismos de
+  `objetivo`— acotado a 1:1–1:3. **Sin obstáculo por delante, 1:1**.
+- ⚠️ **No es la función de Swing**: allí los niveles son los extremos de 10 y
+  20 días. Firma distinta (`{ precio, atr, niveles }`).
+- ⚠️ **Puede salir MÁS corta que la de la app**: cuando no hay obstáculo a más
+  de 1 ATR la app inventa 2,5 ATR (1:1,67) y ésta pone 1:1; y un obstáculo a
+  menos de 1 ATR la app lo salta y ésta lo toma (y lo lleva a 1:1). Visto con
+  datos reales el 2026-12-07: tres señales de la app a 1:1,67, 1:1,67 y 1:2,11
+  salieron las tres a 1:1.
+- `tipo: 'razonable'`, `vara: 'razonable'`, sombra (`TIPOS_EN_SOMBRA`). Se ve en
+  el tablero (sección propia, sin «Ver detalle»: el detalle se busca por par y
+  lado y abriría la de la app), en el Historial (su bloque con `AvisoSombra`),
+  en «Lo que señalaron las reglas en pruebas», en el reporte y en los avisos de
+  experimentos (`razonable`).
+- `historialCalc.resumir` parte la sombra en `retroceso` y `razonable`; `sombra`
+  sigue siendo la suma. El bloque del retroceso lee ahora `resumen.retroceso`.
+- `crudo.pivots` viaja para que el banco mida con los mismos obstáculos.
+- La tarjeta de setup del tablero salió a `SetupCard` para no copiar el JSX.
+
+⚠️ **El veredicto sale del registro hacia adelante** (150 operaciones reales,
+gana con costes y en las dos mitades, aguanta 0,5 de swap, mide mejor que el
+modo tendencia, ≥15 señales al mes, todas entre 1:1 y 1:3). Prior escrito
+antes: lo más probable es que no gane — el modo tendencia mide −0,13 y aquí el
+spread pesa mucho.

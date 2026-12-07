@@ -965,6 +965,7 @@ export default {
       tendencia: "Segnali dell'app — modalità trend",
       rango: "Segnali dell'app — modalità laterale",
       retroceso: "Ritracciamento (in prova)",
+      razonable: "Livelli ragionevoli (R/B da 1:1 a 1:3)",
     },
   },
   avisos: {
@@ -1067,9 +1068,14 @@ export default {
   // `components/SenalesSombra.jsx` — el aviso va ANTES de cualquier número a
   // propósito: aquí lo caro no es leer mal un dato, es creer que esta lista
   // es lo que la app propone.
+  razonable: {
+    titulo: "Livelli ragionevoli: R/B da 1:1 a 1:3",
+    explica: "Gli stessi ingressi della modalità trend dell’app, ma con altri livelli: lo Stop-loss a 1,5 volte quanto si muove la coppia in un’ora normale (l’ATR) e il Take-profit sull’ostacolo più vicino (il massimo o il minimo delle ultime 20 candele, o un pivot di sessione), sempre tra 1:1 e 1:3. Se l’ostacolo è più vicino si mette 1:1, se è più lontano 1:3. Così nessuna operazione rischia più di quanto punta a guadagnare.",
+    ojo: "Può ripetere le stesse coppie dei segnali dell'app: l'ingresso è lo stesso e cambiano i livelli. È un esperimento: curare il rischio non garantisce di vincere, ed è per questo che si misura con operazioni reali.",
+  },
   sombraSenales: {
     titulo: 'Cosa ha segnalato la regola in prova',
-    desc: 'Il ritracciamento: la regola che la sentinella annota senza proporla',
+    desc: "Le regole che la sentinella annota senza proporle: il ritracciamento e i livelli ragionevoli",
     paraQue:
       'Per poterla seguire candela per candela invece di aspettare mesi la sua percentuale: quale coppia ha segnato, a che ora, in che direzione e con quali livelli. NON dice quale operare — è un esperimento non validato, ed è per questo che sta a parte dai segnali dell\'app.',
     avance: ({ n }) => `${n} segnali in vista`,
@@ -1099,6 +1105,9 @@ export default {
     appTitulo: 'I segnali propri dell\'app',
     sombraTitulo: 'Storico della regola di ritracciamento',
     esSombra: 'RITRACCIAMENTO',
+    esRazonable: "LIVELLI RAGIONEVOLI",
+    razonableTitulo: "Storico dei «livelli ragionevoli»",
+    razonableIntro: "La seconda regola in prova: gli STESSI ingressi della modalità trend, ma con lo Stop-loss a 1,5 volte quanto si muove la coppia in un’ora e il Take-profit sull’ostacolo più vicino, sempre tra 1:1 e 1:3. Così nessuna operazione rischia più di quanto punta a guadagnare. ⚠️ È IN OSSERVAZIONE e non convalidata: curare il rischio non garantisce di vincere. Non è una raccomandazione.",
     sombraIntro: 'Una regola diversa ancora in prova: entra quando il prezzo torna fino alla EMA9 senza rompere la EMA21. La sentinella la annota per accumulare operazioni reali, ma NON viene proposta e non hai mai ricevuto un avviso per nessuna. I suoi numeri restano a parte e non si sommano mai a quelli sopra: sono regole diverse e una media non descriverebbe nessuna delle due.',
     titulo: 'Storico dei segnali',
     intro: 'Ogni segnale trovato dalla vedetta e cosa è successo dopo.',

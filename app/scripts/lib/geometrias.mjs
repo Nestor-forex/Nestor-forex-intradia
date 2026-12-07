@@ -5,6 +5,8 @@
 // ganaba a la de la app, pero que con una geometría NEUTRA salían a la luz
 // cosas que la de la app tapaba. Esa es la que más importa de este archivo.
 
+import { nivelesRazonablesDe, RIESGO_ATR_RAZONABLE } from '../../src/lib/marketCalc.js'
+
 const atrDe = (c) => c.atrAbs
 const acotar = (x, min, max) => Math.min(Math.max(x, min), max)
 
@@ -57,9 +59,23 @@ export function porRiesgo(c, compra, { riesgoATR = 1.5, veces = 2 } = {}) {
   }
 }
 
+// Los «niveles razonables» (2026-12-07): stop a 1,5 ATR y objetivo en el
+// obstáculo más cercano —extremo de 20 velas o pivote de sesión— si cae entre 1
+// y 3 veces el riesgo (si no, 1:1 o 1:3). ⚠️ NO es una copia: llama a la MISMA
+// función que usa la app para anotar el experimento, así el banco mide
+// exactamente lo que el vigía anota. Necesita los pivotes que lleva el crudo.
+export function razonable(c, compra) {
+  const pv = c.pivots ?? {}
+  const niveles = compra ? [c.res, pv.r1, pv.r2] : [c.sup, pv.s1, pv.s2]
+  return nivelesRazonablesDe({ precio: c.precio, atr: c.atrAbs, niveles }, compra)
+}
+export { RIESGO_ATR_RAZONABLE }
+
 export const GEOMETRIAS = [
   ['A. La de la app (stop 1,5 ATR / nivel real)', actual],
   ['B. Neutra 1 a 1 (vara de medir)', simetrica],
   ['C. Riesgo 1,5 ATR → objetivo 2×', (c, compra) => porRiesgo(c, compra)],
   ['D. Riesgo 1,5 ATR → objetivo 3×', (c, compra) => porRiesgo(c, compra, { veces: 3 })],
+  // Añadida el 2026-12-07: la que anota el experimento de los niveles razonables.
+  ['R. Niveles razonables (R/B 1:1 a 1:3)', razonable],
 ]

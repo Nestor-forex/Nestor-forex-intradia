@@ -63,7 +63,8 @@ import { aFechaUTC } from './marketCalc.js'
 // ⚠️ Y `'tendencia'` y `'rango'` NO están: son las dos mitades de la regla de
 // la propia app. Una señal suya marcada como sombra es una señal pausada, no
 // un experimento, y puesta aquí se leería como una regla nueva.
-export const REGLAS_SOMBRA = Object.freeze(['retroceso'])
+// Desde el 2026-12-07, también los niveles razonables.
+export const REGLAS_SOMBRA = Object.freeze(['retroceso', 'razonable'])
 
 /**
  * La vela de una señal, para agrupar.

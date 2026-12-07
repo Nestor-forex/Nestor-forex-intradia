@@ -15,6 +15,8 @@ export const OPCIONES = [
   { clave: 'tendencia', etiqueta: 'avisosExp.op.tendencia' },
   { clave: 'rango', etiqueta: 'avisosExp.op.rango' },
   { clave: 'retroceso', etiqueta: 'avisosExp.op.retroceso' },
+  // Desde el 2026-12-07: los niveles razonables, el R/B siempre entre 1:1 y 1:3.
+  { clave: 'razonable', etiqueta: 'avisosExp.op.razonable' },
 ]
 
 // Lo que vale mientras alguien no ha tocado ningún interruptor: NADA, para
@@ -36,5 +38,6 @@ export function claveDeSenal(s) {
   if (!s.tipo || s.tipo === 'tendencia') return 'tendencia'
   if (s.tipo === 'rango') return 'rango'
   if (s.tipo === 'retroceso') return 'retroceso'
+  if (s.tipo === 'razonable') return 'razonable'
   return null
 }

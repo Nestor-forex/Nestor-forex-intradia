@@ -969,6 +969,7 @@ export default {
       tendencia: "Signaux de l'application — mode tendance",
       rango: "Signaux de l'application — mode range",
       retroceso: "Repli (en test)",
+      razonable: "Niveaux raisonnables (R/B de 1:1 à 1:3)",
     },
   },
   avisos: {
@@ -1071,9 +1072,14 @@ export default {
   // `components/SenalesSombra.jsx` — el aviso va ANTES de cualquier número a
   // propósito: aquí lo caro no es leer mal un dato, es creer que esta lista
   // es lo que la app propone.
+  razonable: {
+    titulo: "Niveaux raisonnables : R/B de 1:1 à 1:3",
+    explica: "Les mêmes entrées que le mode tendance de l’app, mais avec d’autres niveaux : le Stop-loss à 1,5 fois ce que la paire bouge en une heure normale (l’ATR) et le Take-profit sur l’obstacle le plus proche (le plus haut ou le plus bas des 20 dernières bougies, ou un pivot de séance), toujours entre 1:1 et 1:3. Si l’obstacle est plus proche, on met 1:1, et s’il est plus loin, 1:3. Ainsi aucune opération ne risque plus qu’elle ne cherche à gagner.",
+    ojo: "Elle peut répéter les mêmes paires que les signaux de l'app : l'entrée est la même et les niveaux changent. C'est une expérience : maîtriser le risque ne garantit pas de gagner, c'est pourquoi on la mesure avec des opérations réelles.",
+  },
   sombraSenales: {
     titulo: 'Ce qu\'a signalé la règle à l\'essai',
-    desc: 'Le repli : la règle que la vigie note sans la proposer',
+    desc: "Les règles que la vigie note sans les proposer : le repli et les niveaux raisonnables",
     paraQue:
       'Pour la suivre bougie par bougie au lieu d\'attendre des mois son taux de réussite : quelle paire, à quelle heure, dans quel sens et à quels niveaux. Elle ne dit PAS laquelle trader — c\'est une expérience non validée, et c\'est pourquoi elle est à part des signaux de l\'app.',
     avance: ({ n }) => `${n} signaux affichés`,
@@ -1103,6 +1109,9 @@ export default {
     appTitulo: 'Les signaux propres à l\'app',
     sombraTitulo: 'Historique de la règle de repli',
     esSombra: 'REPLI',
+    esRazonable: "NIVEAUX RAISONNABLES",
+    razonableTitulo: "Historique des « niveaux raisonnables »",
+    razonableIntro: "La deuxième règle en test : les MÊMES entrées que le mode tendance, mais avec le Stop-loss à 1,5 fois ce que la paire bouge en une heure et le Take-profit sur l’obstacle le plus proche, toujours entre 1:1 et 1:3. Ainsi aucune opération ne risque plus qu’elle ne cherche à gagner. ⚠️ Elle est EN OBSERVATION et non validée : maîtriser le risque ne garantit pas de gagner. Ce n’est pas une recommandation.",
     sombraIntro: 'Une règle différente encore à l\'essai : elle entre quand le prix revient jusqu\'à l\'EMA9 sans casser l\'EMA21. Le veilleur la note pour accumuler des opérations réelles, mais elle n\'est PAS proposée et tu n\'as jamais reçu d\'alerte pour aucune. Ses chiffres restent à part et ne s\'ajoutent jamais à ceux du haut : ce sont des règles différentes et une moyenne n\'en décrirait aucune.',
     titulo: 'Historique des signaux',
     intro: 'Chaque signal trouvé par la vigie, et ce qui a suivi.',

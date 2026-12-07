@@ -961,6 +961,7 @@ export default {
       tendencia: "应用信号 — 趋势模式",
       rango: "应用信号 — 区间模式",
       retroceso: "回撤（测试中）",
+      razonable: "合理水平（R/B 1:1 至 1:3）",
     },
   },
   avisos: {
@@ -1063,9 +1064,14 @@ export default {
   // `components/SenalesSombra.jsx` — el aviso va ANTES de cualquier número a
   // propósito: aquí lo caro no es leer mal un dato, es creer que esta lista
   // es lo que la app propone.
+  razonable: {
+    titulo: "合理水平：R/B 从 1:1 到 1:3",
+    explica: "与应用趋势模式相同的入场，但换了价位：止损（Stop-loss）设在该货币对正常一小时波动的1.5倍（ATR），止盈（Take-profit）设在最近的障碍位（最近20根K线的最高点或最低点，或一个时段枢轴点），始终在1:1到1:3之间。障碍位更近就设为1:1，更远就设为1:3。这样没有任何一笔交易的风险大于它想赚的。",
+    ojo: "它可能与应用的信号重复相同的货币对：入场点相同，只是水平不同。这是一项实验：控制风险并不保证盈利，所以要用真实交易来衡量。",
+  },
   sombraSenales: {
     titulo: '测试中的规则发出了什么信号',
-    desc: '回调：守望程序记录但不建议的规则',
+    desc: "守望程序只记录不建议的规则：回调和合理价位",
     paraQue:
       '为了能逐根K线跟踪它，而不必等上几个月看它的胜率：它标记了哪个货币对、在哪个小时、方向如何、价位在哪里。它不会告诉你该交易哪一个——这是一个尚未验证的实验，所以与应用自身的信号分开显示。',
     avance: ({ n }) => `显示 ${n} 个信号`,
@@ -1095,6 +1101,9 @@ export default {
     appTitulo: '这个应用自己的信号',
     sombraTitulo: '回调规则的历史记录',
     esSombra: '回调',
+    esRazonable: "合理水平",
+    razonableTitulo: "「合理水平」的历史",
+    razonableIntro: "第二条测试中的规则：与趋势模式相同的入场，但止损设在该货币对一小时波动的1.5倍，止盈设在最近的障碍位，始终在1:1到1:3之间。这样没有任何一笔交易的风险大于它想赚的。⚠️ 它仍在观察中、未经验证：控制风险不保证盈利。这不是建议。",
     sombraIntro: '另一套仍在测试中的规则：价格回落到 EMA9 但没有跌破 EMA21 时入场。守望程序把它记录下来，是为了积累真实的交易笔数，但它不会作为信号提供给你，你也从来没有收到过它的提醒。它的数字单独放在这里，绝不会和上面的相加：这是两套不同的规则，取平均值对哪一套都不成立。',
     titulo: '信号历史',
     intro: '哨兵发现的每个信号，以及之后发生了什么。',

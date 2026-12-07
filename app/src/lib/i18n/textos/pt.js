@@ -969,6 +969,7 @@ export default {
       tendencia: "Sinais do app — modo tendência",
       rango: "Sinais do app — modo lateral",
       retroceso: "Recuo (em teste)",
+      razonable: "Níveis razoáveis (R/B de 1:1 a 1:3)",
     },
   },
   avisos: {
@@ -1071,9 +1072,14 @@ export default {
   // `components/SenalesSombra.jsx` — el aviso va ANTES de cualquier número a
   // propósito: aquí lo caro no es leer mal un dato, es creer que esta lista
   // es lo que la app propone.
+  razonable: {
+    titulo: "Níveis razoáveis: R/B de 1:1 a 1:3",
+    explica: "As mesmas entradas do modo tendência do app, mas com outros níveis: o Stop-loss a 1,5 vez o que o par se move numa hora normal (o ATR) e o Take-profit no obstáculo mais próximo (a máxima ou a mínima das últimas 20 velas, ou um pivô de sessão), sempre entre 1:1 e 1:3. Se o obstáculo estiver mais perto, fica 1:1, e se estiver mais longe, 1:3. Assim nenhuma operação arrisca mais do que busca ganhar.",
+    ojo: "Pode repetir os mesmos pares dos sinais do app: a entrada é a mesma e os níveis mudam. É um experimento: cuidar do risco não garante ganhar, e por isso é medido com operações reais.",
+  },
   sombraSenales: {
     titulo: 'O que sinalizou a regra em testes',
-    desc: 'O recuo: a regra que o vigia anota sem propor',
+    desc: "As regras que o vigia anota sem propor: o recuo e os níveis razoáveis",
     paraQue:
       'Para poder acompanhá-la vela a vela em vez de esperar meses pela sua taxa de acerto: que par marcou, em que hora, para que lado e com que níveis. NÃO diz qual operar — é um experimento sem validar, e por isso fica à parte dos sinais da app.',
     avance: ({ n }) => `${n} sinais à vista`,
@@ -1103,6 +1109,9 @@ export default {
     appTitulo: 'Os sinais da própria app',
     sombraTitulo: 'Histórico da regra de recuo',
     esSombra: 'RECUO',
+    esRazonable: "NÍVEIS RAZOÁVEIS",
+    razonableTitulo: "Histórico de «níveis razoáveis»",
+    razonableIntro: "A segunda regra em teste: as MESMAS entradas do modo tendência, mas com o Stop-loss a 1,5 vez o que o par se move numa hora e o Take-profit no obstáculo mais próximo, sempre entre 1:1 e 1:3. Assim nenhuma operação arrisca mais do que busca ganhar. ⚠️ Está EM OBSERVAÇÃO e sem validação: cuidar do risco não garante ganhar. Não é uma recomendação.",
     sombraIntro: 'Uma regra diferente que ainda está a ser testada: entra quando o preço volta até à EMA9 sem romper a EMA21. O vigia anota-a para ir juntando operações reais, mas NÃO é proposta e nunca recebeste um aviso de nenhuma. Os seus números vão à parte e nunca se somam aos de cima: são regras distintas e uma média não descreveria nenhuma.',
     titulo: 'Histórico de sinais',
     intro: 'Cada sinal que o vigia encontrou e o que aconteceu depois.',

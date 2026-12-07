@@ -541,6 +541,19 @@ export const PRIMOS = {
     'sentido: que con la serie ENTERA el numero CAMBIE, porque si no cambiara ' +
     'la ventana seria decorativa y la fidelidad saldria por casualidad.',
 
+  'scripts/lib/preregistro-niveles-razonables.mjs':
+    'El liston de los niveles razonables (R/B siempre entre 1:1 y 1:3). La ' +
+    'idea es la misma y los listones NO: en Swing toca todas las señales de la ' +
+    'app (55 de 63 bajaban de 1:1) y compara contra la app entera; en Intradia ' +
+    'solo el modo tendencia (42 de 171; el modo rango nunca baja de 1:1) y ' +
+    'compara contra ese modo. Lo medido en una app no vale en la otra.',
+
+  'scripts/medir-niveles.mjs':
+    'La medicion de partida de los niveles razonables. Cada app baja sus velas ' +
+    '(diarias o de una hora), usa sus propios obstaculos (extremos de 10 y 20 ' +
+    'dias en Swing; extremo de 20 velas y pivotes de sesion en Intradia) y en ' +
+    'Intradia se queda solo con el modo tendencia.',
+
   'scripts/lib/preregistro-cruces.mjs':
     'El liston del corte dolar/cruces. La pregunta es la misma y los listones ' +
     'NO pueden serlo, por donde salio cada uno. En Swing el corte se encontro ' +
