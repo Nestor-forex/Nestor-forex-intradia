@@ -1502,5 +1502,149 @@
  {
   "id": "93f8b2a42395",
   "texto": "Prueba 2: 163 operaciones, acierto 26 por ciento más o menos 8. Ahora hace falta 33 por ciento."
+ },
+ {
+  "id": "1f10929078a0",
+  "texto": "El Asistente Nestor: una inteligencia artificial integrada en la app, al final del Analizador."
+ },
+ {
+  "id": "7a28bb16637c",
+  "texto": "Te explica las noticias y los datos en palabras sencillas, contesta lo que le preguntes y te arma dos escenarios."
+ },
+ {
+  "id": "4ba8573f4390",
+  "texto": "Funciona con un modelo de un proveedor externo, con instrucciones escritas para estas apps. No da señales y no cambia ningún número de la app."
+ },
+ {
+  "id": "da1b414a439d",
+  "texto": "Armar dos escenarios junta todas las herramientas de la app y te arma uno de compra y otro de venta. La dirección la eliges tú."
+ },
+ {
+  "id": "9b6e0e96fc41",
+  "texto": "Y aquí le preguntas lo que quieras sobre trading o sobre la app."
+ },
+ {
+  "id": "2a31e566d2d9",
+  "texto": "Si marcas Buscar también en internet, compara con lo que se publica fuera y dice de qué página sale."
+ },
+ {
+  "id": "dcac6be7fb49",
+  "texto": "Tienes 5 consultas al día. En este video no se pulsa nada: cada pregunta gasta una."
+ },
+ {
+  "id": "df0baa164e01",
+  "texto": "En el calendario, las tasas y las noticias, el botón Explícamelo te explica cada dato en palabras sencillas."
+ },
+ {
+  "id": "b099b8a5333e",
+  "texto": "Cuando el asistente da su opinión sobre la dirección, va rotulada sin medir, y la app la anota para medirla."
+ },
+ {
+  "id": "7e0516cd0c79",
+  "texto": "En el Historial, Opiniones de la IA sigue esas opiniones con precios reales: si acertó o no."
+ },
+ {
+  "id": "249bc614370e",
+  "texto": "Y El agente de IA que decide solo: cada día elige él solo en qué pares entraría, o en ninguno, y se mide igual."
+ },
+ {
+  "id": "ff8ac5f59c22",
+  "texto": "Ninguna de las dos es una señal: les falta llegar a 150 operaciones reales para que su número signifique algo. Y la IA puede equivocarse."
+ },
+ {
+  "id": "fa364946d7e0",
+  "texto": "El modo Paso a paso: las herramientas de la app en el orden en que se usan."
+ },
+ {
+  "id": "523fc6f47b0f",
+  "texto": "Primero el aviso: ordena la información, pero no elige el par ni la dirección por ti."
+ },
+ {
+  "id": "907ea6b56514",
+  "texto": "Paso 0: ¿puedo operar hoy? Mira tu freno del día antes de nada."
+ },
+ {
+  "id": "63bfeb86a33a",
+  "texto": "Paso 1: qué divisas están fuertes y cuáles débiles, contra las otras siete."
+ },
+ {
+  "id": "939e95fd1bdd",
+  "texto": "El paso queda resumido: Más fuerte euro · más débil franco suizo."
+ },
+ {
+  "id": "dd46666153fb",
+  "texto": "Paso 2: con cuál combinarla. Se toca euro franco suizo, el primero de la lista: el de las dos divisas más separadas."
+ },
+ {
+  "id": "f5b94e5458d7",
+  "texto": "Paso 3: si viene alguna noticia de esas dos divisas."
+ },
+ {
+  "id": "f005862bf5b6",
+  "texto": "Paso 4: cuánto cuesta entrar y mantenerla: el spread y el lado del swap."
+ },
+ {
+  "id": "5811290b39a9",
+  "texto": "Paso 5: qué dice el gráfico. Paso 6: si ya tienes abierta una apuesta igual."
+ },
+ {
+  "id": "5d98bf787df7",
+  "texto": "Paso 7: la dirección la eliges tú. Para el video se toca compra, solo para enseñar cómo quedan los niveles."
+ },
+ {
+  "id": "40126d0ed8a6",
+  "texto": "Con la medida neutra, 1,5 a te erre a cada lado: riesgo beneficio 1 : 1."
+ },
+ {
+  "id": "212aa933e9c3",
+  "texto": "Paso 8: decidir. Practicarla o anotarla en el Analizador, o Hoy no opero, que es una salida tan válida como las otras."
+ },
+ {
+  "id": "093d530a8ddc",
+  "texto": "En Mi perfil de riesgo eliges en qué moneda te lleva la cuenta tu bróker: dólares o euros."
+ },
+ {
+  "id": "49ecea21c784",
+  "texto": "Un usuario de ejemplo con la cuenta en euros: diez mil euros, y arriesga el 1 por ciento en cada operación."
+ },
+ {
+  "id": "f7a77986e9d4",
+  "texto": "En el Analizador, euro dólar comprando: lote 0,66, y lo que arriesga sale en euros: 100 euros."
+ },
+ {
+  "id": "391722698753",
+  "texto": "La cuenta usa las tasas del día: el valor del pip en euros no es el mismo que en dólares, y por eso el lote cambia."
+ },
+ {
+  "id": "66bf15efe387",
+  "texto": "Los frenos del día, el Diario y el dinero de la práctica también van en tu moneda."
+ },
+ {
+  "id": "510c28ae28fd",
+  "texto": "Los experimentos y el Historial siguen en pips y en R, que valen igual en las dos. Y lo que ya anotaste en el Diario no se convierte."
+ },
+ {
+  "id": "4d5cea46459e",
+  "texto": "Niveles razonables: un experimento con el riesgo siempre entre 1 a 1 y 1 a 3."
+ },
+ {
+  "id": "2eaefb7f2bb6",
+  "texto": "Las mismas entradas que el modo tendencia, con otros niveles: el stop loss a 1,5 veces lo que el par se mueve en una hora, y el take profit en el obstáculo más cercano."
+ },
+ {
+  "id": "9d5859a31f2f",
+  "texto": "Hoy no hay ninguna señal que pase el umbral, así que esta sección no sale. Cuando las hay, aparece aquí, debajo de las de la app."
+ },
+ {
+  "id": "178ac9f2f73a",
+  "texto": "Si el nivel está más cerca, se pone 1 a 1; si está más lejos, 1 a 3. Así ninguna operación arriesga más de lo que busca ganar."
+ },
+ {
+  "id": "9825cc222fb6",
+  "texto": "No se propone: la app lo anota para medirlo con operaciones reales, y en el Historial tendrá su bloque con cuántas le faltan para llegar a 150."
+ },
+ {
+  "id": "ef2eefbd7cc9",
+  "texto": "Cuidar el riesgo no quiere decir que se gane: lo que decide es el resultado con operaciones reales."
  }
 ]

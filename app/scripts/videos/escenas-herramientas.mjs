@@ -17,6 +17,8 @@
 import { APP } from '../../src/lib/identidad.js'
 import es from '../../src/lib/i18n/textos/es.js'
 import { abrirTarjeta, chip, desmarcar, espera, exigir, fila, filaLoc, FIN, irA, llevar, marcar, tarjeta } from './banco.mjs'
+import { LIMITE_DIARIO } from '../../src/lib/qwen.js'
+import { OPS_PARA_CREER } from '../../src/lib/sombra.js'
 
 const VELA = APP === 'swing' ? 'un día' : 'una hora'
 const VELAS = APP === 'swing' ? 'días' : 'horas'
@@ -842,4 +844,225 @@ export const ESCENAS_HERRAMIENTAS = {
       await espera(p, 2.8)
     },
   },
+
+  // ─── Las herramientas nuevas (2026-12-07) ───────────────────────────────
+
+  // El Asistente Nestor: no se pulsa ningún botón, porque cada pregunta gasta
+  // una consulta del día y el banco no habla con el asistente. Lo que se ve es
+  // la pantalla de verdad y lo que dice; nada inventado.
+  'h-asistente': {
+    async correr(p, r) {
+      await analizador(p, r, { conLado: false })
+      const titulo = p.getByText(es.qwen.an.titulo, { exact: true }).first()
+      await llevar(p, titulo, 40)
+      await marcar(p, titulo.locator('xpath=..'))
+      await r('El Asistente Nestor: una inteligencia artificial integrada en la app, al final del Analizador.')
+      await espera(p, 4.6)
+      await desmarcar(p)
+      const queEs = p.locator('summary', { hasText: es.qwen.queEs.titulo }).first()
+      await llevar(p, queEs, 120)
+      await queEs.click()
+      await espera(p, 0.8)
+      await r('Te explica las noticias y los datos en palabras sencillas, contesta lo que le preguntes y te arma dos escenarios.')
+      await espera(p, 5)
+      await r('Funciona con un modelo de un proveedor externo, con instrucciones escritas para estas apps. No da señales y no cambia ningún número de la app.')
+      await espera(p, 5.4)
+      const esc = p.getByRole('button', { name: es.qwen.esc.boton }).first()
+      await llevar(p, esc, 260)
+      await marcar(p, esc)
+      await r('«Armar dos escenarios» junta todas las herramientas de la app y te arma uno de compra y otro de venta. La dirección la eliges tú.')
+      await espera(p, 5.4)
+      await desmarcar(p)
+      const caja = p.locator('main textarea').first()
+      await llevar(p, caja, 200)
+      await marcar(p, caja)
+      await r('Y aquí le preguntas lo que quieras sobre trading o sobre la app.')
+      await espera(p, 4)
+      await desmarcar(p)
+      const casilla = p.getByText(es.qwen.internet.casilla, { exact: true }).first()
+      await llevar(p, casilla, 220)
+      await marcar(p, casilla.locator('xpath=..'))
+      await r('Si marcas «Buscar también en internet», compara con lo que se publica fuera y dice de qué página sale.')
+      await espera(p, 5)
+      await desmarcar(p)
+      await r(`Tienes ${LIMITE_DIARIO} consultas al día. En este video no se pulsa nada: cada pregunta gasta una.`)
+      await espera(p, 4.4)
+      await r('En el calendario, las tasas y las noticias, el botón «Explícamelo» te explica cada dato en palabras sencillas.')
+      await espera(p, 5)
+      await r('Cuando el asistente da su opinión sobre la dirección, va rotulada «sin medir», y la app la anota para medirla.')
+      await espera(p, 5)
+      await irA(p, 'Historial')
+      const op = tarjeta(p, es.opIA.titulo)
+      await llevar(p, op, 40)
+      await marcar(p, op)
+      await r('En el Historial, «Opiniones de la IA» sigue esas opiniones con precios reales: si acertó o no.')
+      await espera(p, 5)
+      await desmarcar(p)
+      const ag = tarjeta(p, es.agIA.titulo)
+      await llevar(p, ag, 40)
+      await marcar(p, ag)
+      await r('Y «El agente de IA que decide solo»: cada día elige él solo en qué pares entraría, o en ninguno, y se mide igual.')
+      await espera(p, 5.4)
+      await desmarcar(p)
+      await r(`Ninguna de las dos es una señal: les falta llegar a ${OPS_PARA_CREER} operaciones reales para que su número signifique algo. Y la IA puede equivocarse.`)
+      await espera(p, 5.6)
+      await r(FIN)
+      await espera(p, 2.8)
+    },
+  },
+
+  'h-pasoapaso': {
+    async correr(p, r) {
+      const entrada = p.getByText(es.pasos.entradaTitulo, { exact: true }).first()
+      await llevar(p, entrada, 60)
+      await marcar(p, entrada.locator('xpath=../..'))
+      await r('El modo «Paso a paso»: las herramientas de la app en el orden en que se usan.')
+      await espera(p, 4.4)
+      await desmarcar(p)
+      await p.getByRole('button', { name: es.pasos.empezar, exact: true }).first().click()
+      await espera(p, 1.2)
+      await r('Primero el aviso: ordena la información, pero no elige el par ni la dirección por ti.')
+      await espera(p, 4.6)
+      const siguiente = () => p.getByRole('button', { name: `${es.pasos.siguiente} →` }).first()
+      await r('Paso 0: ¿puedo operar hoy? Mira tu freno del día antes de nada.')
+      await espera(p, 4)
+      await siguiente().click()
+      await espera(p, 1)
+      await r('Paso 1: qué divisas están fuertes y cuáles débiles, contra las otras siete.')
+      await espera(p, 4.4)
+      await siguiente().click()
+      await espera(p, 1)
+      const resFuerza = await p.evaluate(() => [...document.querySelectorAll('main span')].find((x) => /^Más fuerte [A-Z]{3} · más débil [A-Z]{3}$/.test(x.textContent.trim()))?.textContent.trim() ?? null)
+      exigir(resFuerza, 'el resumen del paso 1')
+      await r(`El paso queda resumido: «${resFuerza}».`)
+      await espera(p, 4)
+      const primero = p.locator('main button', { hasText: /Dif [+−]/ }).first()
+      await llevar(p, primero, 260)
+      const nombrePar = exigir((await primero.locator('span').first().textContent())?.trim(), 'el primer par de la lista')
+      await marcar(p, primero)
+      await r(`Paso 2: con cuál combinarla. Se toca ${nombrePar}, el primero de la lista: el de las dos divisas más separadas.`)
+      await espera(p, 5.2)
+      await primero.click()
+      await desmarcar(p)
+      await espera(p, 0.8)
+      await siguiente().click()
+      await espera(p, 1)
+      await r('Paso 3: si viene alguna noticia de esas dos divisas.')
+      await espera(p, 3.6)
+      await siguiente().click()
+      await espera(p, 1)
+      await r('Paso 4: cuánto cuesta entrar y mantenerla: el spread y el lado del swap.')
+      await espera(p, 4)
+      await siguiente().click()
+      await espera(p, 1)
+      await r('Paso 5: qué dice el gráfico. Paso 6: si ya tienes abierta una apuesta igual.')
+      await espera(p, 4.4)
+      await siguiente().click()
+      await espera(p, 0.8)
+      await siguiente().click()
+      await espera(p, 1)
+      const compra = p.locator('main section button', { hasText: /^COMPRA$/ }).first()
+      await llevar(p, compra, 220)
+      await marcar(p, compra)
+      await r('Paso 7: la dirección la eliges tú. Para el video se toca COMPRA, solo para enseñar cómo quedan los niveles.')
+      await espera(p, 5.2)
+      await compra.click()
+      await desmarcar(p)
+      await espera(p, 1)
+      const rb = await p.evaluate(() => [...document.querySelectorAll('main span')].find((x) => /^1 : \d/.test(x.textContent.trim()))?.textContent.trim() ?? null)
+      exigir(rb, 'el R/B del paso 7')
+      await r(`Con la medida neutra, 1,5 ATR a cada lado: R/B ${rb}.`)
+      await espera(p, 4)
+      await siguiente().click()
+      await espera(p, 1)
+      const no = p.getByRole('button', { name: es.pasos.noOpero, exact: true }).first()
+      await llevar(p, no, 260)
+      await marcar(p, no)
+      await r('Paso 8: decidir. Practicarla o anotarla en el Analizador, o «Hoy no opero», que es una salida tan válida como las otras.')
+      await espera(p, 5.6)
+      await desmarcar(p)
+      await r(FIN)
+      await espera(p, 2.8)
+    },
+  },
+
+  // La moneda de la cuenta: un usuario de EJEMPLO con la cuenta en euros.
+  'h-moneda': {
+    consulta: '?moneda=EUR&capital=10000',
+    async correr(p, r) {
+      await irA(p, 'Riesgo')
+      const rot = p.getByText(es.perfil.moneda, { exact: true }).first()
+      await llevar(p, rot, 90)
+      await marcar(p, rot.locator('xpath=..'))
+      await r('En «Mi perfil de riesgo» eliges en qué moneda te lleva la cuenta tu bróker: dólares o euros.')
+      await espera(p, 5)
+      await desmarcar(p)
+      await r('Un usuario de EJEMPLO con la cuenta en euros: diez mil euros, y arriesga el 1 % en cada operación.')
+      await espera(p, 4.4)
+      await analizador(p, r)
+      const f = await filaLoc(p, es.an.lote)
+      await llevar(p, f.rotulo, 230)
+      const lote = exigir(await fila(p, es.an.lote), 'el lote y el riesgo')
+      await marcar(p, f.rotulo.locator('xpath=..'))
+      const [cuantoLote, cuantoRiesgo = ''] = lote.split(' · ')
+      exigir(/^\d/.test(cuantoLote) ? cuantoLote : null, 'un lote que se pueda abrir')
+      await r(`En el Analizador, EUR/USD comprando: lote ${cuantoLote}, y lo que arriesga sale en euros: ${cuantoRiesgo.replace('€', '')} euros.`)
+      await espera(p, 5)
+      await desmarcar(p)
+      await r('La cuenta usa las tasas del día: el valor del pip en euros no es el mismo que en dólares, y por eso el lote cambia.')
+      await espera(p, 5.4)
+      await r('Los frenos del día, el Diario y el dinero de la práctica también van en tu moneda.')
+      await espera(p, 4.4)
+      await r('Los experimentos y el Historial siguen en pips y en R, que valen igual en las dos. Y lo que ya anotaste en el Diario no se convierte.')
+      await espera(p, 5.6)
+      await r(FIN)
+      await espera(p, 2.8)
+    },
+  },
+
+  'h-razonables': {
+    async correr(p, r) {
+      await p.getByText(es.barrido.verTablero, { exact: true }).first().click()
+      await espera(p, 1.4)
+      await r('Niveles razonables: un experimento con el riesgo siempre entre 1:1 y 1:3.')
+      await espera(p, 4.2)
+      await r(APP === 'swing'
+        ? 'Las mismas entradas que las señales de la app, con otros niveles: el Stop-loss a 1,5 veces lo que el par se mueve en un día, y el Take-profit en el nivel más cercano.'
+        : 'Las mismas entradas que el modo tendencia, con otros niveles: el Stop-loss a 1,5 veces lo que el par se mueve en una hora, y el Take-profit en el obstáculo más cercano.')
+      await espera(p, 6)
+      const titulo = p.getByText(es.razonable.titulo, { exact: true }).first()
+      if (await titulo.count()) {
+        await llevar(p, titulo, 40)
+        const tar = await p.evaluate((tt) => {
+          const h = [...document.querySelectorAll('main h2')].find((x) => x.textContent.trim() === tt)
+          const c = h?.closest('section')?.querySelector('.card')
+          if (!c) return null
+          c.dataset.razonable = '1'
+          const txt = c.innerText
+          const par = txt.match(/[A-Z]{3}\/[A-Z]{3}/)?.[0]
+          const rb = txt.match(/1:\d+(?:[.,]\d+)?/)?.[0]
+          return par && rb ? { par, rb } : null
+        }, es.razonable.titulo)
+        exigir(tar, 'la primera tarjeta de niveles razonables')
+        const card = p.locator('[data-razonable]')
+        await llevar(p, card, 120)
+        await marcar(p, card)
+        await r(`La primera de hoy: ${tar.par}, con R/B ${tar.rb}. Es un experimento, no una propuesta.`)
+        await espera(p, 4.6)
+        await desmarcar(p)
+      } else {
+        await r('Hoy no hay ninguna señal que pase el umbral, así que esta sección no sale. Cuando las hay, aparece aquí, debajo de las de la app.')
+        await espera(p, 5.6)
+      }
+      await r('Si el nivel está más cerca, se pone 1:1; si está más lejos, 1:3. Así ninguna operación arriesga más de lo que busca ganar.')
+      await espera(p, 5.4)
+      await r(`No se propone: la app lo anota para medirlo con operaciones reales, y en el Historial tendrá su bloque con cuántas le faltan para llegar a ${OPS_PARA_CREER}.`)
+      await espera(p, 6)
+      await r('Cuidar el riesgo no quiere decir que se gane: lo que decide es el resultado con operaciones reales.')
+      await espera(p, 4.6)
+      await r(FIN)
+      await espera(p, 2.8)
+    },
+  },
 }
+
