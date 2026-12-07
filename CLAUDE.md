@@ -3244,3 +3244,31 @@ gana con costes y en las dos mitades, aguanta 0,5 de swap, mide mejor que el
 modo tendencia, ≥15 señales al mes, todas entre 1:1 y 1:3). Prior escrito
 antes: lo más probable es que no gane — el modo tendencia mide −0,13 y aquí el
 spread pesa mucho.
+
+## La medición de partida (run 47897999417, 2026-12-07, 28 créditos)
+
+19.916 velas de una hora (2024-01-24 a 2026-12-07), 34,4 meses, mitades
+partidas en 2025-09-10, spread por par. **Solo el modo tendencia.**
+
+| geometría | ops | acierto | hace falta | sin costes | con costes | 1ª mit | 2ª mit | +swap 0,5 | R/B < 1:1 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| A. La de la app | 5.124 | 38 % | 43 % | −0,092 | **−0,152** | −0,154 | −0,148 | −0,165 | **952 de 5.125** |
+| **R. Niveles razonables** | 5.124 | 47 % | 52 % | −0,041 | **−0,102** | −0,105 | −0,093 | −0,111 | **0** |
+| N. Vara neutra 1:1 | 5.124 | 48 % | 53 % | −0,041 | −0,102 | −0,103 | −0,098 | −0,111 | 0 |
+
+- **Cumple la protección**: ninguna de 5.125 señales arriesga más de lo que
+  busca. La geometría de la app lo hacía en 952 (19 %).
+- **Habla igual que el modo tendencia**: 148,8 señales al mes.
+- **Pierde MENOS que la app: −0,102 contra −0,152**, o sea 0,05 por unidad de
+  riesgo. En Swing la diferencia fue de 0,006; aquí la geometría de la app
+  hacía más daño.
+- **No gana**, en ninguna mitad ni pagando swap. Veredicto de referencia del
+  listón: NO PASA (falla «gana», «las dos mitades», «aguanta el swap» y el
+  reparto, que no aplica porque el total pierde).
+- ⚠️ **En la práctica es la vara neutra**: 4.662 de 5.125 salen justo a 1:1,
+  458 entre 1:1 y 1:3 y 5 a 1:3. Mide igual que la vara 1:1 (−0,102).
+
+⚠️ **Lo que esto NO autoriza:** cambiar la geometría del modo tendencia. Mide
+mejor que la de la app, pero los dos pierden; sería una propuesta con su propio
+PR y la decide Néstor. El veredicto del experimento sale del registro hacia
+adelante.

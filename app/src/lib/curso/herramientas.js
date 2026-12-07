@@ -226,6 +226,42 @@ export const HERRAMIENTAS = Object.freeze([
     noDice: ['Que los fondos estén comprados no dice que el precio vaya a subir: esta app lo midió como filtro y no ayudó.', 'Es semanal y llega con varios días de retraso.'],
     hazlo: { tab: 'barrido', boton: 'Ir al Barrido', texto: 'Abre la tarjeta del COT y mira de qué fecha es el informe.' },
   },
+  {
+    id: 'h-asistente',
+    apps: ['swing', 'intradia'],
+    titulo: 'El Asistente Nestor (la IA de la app)',
+    que: 'Una inteligencia artificial integrada en la app: te explica las noticias y los datos en palabras sencillas, contesta lo que le preguntes y te arma dos escenarios opuestos con todas las herramientas de la app. Si lo pides, también busca en internet. Sus opiniones se anotan y se miden en el Historial.',
+    video: { archivo: 'h-asistente', desc: 'Video con voz: dónde está el Asistente Nestor en el Analizador, qué hace cada botón, la casilla de internet, y las tarjetas del Historial que miden sus opiniones y al agente que decide solo.' },
+    noDice: ['No es una señal: la dirección la eliges tú, y cuando opina va rotulado «sin medir».', 'Es una IA y puede equivocarse; sus opiniones todavía no tienen operaciones suficientes para creerles.'],
+    hazlo: { tab: 'analizar', boton: 'Ir a Analizar', texto: 'Al final del Analizador abre «¿Qué es el Asistente Nestor?» y, si quieres, hazle una pregunta (gasta una de tus consultas del día).' },
+  },
+  {
+    id: 'h-pasoapaso',
+    apps: ['swing', 'intradia'],
+    titulo: 'Paso a paso: las herramientas en orden',
+    que: 'Nueve pasos, de la fuerza de las divisas a una operación armada: tu freno del día, la fuerza, el par, las noticias, lo que cuesta, el gráfico, si ya tienes una apuesta igual, los niveles y la decisión. Cada paso enlaza su lección del curso.',
+    video: { archivo: 'h-pasoapaso', desc: 'Video con voz: el modo «Paso a paso» recorrido de principio a fin con los datos del día de la grabación, hasta la salida «Hoy no opero».' },
+    noDice: ['Ordena la información, pero no elige el par ni la dirección por ti.', '«Hoy no opero» es una salida tan válida como las otras.'],
+    hazlo: { tab: 'barrido', boton: 'Ir al Barrido', texto: 'Pulsa «Empezar» en la tarjeta «Paso a paso» de arriba del Barrido.' },
+  },
+  {
+    id: 'h-moneda',
+    apps: ['swing', 'intradia'],
+    titulo: 'La moneda de tu cuenta: dólares o euros',
+    que: 'En «Mi perfil de riesgo» eliges en qué moneda te lleva la cuenta tu bróker. El lote, el riesgo, los frenos del día, el Diario y el dinero de la práctica van en esa moneda, convertidos con las tasas del día.',
+    video: { archivo: 'h-moneda', desc: 'Video con voz: un usuario de ejemplo con la cuenta en euros, y el lote y el riesgo en euros en el Analizador.' },
+    noDice: ['No cambia ninguna señal: los experimentos se miden en pips y en R, que valen igual en las dos monedas.', 'Lo que ya anotaste en el Diario no se convierte al cambiar de moneda.'],
+    hazlo: { tab: 'calc', boton: 'Ir a Riesgo', texto: 'En «Mi perfil de riesgo» elige la moneda de tu cuenta y guarda.' },
+  },
+  {
+    id: 'h-razonables',
+    apps: ['swing', 'intradia'],
+    titulo: 'Niveles razonables: el riesgo entre 1:1 y 1:3',
+    que: 'Un experimento con las mismas entradas que las señales de la app (en la de intradía, las del modo tendencia), pero con el Stop-loss a 1,5 ATR y el Take-profit en el nivel más cercano, siempre entre 1:1 y 1:3. Así ninguna operación arriesga más de lo que busca ganar.',
+    video: { archivo: 'h-razonables', desc: 'Video con voz: dónde salen los niveles razonables en el tablero completo, cómo se ponen sus niveles y dónde se medirán.' },
+    noDice: ['Cuidar el riesgo no quiere decir que se gane: es un experimento y se mide con operaciones reales.', 'Le faltan operaciones para que su número signifique algo.'],
+    hazlo: { tab: 'barrido', boton: 'Ir al Barrido', texto: 'Entra al tablero completo y busca la sección «Niveles razonables».' },
+  },
 ])
 
 /** Las herramientas que tiene esta app, en orden. */
