@@ -1033,6 +1033,7 @@ export default {
       tendencia: "Señales de la app — modo tendencia",
       rango: "Señales de la app — modo rango",
       retroceso: "Retroceso (en pruebas)",
+      razonable: "Niveles razonables (R/B de 1:1 a 1:3)",
     },
   },
   avisos: {
@@ -1138,9 +1139,14 @@ export default {
   // `components/SenalesSombra.jsx` — el aviso va ANTES de cualquier número a
   // propósito: aquí lo caro no es leer mal un dato, es creer que esta lista
   // es lo que la app propone.
+  razonable: {
+    titulo: "Niveles razonables: R/B de 1:1 a 1:3",
+    explica: "Las mismas entradas que el modo tendencia de la app, pero con otros niveles: el Stop-loss a 1,5 veces lo que el par se mueve en una hora normal (el ATR) y el Take-profit en el obstáculo más cercano (el máximo o el mínimo de las últimas 20 velas, o un pivote de sesión), siempre entre 1:1 y 1:3. Si el obstáculo está más cerca se pone 1:1, y si está más lejos, 1:3. Así ninguna operación arriesga más de lo que busca ganar.",
+    ojo: "Puede repetir los mismos pares que las señales de la app: la entrada es la misma y cambian los niveles. Es un experimento: cuidar el riesgo no garantiza ganar, y por eso se mide con operaciones reales.",
+  },
   sombraSenales: {
     titulo: 'Lo que señaló la regla en pruebas',
-    desc: 'El retroceso: la regla que el vigía anota sin proponerla',
+    desc: "Las reglas que el vigía anota sin proponerlas: el retroceso y los niveles razonables",
     paraQue:
       'Para poder seguirla vela a vela en vez de esperar meses a su porcentaje: qué par marcó, en qué hora, hacia dónde y con qué niveles. NO dice cuál operar — es un experimento sin validar, y por eso va aparte de las señales de la app.',
     avance: ({ n }) => `${n} señales a la vista`,
@@ -1170,6 +1176,9 @@ export default {
     appTitulo: 'Las señales de la app',
     sombraTitulo: 'Historial del retroceso',
     esSombra: 'RETROCESO',
+    esRazonable: "NIVELES RAZONABLES",
+    razonableTitulo: "Historial de «niveles razonables»",
+    razonableIntro: "La segunda regla en pruebas: las MISMAS entradas que el modo tendencia, pero con el Stop-loss a 1,5 veces lo que el par se mueve en una hora y el Take-profit en el obstáculo más cercano, siempre entre 1:1 y 1:3. Así ninguna operación arriesga más de lo que busca ganar. ⚠️ Está EN OBSERVACIÓN y sin validar: cuidar el riesgo no garantiza ganar. No es una recomendación.",
     sombraIntro: 'Una regla distinta que todavía se está probando: entra cuando el precio se devuelve hasta la EMA9 sin romper la EMA21. El vigía la anota para ir juntando operaciones reales, pero NO se propone y nunca te llegó un aviso de ninguna. Sus números van aparte y no se suman a los de arriba: son reglas distintas y un promedio no describiría a ninguna.',
     titulo: 'Historial de señales',
     intro: 'Cada señal que encontró el vigía y qué pasó después.',

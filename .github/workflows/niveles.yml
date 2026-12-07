@@ -1,0 +1,44 @@
+name: ¿De dónde parten los niveles razonables?
+
+# Las mismas entradas que el modo tendencia, con el Stop-loss a 1,5 ATR y el
+# Take-profit en el obstáculo más cercano entre 1:1 y 1:3 (ver
+# `nivelesRazonablesDe` en app/src/lib/marketCalc.js), sobre velas de una hora
+# reales.
+#
+# NO decide nada: el veredicto sale del registro hacia adelante
+# (app/scripts/lib/preregistro-niveles-razonables.mjs, escrito antes). Solo
+# lectura. Cada tanda de velas gasta 7 créditos: con 4 tandas, 28. Solo a mano.
+#
+# ⚠️ NECESITA EL SECRETO: sin el `env` de abajo `leerLlave` no encuentra la llave.
+
+on:
+  workflow_dispatch:
+    inputs:
+      paginas:
+        description: 'Tandas de 5000 velas (cada una gasta 7 créditos)'
+        default: '4'
+
+permissions:
+  contents: read
+
+jobs:
+  medir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Comprobar que no falta ningún import
+        working-directory: app
+        run: npm install --silent && npm run lint
+      - name: Comprobar los niveles razonables
+        working-directory: app
+        run: node scripts/prueba-niveles-razonables.mjs
+      - name: Medir
+        working-directory: app
+        env:
+          TWELVEDATA_KEY: ${{ secrets.TWELVEDATA_KEY }}
+          PAGINAS: ${{ inputs.paginas }}
+        run: node scripts/medir-niveles.mjs

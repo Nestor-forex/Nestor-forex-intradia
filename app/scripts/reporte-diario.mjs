@@ -52,7 +52,25 @@ const NOMBRE_SESION = {
   'sesion.nuevaYork': 'Nueva York',
 }
 
-function formatoChat({ fecha, monedas, pares, compras, ventas, vigilancia, rangos, setups, corte, sesion, difMax, umbral }) {
+// ⚠️ LOS NIVELES RAZONABLES (2026-12-07). Las MISMAS entradas que el modo
+// tendencia con el R/B siempre entre 1:1 y 1:3. Van en su PROPIO bloque y
+// marcados como experimento: pueden repetir par y lado con los setups de
+// arriba, y lo que cambia son los niveles. La app los enseña en el tablero,
+// así que el reporte también.
+const bloqueRazonables = (setupsRazonables) => {
+  if (!Array.isArray(setupsRazonables) || !setupsRazonables.length) return ''
+  const filas = setupsRazonables
+    .map((s) => `• *${s.name} ${s.lado}* — entrada ${s.entrada.split(' · ')[0]}, SL ${s.sl.split(' (')[0]}, TP ${s.tp} (R/B ${s.rr})`)
+    .join('\n')
+  return `
+
+*EXPERIMENTO en pruebas — niveles razonables (R/B entre 1:1 y 1:3):*
+${filas}
+
+_⚠️ Son las MISMAS entradas que el modo tendencia, con el Stop-loss a 1,5 veces lo que el par se mueve en una hora y el Take-profit en el obstáculo más cercano, siempre entre 1:1 y 1:3. Es un EXPERIMENTO: no son propuestas de la app y su registro real todavía no alcanza para creerle (hacen falta 150 operaciones). La decisión de operar es tuya._`
+}
+
+function formatoChat({ fecha, monedas, pares, compras, ventas, vigilancia, rangos, setups, setupsRazonables = [], corte, sesion, difMax, umbral }) {
   const li = (xs) => (xs.length ? xs.map((x) => `• *${x.name}* — ${x.razon}`).join('\n') : '_Ninguno ahora._')
   const fuerza = monedas.map((m) => `${m.cod} ${m.score.toFixed(1)}`).join(' · ')
   // ⚠️ LO QUE LA LÍNEA DE ABAJO NECESITA SABER, y que antes no sabía.
@@ -93,7 +111,7 @@ ${
         )
         .join('\n')
     : '_Sin setups limpios ahora._'
-}${lineaUmbral({ difMax, umbral, haySenales })}
+}${lineaUmbral({ difMax, umbral, haySenales })}${bloqueRazonables(setupsRazonables)}
 
 _Riesgo: 1-2% del capital por operación. ${limitaciones}_`
 }

@@ -969,6 +969,7 @@ export default {
       tendencia: "Signale der App — Trendmodus",
       rango: "Signale der App — Seitwärtsmodus",
       retroceso: "Rücksetzer (im Test)",
+      razonable: "Vernünftige Niveaus (R/B 1:1 bis 1:3)",
     },
   },
   avisos: {
@@ -1071,9 +1072,14 @@ export default {
   // `components/SenalesSombra.jsx` — el aviso va ANTES de cualquier número a
   // propósito: aquí lo caro no es leer mal un dato, es creer que esta lista
   // es lo que la app propone.
+  razonable: {
+    titulo: "Vernünftige Niveaus: R/B von 1:1 bis 1:3",
+    explica: "Dieselben Einstiege wie der Trendmodus der App, aber mit anderen Niveaus: der Stop-loss beim 1,5-Fachen der normalen Stundenbewegung des Paares (der ATR) und der Take-profit am nächsten Hindernis (Hoch oder Tief der letzten 20 Kerzen oder ein Sitzungs-Pivot), immer zwischen 1:1 und 1:3. Liegt das Hindernis näher, wird 1:1 gesetzt, liegt es weiter weg, 1:3. So riskiert kein Trade mehr, als er gewinnen will.",
+    ojo: "Es kann dieselben Paare wie die Signale der App zeigen: Der Einstieg ist gleich, die Niveaus ändern sich. Es ist ein Experiment: Risiko zu begrenzen garantiert keinen Gewinn, deshalb wird es mit echten Trades gemessen.",
+  },
   sombraSenales: {
     titulo: 'Was die Regel im Test signalisiert hat',
-    desc: 'Der Rücklauf: die Regel, die der Wächter notiert, ohne sie vorzuschlagen',
+    desc: "Die Regeln, die der Wächter notiert, ohne sie vorzuschlagen: der Rücklauf und die vernünftigen Niveaus",
     paraQue:
       'Um sie Kerze für Kerze zu verfolgen, statt Monate auf ihre Trefferquote zu warten: welches Paar, zu welcher Stunde, in welche Richtung und mit welchen Niveaus. Sie sagt NICHT, was zu handeln ist — sie ist ein unbestätigtes Experiment und steht deshalb getrennt von den Signalen der App.',
     avance: ({ n }) => `${n} Signale sichtbar`,
@@ -1103,6 +1109,9 @@ export default {
     appTitulo: 'Die eigenen Signale der App',
     sombraTitulo: 'Verlauf der Pullback-Regel',
     esSombra: 'PULLBACK',
+    esRazonable: "VERNÜNFTIGE NIVEAUS",
+    razonableTitulo: "Verlauf von „vernünftige Niveaus“",
+    razonableIntro: "Die zweite Regel im Test: dieselben Einstiege wie der Trendmodus, aber mit dem Stop-loss beim 1,5-Fachen der Stundenbewegung des Paares und dem Take-profit am nächsten Hindernis, immer zwischen 1:1 und 1:3. So riskiert kein Trade mehr, als er gewinnen will. ⚠️ Sie ist UNTER BEOBACHTUNG und nicht bestätigt: Risiko zu begrenzen garantiert keinen Gewinn. Es ist keine Empfehlung.",
     sombraIntro: 'Eine andere Regel, die noch getestet wird: Sie steigt ein, wenn der Kurs bis zur EMA9 zurückkommt, ohne die EMA21 zu brechen. Der Wächter notiert sie, um echte Trades zu sammeln, aber sie wird NICHT vorgeschlagen und du hast nie eine Benachrichtigung dazu bekommen. Ihre Zahlen bleiben getrennt und werden nie zu denen oben addiert: es sind verschiedene Regeln, und ein Mittelwert würde keine von beiden beschreiben.',
     titulo: 'Signalverlauf',
     intro: 'Jedes Signal des Wächters und was danach passierte.',

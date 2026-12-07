@@ -235,6 +235,7 @@ function Etiqueta({ children }) {
 // regla no tenga dos nombres distintos en la misma pantalla.
 const ETIQUETA = {
   retroceso: 'historial.esSombra',
+  razonable: 'historial.esRazonable',
 }
 
 const BLOQUE = {

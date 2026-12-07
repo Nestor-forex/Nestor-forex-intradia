@@ -20,7 +20,8 @@ export const idDe = (s) => `${s.name}|${s.lado}|${s.tipo}`
 // promesa de que una regla sin aprobar no le llega a nadie, y una promesa así
 // tiene que poder comprobarse sin internet. Meter el siguiente experimento es
 // añadir una palabra a este Set.
-export const TIPOS_EN_SOMBRA = new Set(['retroceso'])
+// Desde el 2026-12-07 son dos: el retroceso y los niveles razonables.
+export const TIPOS_EN_SOMBRA = new Set(['retroceso', 'razonable'])
 
 export const esSombra = (s) => TIPOS_EN_SOMBRA.has(s?.tipo)
 

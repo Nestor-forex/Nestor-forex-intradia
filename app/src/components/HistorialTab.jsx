@@ -94,7 +94,7 @@ export default function HistorialTab() {
 
               ⚠️ Y solo sale cuando hay algo resuelto que enseñar: un bloque
               permanente en cero se volvería decorado y dejaría de leerse. */}
-          {resumen.sombra.total > 0 && (
+          {resumen.retroceso.total > 0 && (
             <div style={BLOQUE_EXPERIMENTO}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                 <span style={{ fontSize: 12.5, fontWeight: 600 }}>{t('historial.sombraTitulo')}</span>
@@ -103,9 +103,26 @@ export default function HistorialTab() {
               {/* `aproximadas: 0` a propósito: el aviso de los cruces lo pone
                   el bloque de arriba una vez, y repetirlo aquí sería la misma
                   advertencia dos veces en la misma pantalla. */}
-              <Resumen resumen={{ todas: resumen.sombra, exactas: resumen.sombra, aproximadas: 0 }} t={t} />
-              <AvisoSombra ops={resumen.sombra.total} />
+              <Resumen resumen={{ todas: resumen.retroceso, exactas: resumen.retroceso, aproximadas: 0 }} t={t} />
+              <AvisoSombra ops={resumen.retroceso.total} />
               <p style={{ ...TEXTO, margin: 0 }}>{t('historial.sombraIntro')}</p>
+            </div>
+          )}
+
+          {/* La SEGUNDA regla en la sombra, desde el 2026-12-07: los niveles
+              razonables. Las mismas entradas que el modo tendencia, con el R/B
+              siempre entre 1:1 y 1:3. Se compara con «Modo tendencia» de
+              arriba: mismas entradas, otros niveles. Va en su propio bloque y
+              no se suma a nada. */}
+          {resumen.razonable.total > 0 && (
+            <div style={BLOQUE_EXPERIMENTO}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                <span style={{ fontSize: 12.5, fontWeight: 600 }}>{t('historial.razonableTitulo')}</span>
+                <Etiqueta>{t('historial.esRazonable')}</Etiqueta>
+              </div>
+              <Resumen resumen={{ todas: resumen.razonable, exactas: resumen.razonable, aproximadas: 0 }} t={t} />
+              <AvisoSombra ops={resumen.razonable.total} />
+              <p style={{ ...TEXTO, margin: 0 }}>{t('historial.razonableIntro')}</p>
             </div>
           )}
 

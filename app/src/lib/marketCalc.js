@@ -983,6 +983,60 @@ export const nivelesApp = (p, compra) => ({
   tp: objetivo(p, compra),
 })
 
+// ⚠️⚠️ LOS «NIVELES RAZONABLES» (2026-12-07): EL R/B SIEMPRE ENTRE 1:1 Y 1:3.
+//
+// Portado de la app de swing, donde se pidió primero. Aquí el problema es más
+// pequeño, y está medido sobre el registro real: de 171 señales del modo
+// tendencia, 42 (el 25 %) arriesgaban más de lo que buscaban ganar. El motivo
+// es `objetivo`: toma el primer obstáculo a más de 1 ATR, y con el stop a 1,5
+// ATR eso deja relaciones entre 1:0,67 y 1:1 cuando el obstáculo cae entre 1 y
+// 1,5 ATR. El modo rango nunca baja de 1:1 y NO entra aquí.
+//
+// La regla:
+//   · el Stop-loss a `RIESGO_ATR_RAZONABLE` × ATR (el mismo 1,5 de la app);
+//   · el Take-profit en el obstáculo MÁS CERCANO por delante —el extremo de 20
+//     velas o los pivotes de sesión, los mismos que mira `objetivo`— SI cae
+//     entre 1 y 3 veces el riesgo. Más cerca → 1:1. Más lejos → 1:3.
+//   · sin ningún obstáculo por delante → 1:1, no 1:3: sin un nivel que lo
+//     justifique, apuntar lejos sería inventar.
+//
+// ⚠️ NO es una copia de la función de swing: allí los niveles son los extremos
+// de 10 y 20 días; aquí, los de esta app. Lo medido en una app no vale en la
+// otra, y el listón de aquí es propio (`preregistro-niveles-razonables.mjs`).
+//
+// ⚠️ ESTO NO HACE GANAR A NADIE POR SÍ SOLO. Lo que compra es que ninguna señal
+// arriesgue más de lo que busca ganar: una norma de protección, no una promesa.
+export const RIESGO_ATR_RAZONABLE = ATR_STOP
+export const RB_MIN_RAZONABLE = 1
+export const RB_MAX_RAZONABLE = 3
+
+/**
+ * @param niveles  los obstáculos posibles, en cualquier orden y sin filtrar
+ *                 (los que no estén por delante del precio se descartan solos).
+ * @returns { sl, tp } o null sin precio o sin ATR.
+ */
+export function nivelesRazonablesDe({ precio, atr, niveles = [] }, compra) {
+  if (![precio, atr].every(Number.isFinite) || atr <= 0) return null
+  const riesgo = RIESGO_ATR_RAZONABLE * atr
+  const delante = niveles
+    .filter((x) => Number.isFinite(x) && (compra ? x > precio : x < precio))
+    .map((x) => Math.abs(x - precio))
+  const veces = delante.length
+    ? Math.min(Math.max(Math.min(...delante) / riesgo, RB_MIN_RAZONABLE), RB_MAX_RAZONABLE)
+    : RB_MIN_RAZONABLE
+  return {
+    sl: compra ? precio - riesgo : precio + riesgo,
+    tp: compra ? precio + veces * riesgo : precio - veces * riesgo,
+  }
+}
+
+/** Los obstáculos que mira esta app, los mismos de `objetivo`. */
+export const obstaculosDe = (p, compra) =>
+  compra ? [p.hi20, p.pivots?.r1, p.pivots?.r2] : [p.lo20, p.pivots?.s1, p.pivots?.s2]
+
+const nivelesRazonables = (p, compra) =>
+  nivelesRazonablesDe({ precio: p.c, atr: p.atrAbs, niveles: obstaculosDe(p, compra) }, compra)
+
 // La vara neutra: 1,5 ATR a cada lado. Es con la que se miden las reglas en
 // pruebas de las dos apps (en Swing, `ATR_REVERSION`). Aquí solo la usa el
 // Analizador.
@@ -1048,11 +1102,14 @@ const mkSetup = (p, lado, esc = {}, t, tipo = 'tendencia') => {
   const d = p.dec
   const compra = lado === 'COMPRA'
   const esRango = tipo === 'rango'
+  const razonable = tipo === 'razonable'
   const { sl, tp } = esRango
     ? nivelesRango(p, compra)
     : tipo === 'retroceso'
       ? nivelesRetroceso(p, compra)
-      : nivelesApp(p, compra)
+      : razonable
+        ? nivelesRazonables(p, compra)
+        : nivelesApp(p, compra)
   const rr = Math.abs(tp - p.c) / Math.abs(p.c - sl)
   return {
     name: p.name,
@@ -1094,6 +1151,9 @@ const mkSetup = (p, lado, esc = {}, t, tipo = 'tendencia') => {
       tipo,
       rangoLo: p.rangoLo,
       rangoHi: p.rangoHi,
+      // Los cuatro pivotes de sesión, para que el banco de pruebas mida los
+      // niveles razonables con los MISMOS obstáculos que la app (2026-12-07).
+      pivots: p.pivots,
     },
     sup: (esRango ? p.rangoLo : p.lo20).toFixed(d),
     res: (esRango ? p.rangoHi : p.hi20).toFixed(d),
@@ -1113,8 +1173,11 @@ const mkSetup = (p, lado, esc = {}, t, tipo = 'tendencia') => {
           ? t('calc_barrido.slCompra')
           : t('calc_barrido.slVenta')),
     tp: tp.toFixed(d),
-    rr: '1:' + rr.toFixed(1) + (rr < 1.5 ? t('calc_barrido.rbBajo') : ''),
-    rrOk: rr >= 1.5,
+    // ⚠️ Los niveles razonables no llevan el aviso de «por debajo de 1:1,5»:
+    // van entre 1:1 y 1:3 por construcción, y su 1:1 sale cuando no hay un
+    // obstáculo que justifique apuntar más lejos.
+    rr: '1:' + rr.toFixed(1) + (rr < 1.5 && !razonable ? t('calc_barrido.rbBajo') : ''),
+    rrOk: razonable || rr >= 1.5,
     pivots: {
       p: p.pivots.p.toFixed(d),
       s1: p.pivots.s1.toFixed(d),
@@ -1343,6 +1406,18 @@ export function derivarVista(
     ...retrocesosRaw.map((p) => mkSetup(p, clsRetroceso(p), esc, t, 'retroceso')),
   ]
 
+  // ⚠️ LOS NIVELES RAZONABLES, EN LA SOMBRA (2026-12-07). Las MISMAS entradas
+  // que el modo tendencia de la app —los `topN` primeros de cada lado—, con el
+  // R/B siempre entre 1:1 y 1:3. El modo rango no entra: nunca baja de 1:1.
+  //
+  // ⚠️ Va en su PROPIA lista, nunca dentro de `setups`: es un experimento y no
+  // se propone. El vigía la anota con `tipo: 'razonable'` (sombra) y la app la
+  // enseña aparte, rotulada como prueba.
+  const setupsRazonables = [
+    ...comprasRaw.slice(0, topN).filter((p) => nivelesRazonables(p, true)).map((p) => mkSetup(p, 'COMPRA', esc, t, 'razonable')),
+    ...ventasRaw.slice(0, topN).filter((p) => nivelesRazonables(p, false)).map((p) => mkSetup(p, 'VENTA', esc, t, 'razonable')),
+  ]
+
   const ultima = aFechaUTC(data.ultima)
   // Ambas mitades llevan su propia fecha. Antes la de Colombia era solo la
   // hora, así que entre las 00:00 y las 05:00 UTC (cuando en Colombia todavía
@@ -1431,6 +1506,7 @@ export function derivarVista(
     rangos,
     retrocesos,
     setups,
+    setupsRazonables,
     corte,
     sesion,
     // ⚠️ EL UMBRAL EFECTIVO, ya multiplicado por el factor de la hora — NO la

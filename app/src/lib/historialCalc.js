@@ -83,5 +83,12 @@ export function resumir(resultados) {
     // siempre. Aquí entra también el historial viejo sin `tipo`.
     otros: cuenta(juzgadas.filter((r) => !CONOCIDOS.includes(r.tipo))),
     sombra: cuenta(todasJuzgadas.filter((r) => r.sombra)),
+    // ⚠️ DESDE EL 2026-12-07 HAY DOS REGLAS EN LA SOMBRA, y cada una tiene su
+    // cubo: el retroceso y los niveles razonables (el R/B siempre entre 1:1 y
+    // 1:3). `sombra` se queda como la suma para quien ya lo leía, pero la
+    // pantalla enseña cada una por su lado: un promedio entre dos reglas
+    // distintas no describe a ninguna. Cada cubo se define por lo que ES.
+    retroceso: cuenta(todasJuzgadas.filter((r) => r.sombra && r.tipo === 'retroceso')),
+    razonable: cuenta(todasJuzgadas.filter((r) => r.sombra && r.tipo === 'razonable')),
   }
 }
