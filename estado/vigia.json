@@ -1,5 +1,8 @@
 {
-  "actualizadoEl": "2026-12-08T18:23:49.595Z",
-  "vela": "2026-12-08 18:00:00",
-  "senales": []
+  "actualizadoEl": "2026-12-08T19:23:43.512Z",
+  "vela": "2026-12-08 19:00:00",
+  "senales": [
+    "USD/CAD|COMPRA|rango",
+    "AUD/USD|VENTA|rango"
+  ]
 }
