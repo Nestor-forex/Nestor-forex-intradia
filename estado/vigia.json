@@ -1,5 +1,10 @@
 {
-  "actualizadoEl": "2026-12-10T09:24:08.423Z",
-  "vela": "2026-12-10 09:00:00",
-  "senales": []
+  "actualizadoEl": "2026-12-10T10:24:15.793Z",
+  "vela": "2026-12-10 10:00:00",
+  "senales": [
+    "USD/CHF|COMPRA|tendencia",
+    "NZD/CHF|COMPRA|tendencia",
+    "USD/CHF|COMPRA|razonable",
+    "NZD/CHF|COMPRA|razonable"
+  ]
 }
