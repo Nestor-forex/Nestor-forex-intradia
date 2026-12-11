@@ -1,12 +1,12 @@
 {
-  "actualizadoEl": "2026-12-11T03:24:22.108Z",
-  "vela": "2026-12-11 03:00:00",
+  "actualizadoEl": "2026-12-11T04:24:15.947Z",
+  "vela": "2026-12-11 04:00:00",
   "senales": [
     "USD/CHF|COMPRA|tendencia",
-    "NZD/CAD|VENTA|tendencia",
+    "USD/CAD|COMPRA|tendencia",
     "EUR/USD|VENTA|tendencia",
     "USD/CHF|COMPRA|razonable",
-    "NZD/CAD|VENTA|razonable",
+    "USD/CAD|COMPRA|razonable",
     "EUR/USD|VENTA|razonable"
   ]
 }
