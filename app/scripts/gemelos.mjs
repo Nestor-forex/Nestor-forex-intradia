@@ -67,6 +67,11 @@ export const GEMELOS = [
   'scripts/prueba-avisos-experimento.mjs',
   'src/components/BarraFuerza.jsx',
   'src/components/BottomNav.jsx',
+  // Las dos vistas del Historial (2026-12-07): el selector «Señales de la app» |
+  // «Experimentos», el enlace desde el Barrido y los estilos que comparten.
+  'src/components/SelectorHistorial.jsx',
+  'src/components/EnlaceExperimentos.jsx',
+  'src/lib/historialEstilos.js',
   'src/components/CalculadoraTab.jsx',
   'src/components/CargandoApp.jsx',
   'src/components/DiarioTab.jsx',
@@ -493,6 +498,19 @@ export const GEMELOS = [
 // empeora en Swing; está medido. Unificar umbrales sería el peor error posible
 // aquí.
 export const PRIMOS = {
+  'src/components/ExperimentosTab.jsx':
+    'Cada app tiene SUS experimentos: Swing la reversión, «comprar la caída», la ' +
+    'ruptura, Bollinger, los niveles razonables y las ventas en pausa; Intradía el ' +
+    'retroceso y los niveles razonables. Lo común (el aviso primero, los avisos ' +
+    'al final) lo vigila el bloque 11 de cada `prueba-sombra.mjs`.',
+  'src/components/SetupCard.jsx':
+    'La tarjeta de señal de cada tablero, sacada a su archivo para que la pinten ' +
+    'el tablero y «Experimentos». Intradía enseña el modo (tendencia/rango) y ' +
+    'Swing la etiqueta de cada regla en pruebas: no son la misma tarjeta.',
+  'src/components/HistorialPiezas.jsx':
+    'Las piezas del Historial de cada app: en Intradía el resumen separa cuentas ' +
+    'exactas de aproximadas (los cruces se derivan) y hay desglose por modo; en ' +
+    'Swing lleva la esperanza por regla y el reparto por RSI de la reversión.',
   // Las escenas de las LECCIONES: el Historial de cada app es distinto (en
   // intradía el ± sale en el retroceso) y cada una lee su propio barrido.
   'scripts/videos/grabar.mjs': 'escenas de las lecciones adaptadas a la pantalla de cada app',

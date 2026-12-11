@@ -534,7 +534,7 @@ export const LECCIONES = Object.freeze({
     ],
     video: {
       archivo: 'm0-1',
-      desc: 'Video con voz: el Barrido con los datos reales de ese día. Se abre la tarjeta «Qué es esta app», se lee que nada de lo que se ve es una señal para copiar, y se baja hasta los avisos de los experimentos, que dicen «Esto NO son señales».',
+      desc: 'Video con voz: el Barrido con los datos reales de ese día. Se abre la tarjeta «Qué es esta app», se lee que nada de lo que se ve es una señal para copiar, y después se abre Historial → Experimentos, donde están todos los experimentos juntos y su aviso de que no son señales.',
     },
     hazlo: {
       tab: 'barrido',
@@ -589,7 +589,7 @@ export const LECCIONES = Object.freeze({
     ],
     video: {
       archivo: 'm0-2',
-      desc: 'Video con voz: el Historial con el registro real de ese día. Se señala el ± que va pegado al acierto según cuántas operaciones lleva cada regla, y el aviso de cuántas le faltan al experimento para que su número signifique algo.',
+      desc: 'Video con voz: el Historial con el registro real de ese día. Se señala el ± que va pegado al acierto según cuántas operaciones lleva cada regla, y en «Experimentos» el aviso de cuántas le faltan a un experimento para que su número signifique algo.',
     },
     hazlo: {
       tab: 'diario',
@@ -2015,7 +2015,7 @@ export const LECCIONES = Object.freeze({
       'Cada porcentaje de la app va con su ±: cuánto puede moverse solo por casualidad. Para comparar dos, no basta mirar cuál es más alto: hay que mirar si sus márgenes se tocan.',
       'Si el rango de uno (su número menos su ±, hasta su número más su ±) se cruza con el del otro, los dos pueden ser el mismo número por debajo. Con eso no se puede decir que uno sea mejor.',
       `Por eso la app pide ${L} operaciones reales a cada experimento antes de creerle: con ${L}, el ± baja a ${M150} puntos. Con 25 es de ±${M25}.`,
-      `En el Historial, debajo de cada experimento, la app dice cuántas lleva de las ${L}. Hasta llegar, su número no se puede tomar como señal, salga como salga.`,
+      `En Historial → Experimentos, debajo de cada experimento, la app dice cuántas lleva de las ${L}. Hasta llegar, su número no se puede tomar como señal, salga como salga.`,
     ],
     ejemplo: [
       `Dos formas de operar, 25 operaciones cada una: una acierta el 60 % (±${M25}) y la otra el 42 % (±${M25}). ${solapan(60, M25, 42, M25) ? 'Los rangos se tocan' : 'Los rangos no se tocan'}: con 25 operaciones no se puede decir que la primera sea mejor.`,
@@ -2033,12 +2033,12 @@ export const LECCIONES = Object.freeze({
     ],
     video: {
       archivo: 'm11-2',
-      desc: 'Video con voz: «Tus números por grupos» de un usuario de ejemplo (operaciones de muestra) y el Historial con el registro real de ese día. Se comparan dos porcentajes con su ± para ver si se tocan, y se señala cuántas operaciones lleva un experimento de las 150.',
+      desc: 'Video con voz: «Tus números por grupos» de un usuario de ejemplo (operaciones de muestra) y Historial → Experimentos con el registro real de ese día. Se comparan dos porcentajes con su ± para ver si se tocan, y se señala cuántas operaciones lleva un experimento de las 150.',
     },
     hazlo: {
       tab: 'historial',
       boton: 'Ir al Historial',
-      texto: 'Toma dos porcentajes del Historial con su ± y comprueba si sus rangos se tocan.',
+      texto: 'Toma dos porcentajes del Historial (o de «Experimentos», el selector de arriba) con su ± y comprueba si sus rangos se tocan.',
     },
     preguntas: [
       {

@@ -58,7 +58,9 @@ export default function BottomNav({ tab, onTab, esAdmin }) {
             alignItems: 'center',
             justifyContent: 'center',
             gap: 3,
-            color: tab === it.tab ? 'var(--green)' : 'oklch(0.55 0.02 255)',
+            // «Experimentos» es la otra mitad del Historial (2026-12-07): la
+            // pestaña se queda marcada en las dos vistas.
+            color: tab === it.tab || (it.tab === 'historial' && tab === 'experimentos') ? 'var(--green)' : 'oklch(0.55 0.02 255)',
             // Con siete pestañas (el admin) la letra baja un punto para que
             // ninguna etiqueta se salga de sus 55 px.
             fontSize: items.length > 6 ? 10.5 : 11.5,

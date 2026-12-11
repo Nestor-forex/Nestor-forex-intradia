@@ -17,6 +17,8 @@ import Compresion from './components/Compresion'
 import Tasas from './components/Tasas'
 import Estacionalidad from './components/Estacionalidad'
 import HistorialTab from './components/HistorialTab'
+import ExperimentosTab from './components/ExperimentosTab'
+import EnlaceExperimentos from './components/EnlaceExperimentos'
 import TableroCompleto from './components/TableroCompleto'
 import Curso from './components/Curso'
 import Recorrido from './components/Recorrido'
@@ -281,9 +283,10 @@ export default function App() {
                       aparecen las señales: el aviso es para no tener que
                       volver a esta pantalla a mirar. */}
                   <AvisosCard uid={authUser.uid} />
-                  {/* Cada miembro elige qué experimentos le suenan (2026-11-15). Lo que no
-                      toque, no le suena: el aviso de que NO son señales va antes de todo. */}
-                  <AvisosExperimentos uid={authUser.uid} ficha={perfil} esAdmin={esAdmin} />
+                  {/* Los avisos de los experimentos se mudaron a Historial →
+                      Experimentos (2026-12-07), con todo lo demás que está en
+                      pruebas. Aquí queda el camino para llegar. */}
+                  <EnlaceExperimentos onIr={() => { setTab('experimentos'); window.scrollTo?.(0, 0) }} />
                   {/* ⚠️ EL CALENDARIO SE MUDÓ AQUÍ DESDE EL TABLERO COMPLETO
                       (2026-09-15). Néstor, en Swing, preguntó «¿dónde está el
                       calendario?» — estaba detrás de «Ver tablero completo →»
@@ -392,7 +395,19 @@ export default function App() {
                 />
               )}
               {tab === 'curso' && <Curso uid={authUser.uid} ficha={perfil} onIr={(destino) => { setTab(destino); window.scrollTo?.(0, 0) }} onRecorrido={() => setVerRecorrido(true)} />}
-              {tab === 'historial' && <HistorialTab />}
+              {tab === 'historial' && <HistorialTab onTab={setTab} />}
+              {/* TODO lo que está en pruebas, junto (2026-12-07). Ver
+                  `ExperimentosTab.jsx`. La barra de abajo marca «Historial». */}
+              {tab === 'experimentos' && (
+                <ExperimentosTab
+                  onTab={setTab}
+                  cargandoMercado={vista.loading || !!vista.error}
+                  setupsRazonables={vista.setupsRazonables}
+                  // Cada miembro elige qué experimentos le suenan (2026-11-15). Lo
+                  // que no toque, no le suena.
+                  avisos={<AvisosExperimentos uid={authUser.uid} ficha={perfil} esAdmin={esAdmin} />}
+                />
+              )}
               {tab === 'avisos' && <MisAvisos uid={authUser.uid} perfil={perfil} />}
               {tab === 'calc' && (
                 <CalculadoraTab
@@ -449,7 +464,7 @@ export default function App() {
             rangos={vista.rangos}
             sesion={vista.sesion}
             setups={vista.setups}
-            setupsRazonables={vista.setupsRazonables}
+            onIrExperimentos={() => { setTab('experimentos'); window.scrollTo?.(0, 0) }}
             corte={vista.corte}
                     fp={fp}
                     mt5Hora={mt5.actualizadoEl}

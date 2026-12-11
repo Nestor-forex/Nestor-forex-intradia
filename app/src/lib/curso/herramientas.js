@@ -230,8 +230,8 @@ export const HERRAMIENTAS = Object.freeze([
     id: 'h-asistente',
     apps: ['swing', 'intradia'],
     titulo: 'El Asistente Nestor (la IA de la app)',
-    que: 'Una inteligencia artificial integrada en la app: te explica las noticias y los datos en palabras sencillas, contesta lo que le preguntes y te arma dos escenarios opuestos con todas las herramientas de la app. Si lo pides, también busca en internet. Sus opiniones se anotan y se miden en el Historial.',
-    video: { archivo: 'h-asistente', desc: 'Video con voz: dónde está el Asistente Nestor en el Analizador, qué hace cada botón, la casilla de internet, y las tarjetas del Historial que miden sus opiniones y al agente que decide solo.' },
+    que: 'Una inteligencia artificial integrada en la app: te explica las noticias y los datos en palabras sencillas, contesta lo que le preguntes y te arma dos escenarios opuestos con todas las herramientas de la app. Si lo pides, también busca en internet. Sus opiniones se anotan y se miden en Historial → Experimentos.',
+    video: { archivo: 'h-asistente', desc: 'Video con voz: dónde está el Asistente Nestor en el Analizador, qué hace cada botón, la casilla de internet, y las tarjetas de Historial → Experimentos que miden sus opiniones y al agente que decide solo.' },
     noDice: ['No es una señal: la dirección la eliges tú, y cuando opina va rotulado «sin medir».', 'Es una IA y puede equivocarse; sus opiniones todavía no tienen operaciones suficientes para creerles.'],
     hazlo: { tab: 'analizar', boton: 'Ir a Analizar', texto: 'Al final del Analizador abre «¿Qué es el Asistente Nestor?» y, si quieres, hazle una pregunta (gasta una de tus consultas del día).' },
   },
@@ -258,9 +258,9 @@ export const HERRAMIENTAS = Object.freeze([
     apps: ['swing', 'intradia'],
     titulo: 'Niveles razonables: el riesgo entre 1:1 y 1:3',
     que: 'Un experimento con las mismas entradas que las señales de la app (en la de intradía, las del modo tendencia), pero con el Stop-loss a 1,5 ATR y el Take-profit en el nivel más cercano, siempre entre 1:1 y 1:3. Así ninguna operación arriesga más de lo que busca ganar.',
-    video: { archivo: 'h-razonables', desc: 'Video con voz: dónde salen los niveles razonables en el tablero completo, cómo se ponen sus niveles y dónde se medirán.' },
+    video: { archivo: 'h-razonables', desc: 'Video con voz: dónde salen los niveles razonables en Historial → Experimentos, cómo se ponen sus niveles y dónde se miden.' },
     noDice: ['Cuidar el riesgo no quiere decir que se gane: es un experimento y se mide con operaciones reales.', 'Le faltan operaciones para que su número signifique algo.'],
-    hazlo: { tab: 'barrido', boton: 'Ir al Barrido', texto: 'Entra al tablero completo y busca la sección «Niveles razonables».' },
+    hazlo: { tab: 'historial', boton: 'Ir al Historial', texto: 'Arriba del Historial elige «Experimentos» y busca la sección «Niveles razonables», dentro de «Lo que señalan hoy».' },
   },
 ])
 
