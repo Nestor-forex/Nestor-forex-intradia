@@ -24,7 +24,7 @@ import { execFileSync } from 'node:child_process'
 import { readFile, readdir, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { abrir, abrirTarjeta, bajar, cajaDe, chip, desmarcar, espera, exigir, fila, filaLoc, FIN, irA, llevar, marcar, ponerRotulo, tarjeta } from './banco.mjs'
+import { abrir, abrirTarjeta, bajar, cajaDe, chip, desmarcar, espera, exigir, fila, filaLoc, FIN, irA, irAExperimentos, llevar, marcar, ponerRotulo, tarjeta } from './banco.mjs'
 import { ESCENAS_HERRAMIENTAS, analizador, verHerramienta } from './escenas-herramientas.mjs'
 import es from '../../src/lib/i18n/textos/es.js'
 import { OPS_PARA_CREER } from '../../src/lib/sombra.js'
@@ -91,7 +91,7 @@ async function dosDif(p) {
 const ESCENAS = {
   // ─── Módulo 0 ───────────────────────────────────────────────────────────────
   'm0-1': {
-    desc: 'Video sin voz: el Barrido con los datos reales de ese día. Se abre la tarjeta «Qué es esta app», se lee que nada de lo que se ve es una señal para copiar, y se baja hasta los avisos de los experimentos, que dicen «Esto NO son señales».',
+    desc: 'Video sin voz: el Barrido con los datos reales de ese día. Se abre la tarjeta «Qué es esta app», se lee que nada de lo que se ve es una señal para copiar, y y después se abre Historial → Experimentos y su aviso.',
     async correr(p, r) {
       await r('Esto es el Barrido, con los datos reales de hoy.')
       await espera(p, 3)
@@ -110,10 +110,13 @@ const ESCENAS = {
       await espera(p, 4.6)
       await r(`Cada experimento necesita ${OPS_PARA_CREER} operaciones reales antes de que su número signifique algo.`)
       await espera(p, 4)
-      const aviso = p.getByText('Esto NO son señales', { exact: false }).first()
+      await irAExperimentos(p)
+      await r('Todos los experimentos están juntos en Historial, en «Experimentos».')
+      await espera(p, 3.6)
+      const aviso = p.getByText('Nada de lo que ves aquí es una señal para copiar. Son experimentos', { exact: false }).first()
       await llevar(p, aviso, 160)
       await marcar(p, aviso)
-      await r('Por eso cada experimento lo dice con estas palabras.')
+      await r('Y arriba de todo lo dice con estas palabras.')
       await espera(p, 3.4)
       await desmarcar(p)
       await r('La app te ahorra tiempo de análisis. La decisión y el riesgo son tuyos.')
@@ -141,13 +144,17 @@ const ESCENAS = {
         return pct && ops ? { pct: pct[1], ops: Number(ops[1]) } : null
       }, titulo)
       const app = exigir(await leerBloque('Las señales de la app'), 'el bloque de la app')
-      const ret = exigir(await leerBloque('Historial del retroceso'), 'el bloque del retroceso')
       const tituloApp = p.getByText('Las señales de la app', { exact: true }).first()
       await llevar(p, tituloApp, 90)
       await marcar(p, tituloApp.locator('xpath=..'))
       await r(`Las señales de la app: ${app.pct} % de acierto sobre ${app.ops} operaciones. Con tantas, puede moverse unos ±${margen(app.ops)} puntos por casualidad.`)
       await espera(p, 5)
       await desmarcar(p)
+      // Desde el 2026-12-07 los experimentos viven en «Experimentos».
+      await irAExperimentos(p)
+      await r('En «Experimentos», con el selector de arriba, está lo que la app anota en pruebas.')
+      await espera(p, 3.6)
+      const ret = exigir(await leerBloque('Historial del retroceso'), 'el bloque del retroceso')
       const tituloRet = p.getByText('Historial del retroceso', { exact: true }).first()
       await llevar(p, tituloRet, 90)
       await marcar(p, tituloRet.locator('xpath=..'))
@@ -1462,14 +1469,14 @@ const ESCENAS = {
         ? `Los dos rangos se tocan: con tan pocas operaciones no se puede decir que en cruces le vaya mejor ni peor.`
         : `Los dos rangos no se tocan: ahí sí son distintos.`)
       await espera(p, 5.4)
-      await irA(p, 'Historial')
+      await irAExperimentos(p)
       const aviso = p.getByText(/Todavía NO se puede tomar como señal: lleva \d+ de las \d+/).first()
       exigir(await aviso.count(), 'el aviso de las operaciones que lleva un experimento')
       const txt = await aviso.innerText()
       const m = exigir(txt.match(/lleva (\d+) de las (\d+)/), 'cuántas lleva y cuántas hacen falta')
       await llevar(p, aviso, 220)
       await marcar(p, aviso)
-      await r(`En el Historial, con el registro real de ese día: este experimento lleva ${m[1]} de las ${m[2]} operaciones que hacen falta para creerle.`)
+      await r(`En «Experimentos», con el registro real de ese día: este experimento lleva ${m[1]} de las ${m[2]} operaciones que hacen falta para creerle.`)
       await espera(p, 6)
       await desmarcar(p)
       await r(`Con ${OPS_PARA_CREER} operaciones el ± baja a ${margen(OPS_PARA_CREER)} puntos. Llegar no lo hace bueno: hace que su número se pueda creer, sea bueno o malo.`)

@@ -3272,3 +3272,15 @@ partidas en 2025-09-10, spread por par. **Solo el modo tendencia.**
 mejor que la de la app, pero los dos pierden; sería una propuesta con su propio
 PR y la decide Néstor. El veredicto del experimento sale del registro hacia
 adelante.
+
+---
+
+# Todo lo que está en pruebas, en Historial → «Experimentos» (2026-12-11). En las dos apps
+
+Mismo cambio que en Swing (ver su `CLAUDE.md`). Aquí «Experimentos» junta el
+retroceso, los niveles razonables (sus bloques y lo que señalan hoy), las
+señales que dieron, Opiniones de la IA, el agente de IA y los interruptores de
+avisos de experimentos. Historial se queda con la app (tendencia y rango) y el
+tablero completo lleva una tarjeta con «Ver Experimentos». No cambia ninguna
+señal. `SelectorHistorial`, `EnlaceExperimentos` e `historialEstilos` son
+GEMELOS; `ExperimentosTab`, `HistorialPiezas` y `SetupCard` son PRIMOS.

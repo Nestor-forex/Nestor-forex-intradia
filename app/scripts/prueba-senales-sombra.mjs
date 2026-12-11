@@ -254,9 +254,10 @@ console.log('\n8. Los textos: el aviso existe, está antes de todo, y no dice «
   ok(completos === 13, `los 13 idiomas tienen el bloque (${completos}/13)`)
 }
 
-console.log('\n9. Está enganchada en el Historial, no en el Barrido')
+console.log('\n9. Está enganchada en Experimentos (Historial), no en el Barrido')
 {
-  const tab = readFileSync(new URL('../src/components/HistorialTab.jsx', import.meta.url), 'utf8')
+  // Desde el 2026-12-07 vive en «Experimentos», con todo lo que está en pruebas.
+  const tab = readFileSync(new URL('../src/components/ExperimentosTab.jsx', import.meta.url), 'utf8')
   ok(/import SenalesSombra/.test(tab), 'el Historial la importa')
   ok(/<SenalesSombra senales=\{senales\}/.test(tab), 'y le pasa las señales crudas')
   // ⚠️ Sin destructurar `senales` del hook, la tarjeta recibiría `undefined` y

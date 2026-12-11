@@ -16,7 +16,7 @@
 // terminan con el aviso de que es formación y no una señal.
 import { APP } from '../../src/lib/identidad.js'
 import es from '../../src/lib/i18n/textos/es.js'
-import { abrirTarjeta, chip, desmarcar, espera, exigir, fila, filaLoc, FIN, irA, llevar, marcar, tarjeta } from './banco.mjs'
+import { abrirTarjeta, chip, desmarcar, espera, exigir, fila, filaLoc, FIN, irA, irAExperimentos, llevar, marcar, tarjeta } from './banco.mjs'
 import { LIMITE_DIARIO } from '../../src/lib/qwen.js'
 import { OPS_PARA_CREER } from '../../src/lib/sombra.js'
 
@@ -891,11 +891,11 @@ export const ESCENAS_HERRAMIENTAS = {
       await espera(p, 5)
       await r('Cuando el asistente da su opinión sobre la dirección, va rotulada «sin medir», y la app la anota para medirla.')
       await espera(p, 5)
-      await irA(p, 'Historial')
+      await irAExperimentos(p)
       const op = tarjeta(p, es.opIA.titulo)
       await llevar(p, op, 40)
       await marcar(p, op)
-      await r('En el Historial, «Opiniones de la IA» sigue esas opiniones con precios reales: si acertó o no.')
+      await r('En Historial, en «Experimentos», la tarjeta «Opiniones de la IA» sigue esas opiniones con precios reales: si acertó o no.')
       await espera(p, 5)
       await desmarcar(p)
       const ag = tarjeta(p, es.agIA.titulo)
@@ -1022,9 +1022,8 @@ export const ESCENAS_HERRAMIENTAS = {
 
   'h-razonables': {
     async correr(p, r) {
-      await p.getByText(es.barrido.verTablero, { exact: true }).first().click()
-      await espera(p, 1.4)
-      await r('Niveles razonables: un experimento con el riesgo siempre entre 1:1 y 1:3.')
+      await irAExperimentos(p)
+      await r('Niveles razonables: un experimento con el riesgo siempre entre 1:1 y 1:3. Está en Historial, en «Experimentos», con todos los demás.')
       await espera(p, 4.2)
       await r(APP === 'swing'
         ? 'Las mismas entradas que las señales de la app, con otros niveles: el Stop-loss a 1,5 veces lo que el par se mueve en un día, y el Take-profit en el nivel más cercano.'
@@ -1051,12 +1050,12 @@ export const ESCENAS_HERRAMIENTAS = {
         await espera(p, 4.6)
         await desmarcar(p)
       } else {
-        await r('Hoy no hay ninguna señal que pase el umbral, así que esta sección no sale. Cuando las hay, aparece aquí, debajo de las de la app.')
+        await r('Hoy no hay ninguna señal que pase el umbral, así que esta sección no sale. Cuando las hay, aparece aquí, en «Lo que señalan hoy».')
         await espera(p, 5.6)
       }
       await r('Si el nivel está más cerca, se pone 1:1; si está más lejos, 1:3. Así ninguna operación arriesga más de lo que busca ganar.')
       await espera(p, 5.4)
-      await r(`No se propone: la app lo anota para medirlo con operaciones reales, y en el Historial tendrá su bloque con cuántas le faltan para llegar a ${OPS_PARA_CREER}.`)
+      await r(`No se propone: la app lo anota para medirlo con operaciones reales, y aquí mismo tiene su bloque con cuántas le faltan para llegar a ${OPS_PARA_CREER}.`)
       await espera(p, 6)
       await r('Cuidar el riesgo no quiere decir que se gane: lo que decide es el resultado con operaciones reales.')
       await espera(p, 4.6)

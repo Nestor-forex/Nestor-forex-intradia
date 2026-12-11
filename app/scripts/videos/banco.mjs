@@ -152,6 +152,16 @@ export async function irA(p, pestaña) {
   await p.evaluate(() => window.scrollTo(0, 0))
 }
 
+// «Experimentos», la otra vista del Historial (2026-12-07): ahí viven juntos
+// todos los experimentos. Se llega con la pestaña Historial y el selector de
+// arriba.
+export async function irAExperimentos(p) {
+  await irA(p, 'Historial')
+  await p.getByRole('tab', { name: 'Experimentos', exact: true }).first().click()
+  await espera(p, 1.2)
+  await p.evaluate(() => window.scrollTo(0, 0))
+}
+
 // Una tarjeta plegable por su título, y abrirla si está cerrada.
 export const tarjeta = (p, titulo) => p.locator('button[aria-expanded]', { hasText: titulo }).first()
 export async function abrirTarjeta(p, titulo) {
