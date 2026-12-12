@@ -143,11 +143,11 @@ const ESCENAS = {
         const ops = txt.match(/Acierto\s*(\d+)\s*Operaciones/)
         return pct && ops ? { pct: pct[1], ops: Number(ops[1]) } : null
       }, titulo)
-      const app = exigir(await leerBloque('Las señales de la app'), 'el bloque de la app')
-      const tituloApp = p.getByText('Las señales de la app', { exact: true }).first()
+      const app = exigir(await leerBloque('La medición de la app'), 'el bloque de la app')
+      const tituloApp = p.getByText('La medición de la app', { exact: true }).first()
       await llevar(p, tituloApp, 90)
       await marcar(p, tituloApp.locator('xpath=..'))
-      await r(`Las señales de la app: ${app.pct} % de acierto sobre ${app.ops} operaciones. Con tantas, puede moverse unos ±${margen(app.ops)} puntos por casualidad.`)
+      await r(`La medición de la app: ${app.pct} % de acierto sobre ${app.ops} operaciones. Con tantas, puede moverse unos ±${margen(app.ops)} puntos por casualidad.`)
       await espera(p, 5)
       await desmarcar(p)
       // Desde el 2026-12-07 los experimentos viven en «Experimentos».
