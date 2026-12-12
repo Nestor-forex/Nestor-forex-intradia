@@ -405,6 +405,89 @@ service cloud.firestore {
         && request.resource.data.pares.size() <= 30;
     }
 
+    // LA COMUNIDAD (2026-12-12). Los límites son los de `src/lib/comunidad.js`
+    // (`MAX_TEXTO_MURO`, `MAX_FIRMA`, `MAX_TEXTO_OPINION`, `MAX_CORREO`,
+    // `MAX_MOTIVO`): si cambian allí, cambian aquí y hay que volver a publicar.
+    //
+    // EL MURO: lo escribe un miembro aprobado, nace 'pendiente' y SOLO el
+    // administrador lo pasa a 'aprobado' o 'rechazado' (Néstor lo eligió así:
+    // nada se ve sin su revisión). Las aprobadas las leen los miembros
+    // aprobados; cada quien ve las suyas en cualquier estado.
+    match /muro/{postId} {
+      allow get, list: if esAdmin()
+        || (request.auth != null && resource.data.uid == request.auth.uid)
+        || (request.auth != null && resource.data.estado == 'aprobado' && estaAprobado(request.auth.uid));
+
+      allow create: if esPropio(request.resource.data.uid)
+        && estaAprobado(request.auth.uid)
+        && request.resource.data.keys().hasOnly(['uid', 'autor', 'app', 'texto', 'estado', 'creado'])
+        && request.resource.data.keys().hasAll(['uid', 'autor', 'app', 'texto', 'estado', 'creado'])
+        && request.resource.data.estado == 'pendiente'
+        && request.resource.data.creado == request.time
+        && request.resource.data.app in ['swing', 'intradia']
+        && request.resource.data.texto is string
+        && request.resource.data.texto.size() >= 1 && request.resource.data.texto.size() <= 1500
+        && request.resource.data.autor is string
+        && request.resource.data.autor.size() >= 1 && request.resource.data.autor.size() <= 60;
+
+      // Moderar: solo el estado, el motivo y la hora. El texto no se toca.
+      allow update: if esAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['estado', 'motivo', 'moderadoEl'])
+        && request.resource.data.estado in ['aprobado', 'rechazado']
+        && (!('motivo' in request.resource.data)
+            || (request.resource.data.motivo is string && request.resource.data.motivo.size() <= 300));
+
+      allow delete: if esAdmin() || (request.auth != null && resource.data.uid == request.auth.uid);
+    }
+
+    // LAS OPINIONES (sugerencias, recomendaciones, felicitaciones y reseñas).
+    // Llevan el correo si la persona lo dejó, así que solo las leen el
+    // administrador y su autor.
+    match /opiniones/{opId} {
+      allow get, list: if esAdmin() || (request.auth != null && resource.data.uid == request.auth.uid);
+
+      allow create: if esPropio(request.resource.data.uid)
+        && estaAprobado(request.auth.uid)
+        && request.resource.data.keys().hasOnly(['uid', 'app', 'tipo', 'firma', 'correo', 'texto', 'estrellas', 'autoriza', 'creado'])
+        && request.resource.data.keys().hasAll(['uid', 'app', 'tipo', 'firma', 'texto', 'autoriza', 'creado'])
+        && request.resource.data.creado == request.time
+        && request.resource.data.app in ['swing', 'intradia']
+        && request.resource.data.tipo in ['sugerencia', 'recomendacion', 'felicitacion', 'resena']
+        && request.resource.data.firma is string
+        && request.resource.data.firma.size() >= 1 && request.resource.data.firma.size() <= 60
+        && request.resource.data.texto is string
+        && request.resource.data.texto.size() >= 1 && request.resource.data.texto.size() <= 1000
+        && request.resource.data.autoriza is bool
+        && (!('correo' in request.resource.data)
+            || (request.resource.data.correo is string && request.resource.data.correo.size() <= 120))
+        && (!('estrellas' in request.resource.data)
+            || (request.resource.data.estrellas is int && request.resource.data.estrellas >= 1 && request.resource.data.estrellas <= 5));
+
+      // El administrador solo marca si está publicada en la web.
+      allow update: if esAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['publicada'])
+        && request.resource.data.publicada is bool;
+
+      allow delete: if esAdmin() || (request.auth != null && resource.data.uid == request.auth.uid);
+    }
+
+    // LO QUE SALE EN LA PÁGINA WEB: lo lee cualquiera, sin sesión. ⚠️ NUNCA el
+    // correo ni el uid. Solo el administrador lo escribe, solo si la persona
+    // AUTORIZÓ, y con la misma firma y el mismo texto que escribió ella: las
+    // palabras de alguien no se pueden publicar cambiadas.
+    match /opinionesPublicas/{opId} {
+      allow read: if true;
+
+      allow create, update: if esAdmin()
+        && request.resource.data.keys().hasOnly(['firma', 'tipo', 'texto', 'estrellas', 'app', 'fecha'])
+        && request.resource.data.fecha == request.time
+        && get(/databases/$(database)/documents/opiniones/$(opId)).data.autoriza == true
+        && request.resource.data.firma == get(/databases/$(database)/documents/opiniones/$(opId)).data.firma
+        && request.resource.data.texto == get(/databases/$(database)/documents/opiniones/$(opId)).data.texto;
+
+      allow delete: if esAdmin();
+    }
+
     match /pushSubs/{subId} {
       allow get: if esPropio(resource.data.uid);
 

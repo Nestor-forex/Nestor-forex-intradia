@@ -72,6 +72,17 @@ export const GEMELOS = [
   'src/components/SelectorHistorial.jsx',
   'src/components/EnlaceExperimentos.jsx',
   'src/lib/historialEstilos.js',
+  // La comunidad (2026-12-12): el muro de análisis (lo aprueba el
+  // administrador antes de que se vea) y las opiniones sobre la app (la web
+  // las enseña sin correo, solo si la persona autorizó). Es la misma
+  // colección para las dos apps, así que las cuentas, la pantalla y su prueba
+  // tienen que ser idénticas.
+  'src/lib/comunidad.js',
+  'src/lib/useComunidad.js',
+  'src/components/Comunidad.jsx',
+  'src/components/EnlaceComunidad.jsx',
+  'src/components/OpinionesPublicas.jsx',
+  'scripts/prueba-comunidad.mjs',
   'src/components/CalculadoraTab.jsx',
   'src/components/CargandoApp.jsx',
   'src/components/DiarioTab.jsx',
