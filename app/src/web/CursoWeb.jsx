@@ -16,6 +16,7 @@ import { useState } from 'react'
 import Auth from '../components/Auth'
 import Curso, { Leccion } from '../components/Curso'
 import SelectorIdioma from '../components/SelectorIdioma'
+import OpinionesPublicas from '../components/OpinionesPublicas'
 import { useT } from '../lib/i18n'
 import { useAuthUser } from '../lib/useAuthUser'
 import { firebaseListo } from '../lib/firebase'
@@ -179,6 +180,11 @@ function VistaPrevia({ t, estado, auth }) {
       </section>
 
       <Beneficios t={t} />
+
+      {/* Lo que dicen los suscriptores (2026-12-12): solo las opiniones que
+          autorizaron y el desarrollador aprobó, sin correo. Sin ninguna, no
+          se pinta nada. */}
+      <OpinionesPublicas />
     </div>
   )
 }

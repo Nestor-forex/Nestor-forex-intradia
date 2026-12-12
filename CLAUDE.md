@@ -3284,3 +3284,14 @@ avisos de experimentos. Historial se queda con la app (tendencia y rango) y el
 tablero completo lleva una tarjeta con «Ver Experimentos». No cambia ninguna
 señal. `SelectorHistorial`, `EnlaceExperimentos` e `historialEstilos` son
 GEMELOS; `ExperimentosTab`, `HistorialPiezas` y `SetupCard` son PRIMOS.
+
+---
+
+# La comunidad (2026-12-12)
+
+El muro (lo aprueba Néstor antes de que se vea) y «Tu opinión sobre la app»
+(el correo es privado; a la web va solo con permiso). Los archivos son
+GEMELOS de Swing (`comunidad.js`, `useComunidad.js`, `Comunidad.jsx`,
+`EnlaceComunidad.jsx`, `OpinionesPublicas.jsx`, `prueba-comunidad.mjs`) y la
+misma colección sirve a las dos apps. El detalle está en el `CLAUDE.md` de
+Swing. El Historial ya dice «Medición de la app» en vez de «Señales de la app».
