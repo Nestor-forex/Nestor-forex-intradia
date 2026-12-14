@@ -1505,3 +1505,4 @@
 {"en":"2026-12-14T03:24:22.139Z","hora":3,"minuto":24,"vela":"2026-12-14 03:00:00","factorHora":0.75,"total":0,"nuevas":0,"disparo":"workflow_dispatch"}
 {"en":"2026-12-14T04:24:18.517Z","hora":4,"minuto":24,"vela":"2026-12-14 04:00:00","factorHora":0.73,"total":0,"nuevas":0,"disparo":"workflow_dispatch"}
 {"en":"2026-12-14T05:24:29.392Z","hora":5,"minuto":24,"vela":"2026-12-14 05:00:00","factorHora":0.71,"total":0,"nuevas":0,"disparo":"workflow_dispatch"}
+{"en":"2026-12-14T06:24:20.982Z","hora":6,"minuto":24,"vela":"2026-12-14 06:00:00","factorHora":0.77,"total":0,"nuevas":0,"disparo":"workflow_dispatch"}
