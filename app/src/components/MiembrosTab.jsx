@@ -1,6 +1,8 @@
 import { useT } from '../lib/i18n'
-import { DIAS_CICLO, diasRestantes, extender, hoyUTC } from '../lib/vencimientos'
-import { DIAS_PRUEBA, FUNDADORES_MAX, PLANES_ELEGIBLES, contarFundadores, planDe, quedanPuestosFundador } from '../lib/planes'
+import { DIAS_CICLO, DIAS_GRACIA, diasRestantes, extender, hoyUTC } from '../lib/vencimientos'
+import { DIAS_EXTRA_FUNDADOR, DIAS_PRUEBA, FUNDADORES_MAX, PLANES_ELEGIBLES, contarFundadores, contarMiembros, planDe, quedanPuestosFundador } from '../lib/planes'
+import { ADMIN_EMAIL } from '../lib/firebase'
+import { useBandejaSoporte } from '../lib/useSoporte'
 
 // El color del aviso de vencimiento. Aquí SÍ hay colores —al revés que en la
 // correlación o el COT— porque aquí el color sí afirma algo verdadero y
@@ -13,11 +15,34 @@ function colorDe(dias) {
   return 'var(--text-secondary)'
 }
 
-export default function MiembrosTab({ usuarios, cargando, onAprobar, onRetirar, onFijarVence, onFijarPlan, onDarPrueba, onFundador }) {
+// Una cifra del conteo: el número grande y lo que es debajo.
+function Cifra({ n, texto, color }) {
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
+      <span className="mono" dir="ltr" style={{ fontSize: 22, fontWeight: 700, color: color || 'var(--text)' }}>
+        {n}
+      </span>
+      <span style={{ fontSize: 11.5, color: 'var(--text-muted)', lineHeight: 1.35 }}>{texto}</span>
+    </div>
+  )
+}
+
+export default function MiembrosTab({ usuarios, cargando, onAprobar, onRetirar, onFijarVence, onFijarPlan, onDarPrueba, onFundador, onIrSoporte }) {
   const t = useT()
   const hoy = hoyUTC()
   const nFundadores = contarFundadores(usuarios)
   const hayPuesto = quedanPuestosFundador(usuarios)
+  // Cuántos hay, activos e inactivos (2026-12-15). «Activo» es quien tiene
+  // acceso hoy; la prueba gratis y los pendientes van aparte. Ver `contarMiembros`.
+  const cuenta = contarMiembros(usuarios, {
+    adminEmail: ADMIN_EMAIL,
+    diasVencido: (u) => {
+      const d = diasRestantes(u.venceEl, hoy)
+      return d === null ? null : -d
+    },
+    diasGracia: DIAS_GRACIA,
+  })
+  const soporte = useBandejaSoporte(true)
 
   const retirar = (uid, nombre) => {
     if (confirm(t('miembros.confirmarRetiro', { nombre }))) onRetirar(uid)
@@ -26,6 +51,45 @@ export default function MiembrosTab({ usuarios, cargando, onAprobar, onRetirar, 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
       <h2 style={{ margin: 0, fontSize: 18 }}>{t('miembros.titulo')}</h2>
+
+      {/* LO QUE ESPERA RESPUESTA EN SOPORTE (2026-12-15), lo primero: la
+          promesa es contestar pronto. */}
+      {soporte.pendientes > 0 && onIrSoporte && (
+        <button
+          type="button"
+          onClick={onIrSoporte}
+          className="card"
+          style={{ display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer', borderColor: 'oklch(0.4 0.06 85)', color: 'var(--amber)', fontWeight: 700, fontSize: 13.5, textAlign: 'start' }}
+        >
+          {t('soporte.bandejaPendientes', { n: soporte.pendientes })}
+        </button>
+      )}
+
+      {/* CUÁNTOS HAY (2026-12-15). Néstor: «un espacio donde pueda ver la
+          cantidad exacta de usuarios activos y usuarios inactivos». */}
+      <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <div style={{ fontWeight: 700, fontSize: 14 }}>{t('miembros.conteo.titulo')}</div>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(90px, 1fr))', gap: 12 }}>
+          <Cifra n={cuenta.activos} texto={t('miembros.conteo.activos')} color="var(--green)" />
+          <Cifra n={cuenta.prueba} texto={t('miembros.conteo.prueba', { dias: DIAS_PRUEBA })} />
+          <Cifra n={cuenta.pendientes} texto={t('miembros.conteo.pendientes')} color={cuenta.pendientes ? 'var(--amber)' : undefined} />
+          <Cifra n={cuenta.inactivos} texto={t('miembros.conteo.inactivos')} />
+        </div>
+        <div style={{ fontSize: 12.5, color: 'var(--text-secondary)', lineHeight: 1.6 }}>
+          {PLANES_ELEGIBLES.map((p) => (
+            <span key={p} style={{ display: 'inline-block', marginInlineEnd: 14 }}>
+              {t('planes.nombre.' + p)}:{' '}
+              <span className="mono" dir="ltr" style={{ fontWeight: 700 }}>
+                {cuenta.porPlan[p]}
+              </span>
+            </span>
+          ))}
+        </div>
+        {cuenta.planInvalido > 0 && (
+          <div style={{ fontSize: 12.5, color: 'oklch(0.7 0.12 25)' }}>{t('miembros.conteo.planInvalido', { n: cuenta.planInvalido })}</div>
+        )}
+        <div style={{ fontSize: 11.5, color: 'var(--text-muted)', lineHeight: 1.5 }}>{t('miembros.conteo.nota', { total: cuenta.total })}</div>
+      </div>
       <div style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.5 }}>
         {t('miembros.intro')}
       </div>
@@ -43,6 +107,8 @@ export default function MiembrosTab({ usuarios, cargando, onAprobar, onRetirar, 
           los botones antes de tocarlos. */}
       <div style={{ fontSize: 12.5, color: 'var(--text-muted)', lineHeight: 1.55, padding: 10, border: '1px solid var(--border)', borderRadius: 8, display: 'flex', flexDirection: 'column', gap: 6 }}>
         <span>{t('miembros.planesAyuda', { dias: DIAS_PRUEBA })}</span>
+        <span>{t('miembros.numeroAyuda')}</span>
+        <span>{t('miembros.fundadorAyuda', { dias: DIAS_EXTRA_FUNDADOR })}</span>
         <span style={{ fontWeight: 600, color: 'var(--text-secondary)' }}>{t('miembros.fundadores', { n: nFundadores, max: FUNDADORES_MAX })}</span>
       </div>
 
@@ -65,7 +131,15 @@ export default function MiembrosTab({ usuarios, cargando, onAprobar, onRetirar, 
           return (
             <div key={u.uid} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10, padding: 12, border: '1px solid var(--border)', borderRadius: 8 }}>
               <div style={{ flex: '1 1 160px', minWidth: 0 }}>
-                <div style={{ fontWeight: 600, fontSize: 14 }}>{u.nombre}</div>
+                <div style={{ fontWeight: 600, fontSize: 14, display: 'flex', gap: 8, alignItems: 'baseline', flexWrap: 'wrap' }}>
+                  {/* El número de suscriptor (2026-12-15), si ya lo tiene. */}
+                  {u.numero && (
+                    <span className="mono" dir="ltr" style={{ color: 'var(--cta)', fontWeight: 700 }}>
+                      {u.numero}
+                    </span>
+                  )}
+                  <span>{u.nombre}</span>
+                </div>
                 <div className="mono" dir="ltr" style={{ fontSize: 12, color: 'var(--text-muted)', overflowWrap: 'anywhere' }}>
                   {u.email}
                 </div>
@@ -110,20 +184,24 @@ export default function MiembrosTab({ usuarios, cargando, onAprobar, onRetirar, 
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginLeft: 'auto', alignItems: 'center' }}>
                 {/* El plan de pago. La prueba no está en la lista: se da con su
                     botón, que pone también la fecha de fin. */}
+                {/* ⚠️ Se mira `u.plan` y no `plan`: una ficha SIN plan cuenta como
+                    la completa, pero si la lista ya la enseñara elegida, volver
+                    a elegirla no haría nada (no hay cambio) y esa persona no
+                    recibiría nunca su número de suscriptor. */}
                 <select
-                  value={PLANES_ELEGIBLES.includes(plan) ? plan : ''}
+                  value={PLANES_ELEGIBLES.includes(u.plan) ? u.plan : ''}
                   onChange={(e) => e.target.value && onFijarPlan(u.uid, e.target.value)}
                   aria-label={t('miembros.plan')}
                   style={{ minHeight: 44, padding: '0 8px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--bg-elev)', color: 'var(--text)', fontSize: 13 }}
                 >
-                  {!PLANES_ELEGIBLES.includes(plan) && <option value="">{plan === 'prueba' ? t('planes.nombre.prueba') : t('miembros.plan')}</option>}
+                  {!PLANES_ELEGIBLES.includes(u.plan) && <option value="">{plan === 'prueba' ? t('planes.nombre.prueba') : t('miembros.plan')}</option>}
                   {PLANES_ELEGIBLES.map((p) => (
                     <option key={p} value={p}>
                       {t('planes.nombre.' + p)}
                     </option>
                   ))}
                 </select>
-                {/* La prueba gratis: aprueba y pone 14 días desde hoy. */}
+                {/* La prueba gratis: aprueba y pone 7 días desde hoy (`DIAS_PRUEBA`). */}
                 <button
                   onClick={() => onDarPrueba(u.uid)}
                   style={{ minHeight: 44, padding: '0 12px', borderRadius: 8, border: '1px solid var(--border)', background: 'none', color: 'var(--text)', fontSize: 13, cursor: 'pointer', whiteSpace: 'nowrap' }}

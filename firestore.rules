@@ -133,7 +133,17 @@ service cloud.firestore {
             && (!('plan' in request.resource.data)
                 || request.resource.data.plan in ['completa', 'swing', 'intradia', 'prueba'])
             && (!('fundador' in request.resource.data)
-                || request.resource.data.fundador == true))
+                || request.resource.data.fundador == true)
+            // La semana extra del fundador (2026-12-15): solo `true`, una vez.
+            && (!('semanaExtra' in request.resource.data)
+                || request.resource.data.semanaExtra == true)
+            // ⚠️ EL NÚMERO DE SUSCRIPTOR (2026-12-15): con su forma (NF0001,
+            // NS0001, NI0001) y, una vez puesto, NO SE CAMBIA NUNCA — ni el
+            // administrador. Es suyo para siempre (decisión de Néstor).
+            && (!('numero' in request.resource.data)
+                || request.resource.data.numero.matches('^N[FSI][0-9]{4,}$'))
+            && (!('numero' in resource.data)
+                || request.resource.data.numero == resource.data.numero))
         || (esPropio(uid)
             && request.resource.data.diff(resource.data).affectedKeys()
                  .hasOnly(['nombre', 'seguimiento', 'avisos', 'perfilRiesgo', 'plantillas',
@@ -495,6 +505,84 @@ service cloud.firestore {
         && request.resource.data.texto == get(/databases/$(database)/documents/opiniones/$(opId)).data.texto;
 
       allow delete: if esAdmin();
+    }
+
+    // EL CONTADOR DE LOS NÚMEROS DE SUSCRIPTOR (2026-12-15): cuántos van en
+    // cada serie. Solo lo lee y lo escribe el administrador, dentro de la
+    // misma transacción que le pone el número a la ficha.
+    match /contadores/suscriptores {
+      allow read: if esAdmin();
+      allow write: if esAdmin()
+        && request.resource.data.keys().hasOnly(['NF', 'NS', 'NI'])
+        && (!('NF' in request.resource.data) || request.resource.data.NF is int)
+        && (!('NS' in request.resource.data) || request.resource.data.NS is int)
+        && (!('NI' in request.resource.data) || request.resource.data.NI is int);
+    }
+
+    // EL SOPORTE (2026-12-15): una conversación privada por persona entre ella
+    // y el administrador. `soporte/{uid}` es la ficha de la conversación (de
+    // ahí sale la bandeja) y `soporte/{uid}/mensajes/{id}` los mensajes.
+    //
+    // ⚠️ LO PUEDE USAR CUALQUIERA CON SESIÓN, aprobado o no: quien está
+    // pendiente o entró a la app que su plan no abre es justo quien más
+    // necesita escribir. A los retirados la app les cierra la sesión: para
+    // ellos está el correo de soporte.
+    //
+    // ⚠️ Los avisos al celular los manda un programa con la cuenta de servicio
+    // (`mandar-avisos.mjs`), que se salta estas reglas; aquí solo se marca
+    // quién tiene que recibir uno (`avisoAdmin`, `avisoUsuario`).
+    function soporteUsuarioValido(uid) {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['uid', 'email', 'app', 'ultimoDe', 'ultimoEl', 'ultimoTexto',
+                               'pendiente', 'avisoAdmin', 'avisoUsuario'])
+        && d.uid == uid
+        && d.email == request.auth.token.email
+        && d.app in ['swing', 'intradia']
+        && d.ultimoDe == 'usuario'
+        && d.ultimoEl == request.time
+        && d.ultimoTexto is string && d.ultimoTexto.size() <= 140
+        && d.pendiente == true
+        && d.avisoAdmin == true;
+    }
+
+    match /soporte/{uid} {
+      allow get: if esPropio(uid) || esAdmin();
+      allow list: if esAdmin();
+
+      allow create: if esPropio(uid) && soporteUsuarioValido(uid)
+        && (!('avisoUsuario' in request.resource.data) || request.resource.data.avisoUsuario == false);
+
+      allow update: if (esPropio(uid) && soporteUsuarioValido(uid)
+              && request.resource.data.diff(resource.data).affectedKeys()
+                   .hasOnly(['email', 'app', 'ultimoDe', 'ultimoEl', 'ultimoTexto', 'pendiente', 'avisoAdmin']))
+        // La persona leyó la respuesta: apaga el aviso que iba a recibir.
+        || (esPropio(uid)
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['avisoUsuario'])
+            && request.resource.data.avisoUsuario == false)
+        || (esAdmin()
+            && request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['ultimoDe', 'ultimoEl', 'ultimoTexto', 'pendiente', 'avisoUsuario', 'avisoAdmin'])
+            && request.resource.data.ultimoTexto is string && request.resource.data.ultimoTexto.size() <= 140
+            && request.resource.data.pendiente is bool
+            && request.resource.data.avisoUsuario is bool);
+
+      allow delete: if esAdmin();
+
+      match /mensajes/{msgId} {
+        allow get, list: if esPropio(uid) || esAdmin();
+
+        // Un mensaje no se cambia nunca: lo escrito, escrito queda.
+        allow create: if ((esPropio(uid) && request.resource.data.de == 'usuario')
+                          || (esAdmin() && request.resource.data.de == 'admin'))
+          && request.resource.data.keys().hasOnly(['de', 'texto', 'app', 'creado'])
+          && request.resource.data.keys().hasAll(['de', 'texto', 'app', 'creado'])
+          && request.resource.data.creado == request.time
+          && request.resource.data.app in ['swing', 'intradia']
+          && request.resource.data.texto is string
+          && request.resource.data.texto.size() >= 1 && request.resource.data.texto.size() <= 2000;
+
+        allow delete: if esAdmin();
+      }
     }
 
     match /pushSubs/{subId} {

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
-import { collection, deleteField, doc, onSnapshot, orderBy, query, updateDoc } from 'firebase/firestore'
-import { db } from './firebase'
-import { DIAS_PRUEBA, PLANES_ELEGIBLES } from './planes'
+import { collection, deleteField, doc, onSnapshot, orderBy, query, runTransaction, updateDoc } from 'firebase/firestore'
+import { ADMIN_EMAIL, db } from './firebase'
+import { DIAS_EXTRA_FUNDADOR, DIAS_PRUEBA, PLANES_ELEGIBLES, PREFIJOS_NUMERO, formatoNumero } from './planes'
 import { esFechaISO, extender, hoyUTC } from './vencimientos'
 
 // Lista en vivo de solicitudes/miembros, solo utilizable por el admin
@@ -66,12 +66,31 @@ export function useMembers(activo) {
 
   // EL PLAN (2026-12-15): qué app abre y cuántas preguntas al Asistente da.
   // Solo los tres de pago se eligen aquí; la prueba tiene su propio botón.
+  //
+  // ⚠️ Y AQUÍ SE DA EL NÚMERO DE SUSCRIPTOR (NF0001, NS0001, NI0001), la
+  // primera vez que esa persona recibe un plan de pago. Va en una TRANSACCIÓN
+  // con el contador (`contadores/suscriptores`): dos clics seguidos no pueden
+  // dar el mismo número a dos personas. Quien ya tiene número lo conserva
+  // aunque cambie de plan (decisión de Néstor), y el administrador no recibe.
   const fijarPlan = (uid, plan) => {
     if (!PLANES_ELEGIBLES.includes(plan)) throw new Error(`Plan desconocido: ${plan}`)
-    return updateDoc(doc(db, 'users', uid), { plan })
+    return runTransaction(db, async (tx) => {
+      const uref = doc(db, 'users', uid)
+      const ficha = (await tx.get(uref)).data() ?? {}
+      const datos = { plan }
+      const esElAdmin = Boolean(ADMIN_EMAIL) && String(ficha.email || '').trim().toLowerCase() === ADMIN_EMAIL
+      if (!ficha.numero && !esElAdmin) {
+        const cref = doc(db, 'contadores', 'suscriptores')
+        const pref = PREFIJOS_NUMERO[plan]
+        const n = ((await tx.get(cref)).data()?.[pref] ?? 0) + 1
+        tx.set(cref, { [pref]: n }, { merge: true })
+        datos.numero = formatoNumero(pref, n)
+      }
+      tx.update(uref, datos)
+    })
   }
 
-  // LA PRUEBA GRATIS: las dos apps durante 14 días, y se aprueba de una vez.
+  // LA PRUEBA GRATIS: las dos apps durante 7 días, y se aprueba de una vez.
   //
   // ⚠️ SIEMPRE CON FECHA DE FIN, contada desde HOY: una prueba sin fecha no se
   // acabaría nunca. La cierra el mismo robot que cierra a quien no renueva.
@@ -84,8 +103,24 @@ export function useMembers(activo) {
 
   // Los fundadores pagan menos para siempre. La marca solo la pone Néstor; el
   // tope de 100 lo cuida la pantalla (`quedanPuestosFundador`).
-  const fijarFundador = (uid, si) =>
-    updateDoc(doc(db, 'users', uid), { fundador: si ? true : deleteField() })
+  //
+  // ⚠️ Y SE LES SUMA UNA SEMANA DE USO (2026-12-15), UNA SOLA VEZ: queda
+  // `semanaExtra: true` en la ficha y quitar y volver a poner la marca no da
+  // otra. Se suma desde la fecha que ya tenía si no ha vencido, igual que «+30
+  // días», así que da igual marcarlo antes o después de su primer pago.
+  const fijarFundador = (uid, si) => {
+    if (!si) return updateDoc(doc(db, 'users', uid), { fundador: deleteField() })
+    return runTransaction(db, async (tx) => {
+      const uref = doc(db, 'users', uid)
+      const ficha = (await tx.get(uref)).data() ?? {}
+      const datos = { fundador: true }
+      if (ficha.semanaExtra !== true) {
+        datos.semanaExtra = true
+        datos.venceEl = extender(ficha.venceEl, hoyUTC(), DIAS_EXTRA_FUNDADOR)
+      }
+      tx.update(uref, datos)
+    })
+  }
 
   return { usuarios, cargando, aprobar, retirar, fijarVence, fijarPlan, darPrueba, fijarFundador }
 }
