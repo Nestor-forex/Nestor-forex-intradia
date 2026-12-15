@@ -25,6 +25,21 @@ export default {
     faltanCredenciales: 'Enter your email and password.',
   },
 
+  planes: {
+    nombre: {
+      completa: "Full platform (Swing + Intraday)",
+      swing: "Swing only",
+      intradia: "Intraday only",
+      prueba: "Free trial",
+    },
+    sinPlan: {
+      titulo: "Your plan does not include this app",
+      mensaje: ({ plan }) => `Your account is approved, but your plan is “${plan}” and it does not include this app.`,
+      desconocido: "Your account is approved, but it has a plan the app does not recognise. Write to the developer so they can check it.",
+      nota: "If you want to use both apps, write to the developer to switch you to the full platform. Your journal and everything you saved are still there.",
+    },
+  },
+
   pendiente: {
     titulo: 'Request pending',
     mensaje: 'Your request stays pending until Néstor approves it.',
@@ -852,6 +867,12 @@ export default {
     vencioHace: ({ dias }) => `expired ${dias} days ago`,
     masCiclo: ({ dias }) => `+${dias} days`,
     venceAyuda: 'The expiry date is how long this person can get in. Every night a robot closes the door on anyone past it (with one day of margin). No date = open access, which is what everyone has today. The +30 days button adds to the date they already had, so renewing early does not cost days. It applies to both apps: they share the same member list.',
+    plan: "Plan",
+    darPrueba: ({ dias }) => `${dias}-day trial`,
+    fundador: "Founder",
+    fundadores: ({ n, max }) => `Founders: ${n} of ${max}`,
+    planDesconocido: "Unrecognised plan: it opens no app",
+    planesAyuda: ({ dias }) => `The plan decides which app each person can open and how many questions a day they get to the Nestor Assistant: the full platform opens both apps (8 questions), “Swing only” or “Intraday only” open one (5). “${dias}-day trial” approves the person, opens both apps with 2 questions a day and no internet, and sets the end date: the robot closes it on its own when it ends. A record with no plan is the full platform. Founder: a lower price forever, only the first 100.`,
   },
 
   noticias: {
@@ -1501,6 +1522,7 @@ export default {
       contraste: "What it found on the internet",
       fuentes: "Internet pages it checked:",
       sinFuentes: "It found no pages to cite: it answered with the app's data only.",
+      noEnPrueba: "During the free trial the Nestor Assistant answers only with the app’s data, without searching the internet.",
     },
     error: {
       sinSesion: "Your session could not be checked. Log out of the app and log back in.",
@@ -1514,6 +1536,9 @@ export default {
       datosGrandes: "There is too much data to send to Nestor Assistant.",
       preguntaLarga: "The question is too long.",
       sinPregunta: "Write a question first.",
+      sinPlan: "Your plan does not include questions to the Nestor Assistant. Write to the developer.",
+      sinInternetPrueba: "During the free trial the Nestor Assistant does not search the internet. Ask without ticking the box.",
+      techoPrueba: "Free-trial questions have reached today’s limit for the whole app. Try again tomorrow.",
       otro: "Something went wrong talking to Nestor Assistant. Try again.",
     },
     an: {
@@ -1535,6 +1560,7 @@ export default {
     libre: {
       titulo: "Ask Nestor Assistant",
       desc: ({ par }) => `Anything about trading or the app. Nestor Assistant gets the basic data for ${par} (price, trend, RSI and ATR). If you tick the box, it also searches the internet.`,
+      descPrueba: ({ par }) => `Anything about trading or the app. Nestor Assistant gets the basic data for ${par} (price, trend, RSI and ATR).`,
       ejemplo: "For example: what does it mean when the RSI is at 30?",
       letras: ({ n, max }) => `${n} / ${max}`,
       boton: "Ask",

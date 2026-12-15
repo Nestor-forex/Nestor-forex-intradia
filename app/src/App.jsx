@@ -3,6 +3,7 @@ import Splash from './components/Splash'
 import CargandoApp from './components/CargandoApp'
 import Auth from './components/Auth'
 import Pendiente from './components/Pendiente'
+import SinPlan from './components/SinPlan'
 import Header from './components/Header'
 import BottomNav from './components/BottomNav'
 import BarridoTab from './components/BarridoTab'
@@ -256,6 +257,11 @@ export default function App() {
           <Pendiente nombreApp={NOMBRE_APP} onSalir={salirYVolver} />
         )}
 
+        {/* Aprobado, pero su plan es de la OTRA app (2026-12-15). */}
+        {authUser && perfilEstado === 'sinPlan' && (
+          <SinPlan nombreApp={NOMBRE_APP} ficha={perfil} onSalir={salirYVolver} />
+        )}
+
         {authUser && perfilEstado === 'aprobado' && !detalle && tab !== 'tablero' && (
           <>
             <Header nombreApp={NOMBRE_APP} saludo={esAdmin ? t('comun.administrador') : authUser.email || ''} onSalir={salirYVolver} onAprender={() => { setTab('curso'); window.scrollTo?.(0, 0) }} />
@@ -423,7 +429,7 @@ export default function App() {
                 />
               )}
               {tab === 'admin' && esAdmin && (
-                <MiembrosTab usuarios={miembros.usuarios} cargando={miembros.cargando} onAprobar={miembros.aprobar} onRetirar={miembros.retirar} onFijarVence={miembros.fijarVence} />
+                <MiembrosTab usuarios={miembros.usuarios} cargando={miembros.cargando} onAprobar={miembros.aprobar} onRetirar={miembros.retirar} onFijarVence={miembros.fijarVence} onFijarPlan={miembros.fijarPlan} onDarPrueba={miembros.darPrueba} onFundador={miembros.fijarFundador} />
               )}
             </main>
             <BottomNav tab={tab} onTab={setTab} esAdmin={esAdmin} />

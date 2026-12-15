@@ -21,6 +21,21 @@ export default {
     faltanCredenciales: 'E-postanı ve şifreni gir.',
   },
 
+  planes: {
+    nombre: {
+      completa: "Tam platform (Swing + Intraday)",
+      swing: "Yalnız Swing",
+      intradia: "Yalnız Intraday",
+      prueba: "Ücretsiz deneme",
+    },
+    sinPlan: {
+      titulo: "Planın bu uygulamayı kapsamıyor",
+      mensaje: ({ plan }) => `Hesabın onaylı, ama planın «${plan}» ve bu uygulamayı kapsamıyor.`,
+      desconocido: "Hesabın onaylı, ama uygulamanın tanımadığı bir planı var. Kontrol etmesi için geliştiriciye yaz.",
+      nota: "İki uygulamayı da kullanmak istersen, tam platforma geçmek için geliştiriciye yaz. Günlüğün ve kaydettiğin her şey yerinde duruyor.",
+    },
+  },
+
   pendiente: {
     titulo: 'Talep beklemede',
     mensaje: 'Talebin, Néstor onaylayana kadar beklemede kalır.',
@@ -848,6 +863,12 @@ export default {
     vencioHace: ({ dias }) => `${dias} gün önce doldu`,
     masCiclo: ({ dias }) => `+${dias} gün`,
     venceAyuda: 'Bitiş tarihi, bu kişinin ne zamana kadar girebileceğini söyler. Her gece bir robot, tarihi geçenlerin kapısını kapatır (bir günlük payla). Tarih yoksa erişim süresizdir; bugün herkes böyledir. +30 gün düğmesi mevcut tarihin üzerine ekler, bu yüzden erken yenilemek gün kaybettirmez. İki uygulama için de geçerlidir: aynı üye listesini paylaşırlar.',
+    plan: "Plan",
+    darPrueba: ({ dias }) => `${dias} günlük deneme`,
+    fundador: "Kurucu üye",
+    fundadores: ({ n, max }) => `Kurucu üyeler: ${n} / ${max}`,
+    planDesconocido: "Tanınmayan plan: hiçbir uygulamayı açmaz",
+    planesAyuda: ({ dias }) => `Plan, her kişinin hangi uygulamayı açacağını ve Nestor Asistanına günde kaç soru soracağını belirler: tam platform iki uygulamayı açar (8 soru), «Yalnız Swing» veya «Yalnız Intraday» birini açar (5). «${dias} günlük deneme» kişiyi onaylar, iki uygulamayı günde 2 soruyla ve internetsiz açar, bitiş tarihini koyar: bitince robot kendisi kapatır. Planı olmayan kayıt tam platformdur. Kurucu üye: sonsuza dek düşük fiyat, yalnızca ilk 100 kişi.`,
   },
 
   noticias: {
@@ -1497,6 +1518,7 @@ export default {
       contraste: "İnternette bulduğu",
       fuentes: "Baktığı internet sayfaları:",
       sinFuentes: "Alıntılanacak sayfa bulamadı: yalnızca uygulamanın verileriyle yanıtladı.",
+      noEnPrueba: "Ücretsiz denemede Nestor Asistanı internette arama yapmadan yalnızca uygulamanın verileriyle yanıt verir.",
     },
     error: {
       sinSesion: "Oturumun doğrulanamadı. Uygulamadan çıkıp tekrar gir.",
@@ -1510,6 +1532,9 @@ export default {
       datosGrandes: "Nestor Asistan'e gönderilecek çok fazla veri var.",
       preguntaLarga: "Soru çok uzun.",
       sinPregunta: "Önce bir soru yaz.",
+      sinPlan: "Planın Nestor Asistanına soru içermiyor. Geliştiriciye yaz.",
+      sinInternetPrueba: "Ücretsiz denemede Nestor Asistanı internette arama yapmaz. Kutuyu işaretlemeden sor.",
+      techoPrueba: "Ücretsiz denemelerin soruları bugün tüm uygulama için sınıra ulaştı. Yarın tekrar dene.",
       otro: "Nestor Asistan ile konuşurken bir şeyler ters gitti. Tekrar dene.",
     },
     an: {
@@ -1531,6 +1556,7 @@ export default {
     libre: {
       titulo: "Nestor Asistan'e sor",
       desc: ({ par }) => `Trading ya da uygulama hakkında ne istersen. Nestor Asistan, ${par} için temel verileri (fiyat, trend, RSI ve ATR) alır. Kutuyu işaretlersen internette de arar.`,
+      descPrueba: ({ par }) => `Trading ya da uygulama hakkında ne istersen. Nestor Asistan, ${par} için temel verileri (fiyat, trend, RSI ve ATR) alır.`,
       ejemplo: "Örneğin: RSI'nin 30'da olması ne anlama gelir?",
       letras: ({ n, max }) => `${n} / ${max}`,
       boton: "Sor",

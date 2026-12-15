@@ -19,6 +19,7 @@ import { readFileSync } from 'node:fs'
 import { abrir, leerCuentaDeServicio } from './firestore-rest.mjs'
 import { clavesElegidas } from '../../src/lib/avisosExperimento.js'
 import { DE_LA_APP, OPCIONES, claveDeSenal, defectoPara } from '../../src/lib/experimentosAviso.js'
+import { tieneAcceso } from '../../src/lib/planes.js'
 
 export const COLECCION = 'pushSubs'
 
@@ -310,7 +311,9 @@ export async function enviarAvisosExperimento(nuevas, entorno = process.env, bdI
   for (const f of fichas) {
     if (!f.id) continue
     const esAdmin = Boolean(admin) && (f.email || '').trim().toLowerCase() === admin
-    if (!esAdmin && f.estado !== 'aprobado') continue
+    // Desde los planes (2026-12-15), además, solo a quien tiene ESTA app en su
+    // plan: alguien con el plan de la otra app no la puede abrir.
+    if (!esAdmin && !tieneAcceso(f, APP)) continue
     const elegidas = clavesElegidas(f, APP, OPCIONES, defectoPara(esAdmin))
     const suyas = senalesQueSuenan(nuevas, elegidas)
     if (suyas.length) porPersona.set(f.id, suyas)

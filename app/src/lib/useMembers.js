@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { collection, deleteField, doc, onSnapshot, orderBy, query, updateDoc } from 'firebase/firestore'
 import { db } from './firebase'
-import { esFechaISO } from './vencimientos'
+import { DIAS_PRUEBA, PLANES_ELEGIBLES } from './planes'
+import { esFechaISO, extender, hoyUTC } from './vencimientos'
 
 // Lista en vivo de solicitudes/miembros, solo utilizable por el admin
 // (las reglas de Firestore igual lo exigen del lado del servidor).
@@ -63,5 +64,28 @@ export function useMembers(activo) {
     return updateDoc(doc(db, 'users', uid), { venceEl: limpio })
   }
 
-  return { usuarios, cargando, aprobar, retirar, fijarVence }
+  // EL PLAN (2026-12-15): qué app abre y cuántas preguntas al Asistente da.
+  // Solo los tres de pago se eligen aquí; la prueba tiene su propio botón.
+  const fijarPlan = (uid, plan) => {
+    if (!PLANES_ELEGIBLES.includes(plan)) throw new Error(`Plan desconocido: ${plan}`)
+    return updateDoc(doc(db, 'users', uid), { plan })
+  }
+
+  // LA PRUEBA GRATIS: las dos apps durante 14 días, y se aprueba de una vez.
+  //
+  // ⚠️ SIEMPRE CON FECHA DE FIN, contada desde HOY: una prueba sin fecha no se
+  // acabaría nunca. La cierra el mismo robot que cierra a quien no renueva.
+  const darPrueba = (uid) =>
+    updateDoc(doc(db, 'users', uid), {
+      plan: 'prueba',
+      estado: 'aprobado',
+      venceEl: extender(null, hoyUTC(), DIAS_PRUEBA),
+    })
+
+  // Los fundadores pagan menos para siempre. La marca solo la pone Néstor; el
+  // tope de 100 lo cuida la pantalla (`quedanPuestosFundador`).
+  const fijarFundador = (uid, si) =>
+    updateDoc(doc(db, 'users', uid), { fundador: si ? true : deleteField() })
+
+  return { usuarios, cargando, aprobar, retirar, fijarVence, fijarPlan, darPrueba, fijarFundador }
 }

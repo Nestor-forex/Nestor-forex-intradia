@@ -25,6 +25,21 @@ export default {
     faltanCredenciales: 'Gib deine E-Mail und dein Passwort ein.',
   },
 
+  planes: {
+    nombre: {
+      completa: "Komplette Plattform (Swing + Intraday)",
+      swing: "Nur Swing",
+      intradia: "Nur Intraday",
+      prueba: "Kostenloser Test",
+    },
+    sinPlan: {
+      titulo: "Dein Plan enthält diese App nicht",
+      mensaje: ({ plan }) => `Dein Konto ist freigeschaltet, aber dein Plan ist „${plan}“ und enthält diese App nicht.`,
+      desconocido: "Dein Konto ist freigeschaltet, hat aber einen Plan, den die App nicht kennt. Schreib dem Entwickler, damit er ihn prüft.",
+      nota: "Wenn du beide Apps nutzen willst, schreib dem Entwickler, damit er dich auf die komplette Plattform umstellt. Dein Journal und alles Gespeicherte bleiben erhalten.",
+    },
+  },
+
   pendiente: {
     titulo: 'Anfrage offen',
     mensaje: 'Deine Anfrage bleibt offen, bis Néstor sie freigibt.',
@@ -852,6 +867,12 @@ export default {
     vencioHace: ({ dias }) => `vor ${dias} Tagen abgelaufen`,
     masCiclo: ({ dias }) => `+${dias} Tage`,
     venceAyuda: 'Das Ablaufdatum sagt, bis wann diese Person hineinkommt. Jede Nacht schließt ein Roboter die Tür für alle, deren Datum vorbei ist (mit einem Tag Puffer). Kein Datum = offener Zugang, was heute alle haben. Die Schaltfläche +30 Tage rechnet ab dem bereits vorhandenen Datum, frühes Verlängern kostet also keine Tage. Gilt für beide Apps: sie teilen sich dieselbe Mitgliederliste.',
+    plan: "Plan",
+    darPrueba: ({ dias }) => `${dias} Tage Test`,
+    fundador: "Gründer",
+    fundadores: ({ n, max }) => `Gründer: ${n} von ${max}`,
+    planDesconocido: "Unbekannter Plan: öffnet keine App",
+    planesAyuda: ({ dias }) => `Der Plan bestimmt, welche App eine Person öffnen kann und wie viele Fragen pro Tag sie an den Nestor-Assistenten hat: die komplette Plattform öffnet beide Apps (8 Fragen), „Nur Swing“ oder „Nur Intraday“ öffnen eine (5). „${dias} Tage Test“ schaltet die Person frei, öffnet beide Apps mit 2 Fragen pro Tag und ohne Internet und setzt das Enddatum: der Roboter schließt den Zugang am Ende von selbst. Ein Eintrag ohne Plan ist die komplette Plattform. Gründer: für immer günstiger, nur die ersten 100.`,
   },
 
   noticias: {
@@ -1501,6 +1522,7 @@ export default {
       contraste: "Was sie im Internet gefunden hat",
       fuentes: "Geprüfte Internetseiten:",
       sinFuentes: "Keine Seiten zum Zitieren gefunden: nur mit den Daten der App beantwortet.",
+      noEnPrueba: "Im kostenlosen Test antwortet der Nestor-Assistent nur mit den Daten der App, ohne im Internet zu suchen.",
     },
     error: {
       sinSesion: "Deine Sitzung konnte nicht geprüft werden. Melde dich ab und wieder an.",
@@ -1514,6 +1536,9 @@ export default {
       datosGrandes: "Es sind zu viele Daten, um sie an Nestor-Assistent zu senden.",
       preguntaLarga: "Die Frage ist zu lang.",
       sinPregunta: "Schreib zuerst eine Frage.",
+      sinPlan: "Dein Plan enthält keine Fragen an den Nestor-Assistenten. Schreib dem Entwickler.",
+      sinInternetPrueba: "Im kostenlosen Test sucht der Nestor-Assistent nicht im Internet. Frag, ohne das Kästchen anzukreuzen.",
+      techoPrueba: "Die Fragen der kostenlosen Tests haben heute ihr Limit für die ganze App erreicht. Versuch es morgen wieder.",
       otro: "Beim Gespräch mit Nestor-Assistent ist etwas schiefgegangen. Versuche es erneut.",
     },
     an: {
@@ -1535,6 +1560,7 @@ export default {
     libre: {
       titulo: "Frag Nestor-Assistent",
       desc: ({ par }) => `Was du willst über Trading oder die App. Nestor-Assistent erhält die Grunddaten von ${par} (Kurs, Trend, RSI und ATR). Wenn du das Kästchen ankreuzt, sucht er auch im Internet.`,
+      descPrueba: ({ par }) => `Was du willst über Trading oder die App. Nestor-Assistent erhält die Grunddaten von ${par} (Kurs, Trend, RSI und ATR).`,
       ejemplo: "Zum Beispiel: Was bedeutet es, wenn der RSI bei 30 steht?",
       letras: ({ n, max }) => `${n} / ${max}`,
       boton: "Fragen",

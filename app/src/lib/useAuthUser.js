@@ -9,9 +9,15 @@ import { doc, onSnapshot, serverTimestamp, setDoc, updateDoc } from 'firebase/fi
 import { ADMIN_EMAIL, auth, db, firebaseListo } from './firebase'
 import { mensajeError } from './authErrors'
 import { useT } from './i18n'
+import { APP } from './identidad'
+import { tieneAcceso } from './planes'
 
 // Sesión (Firebase Auth) + perfil (Firestore) del usuario actual, en vivo.
-// perfilEstado: 'sin-sesion' | 'cargando' | 'pendiente' | 'aprobado' | 'retirado'
+// perfilEstado: 'sin-sesion' | 'cargando' | 'pendiente' | 'aprobado' | 'sinPlan' | 'retirado'
+//
+// 'sinPlan' (2026-12-15): la cuenta está aprobada pero su plan es de la OTRA
+// app (o el plan no se reconoce, ver `planDe`). No se cierra la sesión: la
+// persona ve una pantalla que se lo explica y puede salir.
 export function useAuthUser() {
   const t = useT()
   const [authUser, setAuthUser] = useState(null)
@@ -55,7 +61,7 @@ export function useAuthUser() {
     if (esAdmin) perfilEstado = 'aprobado'
     else if (!perfilCargado) perfilEstado = 'cargando'
     else if (!perfil) perfilEstado = 'retirado'
-    else if (perfil.estado === 'aprobado') perfilEstado = 'aprobado'
+    else if (perfil.estado === 'aprobado') perfilEstado = tieneAcceso(perfil, APP) ? 'aprobado' : 'sinPlan'
     else if (perfil.estado === 'pendiente') perfilEstado = 'pendiente'
     else perfilEstado = 'retirado'
   }

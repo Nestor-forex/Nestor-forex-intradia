@@ -75,7 +75,9 @@ console.log('\n3. La pantalla y el programa usan la MISMA cuenta')
   comprobar(tarjeta.indexOf("avisosExp.noSonSenales") > 0 && tarjeta.indexOf("avisosExp.noSonSenales") < tarjeta.indexOf('OPCIONES.map'), 'el aviso de que NO son señales va ANTES de los interruptores')
   const envio = leer('./lib/push-envio.mjs')
   comprobar(/clavesElegidas\(f, APP, OPCIONES, defectoPara\(esAdmin\)\)/.test(envio), 'el programa de avisos lee lo encendido con la misma cuenta y el mismo defecto')
-  comprobar(/f\.estado !== 'aprobado'\) continue/.test(envio), 'y solo a quien tiene la puerta abierta (aprobado)')
+  // Desde los planes (2026-12-15) la puerta abierta es `tieneAcceso`, que exige
+  // la cuenta aprobada Y que su plan incluya esta app.
+  comprobar(/!tieneAcceso\(f, APP\)\) continue/.test(envio), 'y solo a quien tiene la puerta abierta (aprobado y con esta app en su plan)')
   comprobar(/PUSH_MS_PRESUPUESTO \|\| MS_PRESUPUESTO/.test(envio.slice(envio.indexOf('enviarAvisosExperimento'))), 'con presupuesto de tiempo, para no atascar al vigía')
   comprobar(/DE_LA_APP\.has\(clave\) && !AVISOS_PAUSADOS/.test(envio), 'las señales de la app solo van por aquí mientras sus avisos estén en pausa')
 }
