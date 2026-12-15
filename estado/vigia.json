@@ -1,5 +1,8 @@
 {
-  "actualizadoEl": "2026-12-15T02:24:15.696Z",
-  "vela": "2026-12-15 02:00:00",
-  "senales": []
+  "actualizadoEl": "2026-12-15T03:24:12.744Z",
+  "vela": "2026-12-15 03:00:00",
+  "senales": [
+    "AUD/JPY|VENTA|tendencia",
+    "AUD/JPY|VENTA|razonable"
+  ]
 }
