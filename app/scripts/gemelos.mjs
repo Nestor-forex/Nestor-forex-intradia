@@ -89,6 +89,13 @@ export const GEMELOS = [
   'src/lib/planes.js',
   'src/components/SinPlan.jsx',
   'scripts/prueba-planes.mjs',
+  // El soporte (2026-12-15): una sola bandeja para las dos apps.
+  'src/lib/soporte.js',
+  'src/lib/useSoporte.js',
+  'src/components/Soporte.jsx',
+  'src/components/EnlaceSoporte.jsx',
+  'src/components/AyudaSoporte.jsx',
+  'scripts/prueba-soporte.mjs',
   'src/components/CalculadoraTab.jsx',
   'src/components/CargandoApp.jsx',
   'src/components/DiarioTab.jsx',

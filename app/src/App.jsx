@@ -22,6 +22,8 @@ import ExperimentosTab from './components/ExperimentosTab'
 import EnlaceExperimentos from './components/EnlaceExperimentos'
 import EnlaceComunidad from './components/EnlaceComunidad'
 import Comunidad from './components/Comunidad'
+import EnlaceSoporte from './components/EnlaceSoporte'
+import Soporte from './components/Soporte'
 import TableroCompleto from './components/TableroCompleto'
 import Curso from './components/Curso'
 import Recorrido from './components/Recorrido'
@@ -69,6 +71,20 @@ function SinConfigurar() {
   )
 }
 
+// Una notificación puede abrir la app en una pestaña concreta (`./?tab=avisos`,
+// `./?tab=soporte`). Hasta el 2026-12-15 nadie leía ese `?tab=` y el aviso
+// abría siempre el Barrido. Solo estas pestañas: cualquier otra cosa en la
+// dirección se ignora.
+const TABS_DESDE_URL = ['avisos', 'soporte', 'admin']
+function tabInicial() {
+  try {
+    const v = new URLSearchParams(window.location.search).get('tab')
+    return TABS_DESDE_URL.includes(v) ? v : 'barrido'
+  } catch {
+    return 'barrido'
+  }
+}
+
 export default function App() {
   const t = useT()
   const { authUser, cargandoAuth, perfil, perfilEstado, esAdmin, registrar, ingresar, salir } = useAuthUser()
@@ -89,7 +105,7 @@ export default function App() {
   const practica = usePractica(authUser?.uid)
 
   const [screen, setScreen] = useState('splash')
-  const [tab, setTab] = useState('barrido')
+  const [tab, setTab] = useState(tabInicial)
   // El recorrido de bienvenida (2026-12-02): sale solo la primera vez en cada
   // aparato, y desde el curso se puede volver a abrir. Ver `lib/recorrido.js`.
   const [verRecorrido, setVerRecorrido] = useState(() => !recorridoVisto())
@@ -254,12 +270,12 @@ export default function App() {
         {authUser && perfilEstado === 'cargando' && <CargandoApp nombreApp={NOMBRE_APP} />}
 
         {authUser && perfilEstado === 'pendiente' && (
-          <Pendiente nombreApp={NOMBRE_APP} onSalir={salirYVolver} />
+          <Pendiente nombreApp={NOMBRE_APP} onSalir={salirYVolver} uid={authUser.uid} email={authUser.email} />
         )}
 
         {/* Aprobado, pero su plan es de la OTRA app (2026-12-15). */}
         {authUser && perfilEstado === 'sinPlan' && (
-          <SinPlan nombreApp={NOMBRE_APP} ficha={perfil} onSalir={salirYVolver} />
+          <SinPlan nombreApp={NOMBRE_APP} ficha={perfil} onSalir={salirYVolver} uid={authUser.uid} email={authUser.email} />
         )}
 
         {authUser && perfilEstado === 'aprobado' && !detalle && tab !== 'tablero' && (
@@ -296,6 +312,8 @@ export default function App() {
                       pruebas. Aquí queda el camino para llegar. */}
                   <EnlaceExperimentos onIr={() => { setTab('experimentos'); window.scrollTo?.(0, 0) }} />
                   <EnlaceComunidad uid={authUser.uid} esAdmin={esAdmin} onIr={() => { setTab('comunidad'); window.scrollTo?.(0, 0) }} />
+                  {/* El soporte (2026-12-15): una conversación privada con Néstor. */}
+                  <EnlaceSoporte esAdmin={esAdmin} onIr={() => { setTab('soporte'); window.scrollTo?.(0, 0) }} />
                   {/* ⚠️ EL CALENDARIO SE MUDÓ AQUÍ DESDE EL TABLERO COMPLETO
                       (2026-09-15). Néstor, en Swing, preguntó «¿dónde está el
                       calendario?» — estaba detrás de «Ver tablero completo →»
@@ -419,6 +437,7 @@ export default function App() {
               )}
               {tab === 'avisos' && <MisAvisos uid={authUser.uid} perfil={perfil} />}
               {tab === 'comunidad' && <Comunidad uid={authUser.uid} esAdmin={esAdmin} nombre={perfil?.nombre} />}
+              {tab === 'soporte' && <Soporte uid={authUser.uid} email={authUser.email} esAdmin={esAdmin} usuarios={miembros.usuarios} />}
               {tab === 'calc' && (
                 <CalculadoraTab
                   ratesUSD={mercado.ratesUSD}
@@ -429,7 +448,7 @@ export default function App() {
                 />
               )}
               {tab === 'admin' && esAdmin && (
-                <MiembrosTab usuarios={miembros.usuarios} cargando={miembros.cargando} onAprobar={miembros.aprobar} onRetirar={miembros.retirar} onFijarVence={miembros.fijarVence} onFijarPlan={miembros.fijarPlan} onDarPrueba={miembros.darPrueba} onFundador={miembros.fijarFundador} />
+                <MiembrosTab usuarios={miembros.usuarios} cargando={miembros.cargando} onAprobar={miembros.aprobar} onRetirar={miembros.retirar} onFijarVence={miembros.fijarVence} onFijarPlan={miembros.fijarPlan} onDarPrueba={miembros.darPrueba} onFundador={miembros.fijarFundador} onIrSoporte={() => { setTab('soporte'); window.scrollTo?.(0, 0) }} />
               )}
             </main>
             <BottomNav tab={tab} onTab={setTab} esAdmin={esAdmin} />

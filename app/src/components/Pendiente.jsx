@@ -1,7 +1,8 @@
 import { useT } from '../lib/i18n'
 import SelectorIdioma from './SelectorIdioma'
+import AyudaSoporte from './AyudaSoporte'
 
-export default function Pendiente({ nombreApp, onSalir }) {
+export default function Pendiente({ nombreApp, onSalir, uid, email }) {
   const t = useT()
 
   return (
@@ -24,6 +25,10 @@ export default function Pendiente({ nombreApp, onSalir }) {
       </div>
 
       <p style={{ margin: 0, fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.5 }}>{t('pendiente.nota')}</p>
+
+      {/* El soporte (2026-12-15): quien está aquí es justo quien más necesita
+          escribir — por un pago, por un plan, por una duda. */}
+      <AyudaSoporte uid={uid} email={email} />
 
       <button className="btn-ghost" style={{ marginTop: 'auto' }} onClick={onSalir}>
         {t('comun.salir')}

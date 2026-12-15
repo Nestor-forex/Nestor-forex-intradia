@@ -4,7 +4,11 @@
 //
 //   plataforma completa  24,99 USD  las dos apps · Asistente 8 al día
 //   una sola app         16,99 USD  Swing o Intradía · Asistente 5 al día
-//   prueba gratis        14 días    las dos apps · Asistente 2 al día, sin internet
+//   prueba gratis         7 días    las dos apps · Asistente 2 al día, sin internet
+//
+// La prueba bajó de 14 a 7 días el 2026-12-15 (Néstor): la mitad de gasto si
+// entran muchos a probar, y una semana tiene cinco días de mercado, que es lo
+// que hace falta para ver si la app sirve en la rutina de cada uno.
 //
 // Los precios NO viven aquí: los cobra la pasarela, que todavía no existe. Aquí
 // solo está lo que la app y el puente del Asistente necesitan saber de cada
@@ -14,10 +18,13 @@
 // pegado en Cloudflare y no puede importar nada. `prueba-qwen.mjs` (Swing)
 // falla si las dos copias se separan.
 
-export const DIAS_PRUEBA = 14
+export const DIAS_PRUEBA = 7
 // Los fundadores pagan menos para siempre (18,99 la completa, 12,99 una app).
 // Se cierra a los 100.
 export const FUNDADORES_MAX = 100
+// Y además una semana más de uso (2026-12-15), UNA sola vez: se suma al
+// marcarlo fundador, y quitar y volver a poner la marca no da otra.
+export const DIAS_EXTRA_FUNDADOR = 7
 
 export const PLANES = Object.freeze({
   completa: Object.freeze({ apps: Object.freeze(['swing', 'intradia']), consultas: 8, internet: true }),
@@ -71,4 +78,79 @@ export function contarFundadores(usuarios) {
 /** ¿Se puede marcar a uno más como fundador? Quitar la marca siempre se puede. */
 export function quedanPuestosFundador(usuarios) {
   return contarFundadores(usuarios) < FUNDADORES_MAX
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// EL NÚMERO DE SUSCRIPTOR (2026-12-15)
+// ─────────────────────────────────────────────────────────────────────────
+// Néstor: «que el primero que se suscriba tenga, además de su correo, un número
+// que lo identifique». NF para la plataforma completa, NS para Swing y NI para
+// Intradía, cada serie con su propio contador por orden de llegada.
+//
+// ⚠️ SE DA AL PAGAR, no en la prueba gratis (decisión suya): los números cuentan
+// suscriptores de verdad. Y ⚠️ ES SUYO PARA SIEMPRE: si cambia de plan o se le
+// vence y vuelve, conserva el mismo. Las reglas de Firestore impiden cambiarlo
+// una vez puesto.
+export const PREFIJOS_NUMERO = Object.freeze({ completa: 'NF', swing: 'NS', intradia: 'NI' })
+
+/** 'NF' y 7 → 'NF0007'. Con más de 9.999 sigue creciendo: 'NF10000'. */
+export function formatoNumero(prefijo, n) {
+  if (!Object.values(PREFIJOS_NUMERO).includes(prefijo)) return null
+  if (!Number.isInteger(n) || n < 1) return null
+  return prefijo + String(n).padStart(4, '0')
+}
+
+/** El mismo patrón que exigen las reglas de Firestore. */
+export function esNumeroValido(v) {
+  return typeof v === 'string' && /^N[FSI][0-9]{4,}$/.test(v)
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// CUÁNTOS HAY, ACTIVOS E INACTIVOS (2026-12-15)
+// ─────────────────────────────────────────────────────────────────────────
+// «Activo» es quien tiene acceso HOY (decisión de Néstor): aprobado, con un plan
+// que se reconoce y con la fecha de vencimiento sin pasar (con el día de gracia
+// del robot). Los de la prueba gratis y los pendientes se cuentan APARTE, para
+// que el número de activos sea el de los que pagan. El administrador no cuenta.
+//
+// ⚠️ Un aprobado al que ya se le pasó la fecha cuenta como INACTIVO aunque el
+// robot todavía no le haya cerrado la puerta esa noche: hoy ya no está al día.
+// `diasVencido` lo calcula quien llama, para no meter aquí las fechas.
+export function contarMiembros(usuarios, { adminEmail = '', diasVencido = () => null, diasGracia = 1 } = {}) {
+  const admin = String(adminEmail || '').trim().toLowerCase()
+  const c = {
+    total: 0,
+    activos: 0,
+    porPlan: { completa: 0, swing: 0, intradia: 0 },
+    prueba: 0,
+    pendientes: 0,
+    inactivos: 0,
+    planInvalido: 0,
+  }
+  for (const u of usuarios ?? []) {
+    if (!u) continue
+    if (admin && String(u.email || '').trim().toLowerCase() === admin) continue
+    c.total++
+    if (u.estado === 'pendiente') {
+      c.pendientes++
+      continue
+    }
+    if (u.estado !== 'aprobado') {
+      c.inactivos++
+      continue
+    }
+    const vencido = diasVencido(u)
+    if (typeof vencido === 'number' && vencido > diasGracia) {
+      c.inactivos++
+      continue
+    }
+    const p = planDe(u)
+    if (p === null) c.planInvalido++
+    else if (p === 'prueba') c.prueba++
+    else {
+      c.activos++
+      c.porPlan[p]++
+    }
+  }
+  return c
 }
