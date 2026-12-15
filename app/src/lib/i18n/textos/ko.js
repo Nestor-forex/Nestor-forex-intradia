@@ -21,6 +21,21 @@ export default {
     faltanCredenciales: '이메일과 비밀번호를 입력하세요.',
   },
 
+  planes: {
+    nombre: {
+      completa: "전체 플랫폼(Swing + Intraday)",
+      swing: "Swing만",
+      intradia: "Intraday만",
+      prueba: "무료 체험",
+    },
+    sinPlan: {
+      titulo: "요금제에 이 앱이 포함되어 있지 않습니다",
+      mensaje: ({ plan }) => `계정은 승인되었지만, 요금제가 “${plan}”이라 이 앱은 포함되어 있지 않습니다.`,
+      desconocido: "계정은 승인되었지만, 앱이 알아보지 못하는 요금제입니다. 개발자에게 연락해 확인을 요청하세요.",
+      nota: "두 앱을 모두 쓰려면 개발자에게 연락해 전체 플랫폼으로 바꾸세요. 일지와 저장한 모든 것은 그대로 있습니다.",
+    },
+  },
+
   pendiente: {
     titulo: '신청 대기 중',
     mensaje: '신청은 Néstor가 승인할 때까지 대기 상태로 남습니다.',
@@ -848,6 +863,12 @@ export default {
     vencioHace: ({ dias }) => `${dias}일 전 만료`,
     masCiclo: ({ dias }) => `+${dias}일`,
     venceAyuda: '만료일은 이 사람이 언제까지 들어올 수 있는지를 나타냅니다. 매일 밤 로봇이 만료일이 지난 사람의 문을 닫습니다(하루의 여유를 둡니다). 날짜가 없으면 기한 없는 접근이며, 지금은 모두가 그 상태입니다. +30일 버튼은 기존 날짜에 더하므로 미리 갱신해도 날짜를 손해 보지 않습니다. 두 앱 모두에 적용됩니다. 같은 회원 목록을 함께 쓰기 때문입니다.',
+    plan: "요금제",
+    darPrueba: ({ dias }) => `${dias}일 체험`,
+    fundador: "창립 회원",
+    fundadores: ({ n, max }) => `창립 회원: ${n} / ${max}`,
+    planDesconocido: "알 수 없는 요금제: 어떤 앱도 열리지 않음",
+    planesAyuda: ({ dias }) => `요금제는 각자 어떤 앱을 열 수 있는지, 그리고 Nestor 어시스턴트에게 하루 몇 번 질문할 수 있는지를 정합니다. 전체 플랫폼은 두 앱(질문 8개), “Swing만” 또는 “Intraday만”은 한 앱(5개)을 엽니다. “${dias}일 체험”은 그 사람을 승인하고 두 앱을 하루 질문 2개, 인터넷 없이 열며 종료일을 정합니다. 끝나면 로봇이 알아서 닫습니다. 요금제가 없는 기록은 전체 플랫폼입니다. 창립 회원: 영원히 낮은 가격, 선착순 100명만.`,
   },
 
   noticias: {
@@ -1496,6 +1517,7 @@ export default {
       contraste: "인터넷에서 찾은 내용",
       fuentes: "참고한 인터넷 페이지:",
       sinFuentes: "인용할 페이지를 찾지 못했습니다. 앱의 데이터만으로 답했습니다.",
+      noEnPrueba: "무료 체험 중에는 Nestor 어시스턴트가 인터넷 검색 없이 앱의 데이터만으로 답합니다.",
     },
     error: {
       sinSesion: "로그인 상태를 확인할 수 없습니다. 앱에서 로그아웃한 뒤 다시 로그인하세요.",
@@ -1509,6 +1531,9 @@ export default {
       datosGrandes: "Nestor 어시스턴트에 보낼 데이터가 너무 많습니다.",
       preguntaLarga: "질문이 너무 깁니다.",
       sinPregunta: "먼저 질문을 쓰세요.",
+      sinPlan: "요금제에 Nestor 어시스턴트 질문이 포함되어 있지 않습니다. 개발자에게 연락하세요.",
+      sinInternetPrueba: "무료 체험 중에는 Nestor 어시스턴트가 인터넷을 검색하지 않습니다. 체크하지 않고 질문하세요.",
+      techoPrueba: "무료 체험 질문이 오늘 앱 전체 한도에 도달했습니다. 내일 다시 시도하세요.",
       otro: "Nestor 어시스턴트과 통신하는 중 문제가 생겼습니다. 다시 시도하세요.",
     },
     an: {
@@ -1530,6 +1555,7 @@ export default {
     libre: {
       titulo: "Nestor 어시스턴트에게 질문",
       desc: ({ par }) => `트레이딩이나 앱에 관한 무엇이든 물어보세요. Nestor 어시스턴트은 ${par}의 기본 데이터(가격, 추세, RSI, ATR)를 받습니다. 상자를 체크하면 인터넷도 검색합니다.`,
+      descPrueba: ({ par }) => `트레이딩이나 앱에 관한 무엇이든 물어보세요. Nestor 어시스턴트은 ${par}의 기본 데이터(가격, 추세, RSI, ATR)를 받습니다.`,
       ejemplo: "예: RSI가 30이라는 것은 무슨 뜻인가요?",
       letras: ({ n, max }) => `${n} / ${max}`,
       boton: "질문하기",

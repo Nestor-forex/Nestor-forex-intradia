@@ -25,6 +25,21 @@ export default {
     faltanCredenciales: 'Digite seu e-mail e sua senha.',
   },
 
+  planes: {
+    nombre: {
+      completa: "Plataforma completa (Swing + Intraday)",
+      swing: "Só Swing",
+      intradia: "Só Intraday",
+      prueba: "Teste grátis",
+    },
+    sinPlan: {
+      titulo: "O seu plano não inclui este app",
+      mensaje: ({ plan }) => `Sua conta está aprovada, mas o seu plano é «${plan}» e não inclui este app.`,
+      desconocido: "Sua conta está aprovada, mas tem um plano que o app não reconhece. Escreva ao desenvolvedor para que ele o revise.",
+      nota: "Se quiser usar os dois apps, escreva ao desenvolvedor para mudar para a plataforma completa. Seu diário e tudo o que você guardou continuam lá.",
+    },
+  },
+
   pendiente: {
     titulo: 'Solicitação pendente',
     mensaje: 'Sua solicitação fica pendente até que Néstor a autorize.',
@@ -852,6 +867,12 @@ export default {
     vencioHace: ({ dias }) => `venceu há ${dias} dias`,
     masCiclo: ({ dias }) => `+${dias} dias`,
     venceAyuda: 'A data de vencimento diz até quando essa pessoa pode entrar. Todas as noites um robô fecha a porta a quem já passou dela (com um dia de margem). Sem data = acesso aberto, que é o que todos têm hoje. O botão de +30 dias soma a partir da data que já existia, por isso renovar antes não custa dias. Vale para os dois aplicativos: partilham a mesma lista de membros.',
+    plan: "Plano",
+    darPrueba: ({ dias }) => `Teste de ${dias} dias`,
+    fundador: "Fundador",
+    fundadores: ({ n, max }) => `Fundadores: ${n} de ${max}`,
+    planDesconocido: "Plano não reconhecido: não abre nenhum app",
+    planesAyuda: ({ dias }) => `O plano decide qual app cada pessoa abre e quantas perguntas por dia ela tem ao Assistente Nestor: a plataforma completa abre os dois apps (8 perguntas), «Só Swing» ou «Só Intraday» abrem um (5). «Teste de ${dias} dias» aprova a pessoa, abre os dois apps com 2 perguntas por dia e sem internet, e põe a data de fim: o robô fecha sozinho ao terminar. Uma ficha sem plano é a plataforma completa. Fundador: preço baixo para sempre, só os 100 primeiros.`,
   },
 
   noticias: {
@@ -1501,6 +1522,7 @@ export default {
       contraste: "O que encontrou na internet",
       fuentes: "Páginas da internet consultadas:",
       sinFuentes: "Não encontrou páginas para citar: respondeu só com os dados do app.",
+      noEnPrueba: "No teste grátis o Assistente Nestor responde só com os dados do app, sem pesquisar na internet.",
     },
     error: {
       sinSesion: "Não foi possível verificar sua sessão. Saia do app e entre de novo.",
@@ -1514,6 +1536,9 @@ export default {
       datosGrandes: "Há dados demais para enviar ao Assistente Nestor.",
       preguntaLarga: "A pergunta é longa demais.",
       sinPregunta: "Escreva uma pergunta primeiro.",
+      sinPlan: "Seu plano não inclui perguntas ao Assistente Nestor. Escreva ao desenvolvedor.",
+      sinInternetPrueba: "No teste grátis o Assistente Nestor não pesquisa na internet. Pergunte sem marcar a caixa.",
+      techoPrueba: "As perguntas dos testes grátis chegaram hoje ao limite para todo o app. Tente novamente amanhã.",
       otro: "Algo deu errado ao falar com o Assistente Nestor. Tente de novo.",
     },
     an: {
@@ -1535,6 +1560,7 @@ export default {
     libre: {
       titulo: "Pergunte ao Assistente Nestor",
       desc: ({ par }) => `O que quiser sobre trading ou sobre o app. O Assistente Nestor recebe os dados básicos de ${par} (preço, tendência, RSI e ATR). Se você marcar a caixa, ele também pesquisa na internet.`,
+      descPrueba: ({ par }) => `O que quiser sobre trading ou sobre o app. O Assistente Nestor recebe os dados básicos de ${par} (preço, tendência, RSI e ATR).`,
       ejemplo: "Por exemplo: o que significa o RSI estar em 30?",
       letras: ({ n, max }) => `${n} / ${max}`,
       boton: "Perguntar",

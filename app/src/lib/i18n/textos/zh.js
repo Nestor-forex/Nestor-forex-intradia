@@ -21,6 +21,21 @@ export default {
     faltanCredenciales: '请输入邮箱和密码。',
   },
 
+  planes: {
+    nombre: {
+      completa: "完整平台（Swing + Intraday）",
+      swing: "仅 Swing",
+      intradia: "仅 Intraday",
+      prueba: "免费试用",
+    },
+    sinPlan: {
+      titulo: "你的套餐不包含此应用",
+      mensaje: ({ plan }) => `你的账户已获批准，但你的套餐是“${plan}”，不包含此应用。`,
+      desconocido: "你的账户已获批准，但其套餐无法被应用识别。请联系开发者检查。",
+      nota: "如果你想使用两个应用，请联系开发者改为完整平台。你的日志和保存的所有内容都还在。",
+    },
+  },
+
   pendiente: {
     titulo: '申请待批准',
     mensaje: '你的申请将等待 Néstor 批准。',
@@ -845,6 +860,12 @@ export default {
     vencioHace: ({ dias }) => `已过期 ${dias} 天`,
     masCiclo: ({ dias }) => `+${dias} 天`,
     venceAyuda: '到期日表示这个人可以使用到什么时候。每天夜里，机器人会把已过期的人关在门外（留有一天的宽限）。没有日期＝不限期开放，这也是目前所有人的状态。「+30 天」按钮是在原有日期上累加，所以提前续期不会损失天数。两个应用通用：它们共用同一份成员名单。',
+    plan: "套餐",
+    darPrueba: ({ dias }) => `${dias} 天试用`,
+    fundador: "创始会员",
+    fundadores: ({ n, max }) => `创始会员：${n} / ${max}`,
+    planDesconocido: "无法识别的套餐：不开放任何应用",
+    planesAyuda: ({ dias }) => `套餐决定每个人能打开哪个应用，以及每天能向 Nestor 助手提问几次：完整平台开放两个应用（8 次），“仅 Swing”或“仅 Intraday”开放一个（5 次）。“${dias} 天试用”会批准此人，开放两个应用，每天 2 次提问且不联网，并设定结束日期：到期时机器人会自动关闭。没有套餐的记录即为完整平台。创始会员：永久低价，仅限前 100 名。`,
   },
 
   noticias: {
@@ -1493,6 +1514,7 @@ export default {
       contraste: "它在互联网上找到的内容",
       fuentes: "查阅过的网页：",
       sinFuentes: "没有找到可引用的网页：只根据应用的数据回答。",
+      noEnPrueba: "免费试用期间，Nestor 助手只用应用的数据回答，不会联网搜索。",
     },
     error: {
       sinSesion: "无法验证你的登录状态。请退出应用后重新登录。",
@@ -1506,6 +1528,9 @@ export default {
       datosGrandes: "要发送给 Nestor 助手 的数据太多。",
       preguntaLarga: "问题太长了。",
       sinPregunta: "请先写一个问题。",
+      sinPlan: "你的套餐不包含向 Nestor 助手提问。请联系开发者。",
+      sinInternetPrueba: "免费试用期间，Nestor 助手不会联网搜索。请不要勾选该方框再提问。",
+      techoPrueba: "今天所有免费试用的提问已达到整个应用的上限。请明天再试。",
       otro: "与 Nestor 助手 通信时出了问题。请重试。",
     },
     an: {
@@ -1527,6 +1552,7 @@ export default {
     libre: {
       titulo: "问 Nestor 助手",
       desc: ({ par }) => `关于交易或应用的任何问题。Nestor 助手 会收到 ${par} 的基本数据（价格、趋势、RSI 和 ATR）。勾选方框后，它还会在互联网上搜索。`,
+      descPrueba: ({ par }) => `关于交易或应用的任何问题。Nestor 助手 会收到 ${par} 的基本数据（价格、趋势、RSI 和 ATR）。`,
       ejemplo: "例如：RSI 在 30 是什么意思？",
       letras: ({ n, max }) => `${n} / ${max}`,
       boton: "提问",

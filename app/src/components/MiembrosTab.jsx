@@ -1,5 +1,6 @@
 import { useT } from '../lib/i18n'
 import { DIAS_CICLO, diasRestantes, extender, hoyUTC } from '../lib/vencimientos'
+import { DIAS_PRUEBA, FUNDADORES_MAX, PLANES_ELEGIBLES, contarFundadores, planDe, quedanPuestosFundador } from '../lib/planes'
 
 // El color del aviso de vencimiento. Aquí SÍ hay colores —al revés que en la
 // correlación o el COT— porque aquí el color sí afirma algo verdadero y
@@ -12,9 +13,11 @@ function colorDe(dias) {
   return 'var(--text-secondary)'
 }
 
-export default function MiembrosTab({ usuarios, cargando, onAprobar, onRetirar, onFijarVence }) {
+export default function MiembrosTab({ usuarios, cargando, onAprobar, onRetirar, onFijarVence, onFijarPlan, onDarPrueba, onFundador }) {
   const t = useT()
   const hoy = hoyUTC()
+  const nFundadores = contarFundadores(usuarios)
+  const hayPuesto = quedanPuestosFundador(usuarios)
 
   const retirar = (uid, nombre) => {
     if (confirm(t('miembros.confirmarRetiro', { nombre }))) onRetirar(uid)
@@ -35,6 +38,14 @@ export default function MiembrosTab({ usuarios, cargando, onAprobar, onRetirar, 
         {t('miembros.venceAyuda')}
       </div>
 
+      {/* LOS PLANES (2026-12-15): qué abre cada uno, y cuántos fundadores van.
+          Va arriba por lo mismo que la ayuda de las fechas: hay que entender
+          los botones antes de tocarlos. */}
+      <div style={{ fontSize: 12.5, color: 'var(--text-muted)', lineHeight: 1.55, padding: 10, border: '1px solid var(--border)', borderRadius: 8, display: 'flex', flexDirection: 'column', gap: 6 }}>
+        <span>{t('miembros.planesAyuda', { dias: DIAS_PRUEBA })}</span>
+        <span style={{ fontWeight: 600, color: 'var(--text-secondary)' }}>{t('miembros.fundadores', { n: nFundadores, max: FUNDADORES_MAX })}</span>
+      </div>
+
       {cargando && (
         <div className="mono" style={{ fontSize: 13, color: 'var(--text-muted)' }}>
           {t('miembros.cargando')}
@@ -46,6 +57,10 @@ export default function MiembrosTab({ usuarios, cargando, onAprobar, onRetirar, 
           const dias = diasRestantes(u.venceEl, hoy)
           const aprobado = u.estado === 'aprobado'
           const pendiente = u.estado === 'pendiente'
+          // Una ficha sin plan es la completa (los miembros de antes); un plan
+          // que no se reconoce es `null` y no abre nada.
+          const plan = planDe(u)
+          const fundador = u.fundador === true
 
           return (
             <div key={u.uid} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10, padding: 12, border: '1px solid var(--border)', borderRadius: 8 }}>
@@ -86,9 +101,47 @@ export default function MiembrosTab({ usuarios, cargando, onAprobar, onRetirar, 
                     )}
                   </span>
                 </div>
+                <div style={{ fontSize: 12, marginTop: 2, color: plan === null ? 'oklch(0.7 0.12 25)' : 'var(--text-secondary)' }}>
+                  {plan === null ? t('miembros.planDesconocido') : t('planes.nombre.' + plan)}
+                  {fundador && <span style={{ color: 'var(--amber)' }}>{' · '}{t('miembros.fundador')}</span>}
+                </div>
               </div>
 
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginLeft: 'auto', alignItems: 'center' }}>
+                {/* El plan de pago. La prueba no está en la lista: se da con su
+                    botón, que pone también la fecha de fin. */}
+                <select
+                  value={PLANES_ELEGIBLES.includes(plan) ? plan : ''}
+                  onChange={(e) => e.target.value && onFijarPlan(u.uid, e.target.value)}
+                  aria-label={t('miembros.plan')}
+                  style={{ minHeight: 44, padding: '0 8px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--bg-elev)', color: 'var(--text)', fontSize: 13 }}
+                >
+                  {!PLANES_ELEGIBLES.includes(plan) && <option value="">{plan === 'prueba' ? t('planes.nombre.prueba') : t('miembros.plan')}</option>}
+                  {PLANES_ELEGIBLES.map((p) => (
+                    <option key={p} value={p}>
+                      {t('planes.nombre.' + p)}
+                    </option>
+                  ))}
+                </select>
+                {/* La prueba gratis: aprueba y pone 14 días desde hoy. */}
+                <button
+                  onClick={() => onDarPrueba(u.uid)}
+                  style={{ minHeight: 44, padding: '0 12px', borderRadius: 8, border: '1px solid var(--border)', background: 'none', color: 'var(--text)', fontSize: 13, cursor: 'pointer', whiteSpace: 'nowrap' }}
+                >
+                  {t('miembros.darPrueba', { dias: DIAS_PRUEBA })}
+                </button>
+                {/* Fundador: precio bajo para siempre, los 100 primeros. Quitar la
+                    marca siempre se puede; ponerla, solo si queda puesto. */}
+                <label style={{ display: 'flex', alignItems: 'center', gap: 6, minHeight: 44, fontSize: 13, color: 'var(--text)', cursor: fundador || hayPuesto ? 'pointer' : 'not-allowed' }}>
+                  <input
+                    type="checkbox"
+                    checked={fundador}
+                    disabled={!fundador && !hayPuesto}
+                    onChange={(e) => onFundador(u.uid, e.target.checked)}
+                    style={{ width: 18, height: 18 }}
+                  />
+                  {t('miembros.fundador')}
+                </label>
                 {/* El calendario del propio teléfono: sin librerías, y en el
                     idioma del aparato. Lo que viaja a Firestore es siempre
                     'AAAA-MM-DD', que es lo que el robot sabe leer. */}

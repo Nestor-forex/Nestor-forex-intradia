@@ -36,9 +36,10 @@ export const AVISO_FINAL =
 export const AVISO_CORTO = 'Esto no es una señal ni una recomendación de comprar o vender. La decisión de operar es solo tuya.'
 export const ROTULO_OPINION = 'Opinión de la IA, sin medir: no es una señal de la app.'
 export const MAX_PREGUNTA = 1000
-// Las consultas al día de un suscriptor. Copia del `LIMITE_DIARIO` del puente:
-// la pantalla lo dice antes de la primera pregunta, cuando todavía no ha
-// hablado con él. El número que manda es el del puente.
+// Las consultas al día del plan de UNA app. Copia del `LIMITE_DIARIO` del
+// puente. Desde los planes (2026-12-15) la pantalla dice las del plan de cada
+// persona (`consultasDe` de `planes.js`); ésta queda para lo que habla del plan
+// de una app. El número que manda es el del puente.
 export const LIMITE_DIARIO = 5
 
 // Cuánto se espera al puente. Qwen tarda 3-7 s; el análisis completo, algo más.
@@ -112,6 +113,10 @@ export const CODIGOS = Object.freeze([
   'limiteDiario',
   'techoTotal',
   'techoInternet',
+  // Los planes (2026-12-15).
+  'sinPlan',
+  'sinInternetPrueba',
+  'techoPrueba',
   'qwenFallo',
   'sinRed',
   'tiempo',

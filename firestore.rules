@@ -124,7 +124,16 @@ service cloud.firestore {
       // `src/components/AvisosExperimentos.jsx`. Solo se comprueba que sea una
       // lista de 10 como mucho: lo de dentro lo limpia `clavesElegidas` al leer,
       // y una clave rara simplemente no suena.
-      allow update: if esAdmin()
+      // ⚠️ LOS PLANES (2026-12-15): `plan` y `fundador` solo los escribe el
+      // administrador (no están en la lista blanca de abajo), y aun él solo
+      // puede escribir uno de los cuatro planes que la app conoce
+      // (`PLANES` en `src/lib/planes.js`). Un plan mal escrito no abriría
+      // ninguna app, así que mejor que no pueda entrar.
+      allow update: if (esAdmin()
+            && (!('plan' in request.resource.data)
+                || request.resource.data.plan in ['completa', 'swing', 'intradia', 'prueba'])
+            && (!('fundador' in request.resource.data)
+                || request.resource.data.fundador == true))
         || (esPropio(uid)
             && request.resource.data.diff(resource.data).affectedKeys()
                  .hasOnly(['nombre', 'seguimiento', 'avisos', 'perfilRiesgo', 'plantillas',

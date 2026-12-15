@@ -2,7 +2,9 @@ import { useState } from 'react'
 import { useT } from '../lib/i18n'
 import { APP } from '../lib/identidad'
 import { fichaOpinion, opinionDeRespuesta } from '../lib/opinionesIA'
-import { LIMITE_DIARIO, MAX_PREGUNTA, datosEscenarios, datosLibre } from '../lib/qwen'
+import { MAX_PREGUNTA, datosEscenarios, datosLibre } from '../lib/qwen'
+import { ADMIN_EMAIL } from '../lib/firebase'
+import { consultasDe, internetPermitido } from '../lib/planes'
 import { anotarOpinion } from '../lib/useOpinionesIA'
 import { useQwen } from '../lib/useQwen'
 import RespuestaQwen from './RespuestaQwen'
@@ -37,7 +39,7 @@ import RespuestaQwen from './RespuestaQwen'
 // internet se mide APARTE (ver `opinionesIA.js`).
 //
 // Es GEMELO.
-export default function QwenAnalizador({ ficha, armar, estilo = null, perfil = null, fichas = [], vela = null, uid = null }) {
+export default function QwenAnalizador({ ficha, armar, estilo = null, perfil = null, fichas = [], vela = null, uid = null, cuenta = null }) {
   const t = useT()
   const esc = useQwen()
   const libre = useQwen()
@@ -49,6 +51,12 @@ export default function QwenAnalizador({ ficha, armar, estilo = null, perfil = n
   const [webEsc, setWebEsc] = useState(false)
   const [webLibre, setWebLibre] = useState(false)
   if (!ficha) return null
+  // LOS PLANES (2026-12-15): cuántas preguntas tiene esta persona y si puede
+  // buscar en internet salen de su plan (`cuenta` es su ficha de `users`). El
+  // que manda es el puente; esto es lo que se dice ANTES de preguntar.
+  const admin = Boolean(ADMIN_EMAIL && (cuenta?.email || '').toLowerCase() === ADMIN_EMAIL)
+  const limite = admin ? null : consultasDe(cuenta)
+  const conInternet = admin || internetPermitido(cuenta)
 
   // Anota la opinión de una respuesta ya juzgada. Devuelve el estado que se
   // enseña debajo, o null si la respuesta no traía opinión.
@@ -86,13 +94,13 @@ export default function QwenAnalizador({ ficha, armar, estilo = null, perfil = n
   const analizar = async () => {
     setMedirEsc(null)
     const { datos, analisis } = datosEscenarios({ crudo: armar(), ficha, estilo, perfil })
-    const r = await esc.preguntar('escenarios', datos, analisis, { internet: webEsc })
+    const r = await esc.preguntar('escenarios', datos, analisis, { internet: webEsc && conInternet })
     if (r) await medir('escenarios', r, setMedirEsc)
   }
   const preguntarLibre = async () => {
     setMedirLibre(null)
     const datos = datosLibre(pregunta, ficha)
-    const r = await libre.preguntar('libre', datos, datos, { internet: webLibre })
+    const r = await libre.preguntar('libre', datos, datos, { internet: webLibre && conInternet })
     if (r) await medir('libre', r, setMedirLibre)
   }
   // El estado de la medición, debajo de la respuesta. Ámbar si no se pudo.
@@ -107,11 +115,12 @@ export default function QwenAnalizador({ ficha, armar, estilo = null, perfil = n
     <div className="card" style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 10 }}>
       <span style={ROT}>{t('qwen.an.titulo')}</span>
       <QueEs t={t} txt={TXT} />
-      <p style={TXT}>{t('qwen.an.desc', { limite: LIMITE_DIARIO })}</p>
+      <p style={TXT}>{limite === null ? t('qwen.sinLimite') : t('qwen.an.desc', { limite })}</p>
+      {!conInternet && <p style={{ ...TXT, color: 'var(--amber)' }}>{t('qwen.internet.noEnPrueba')}</p>}
 
       <p style={{ ...TXT, fontWeight: 600, color: 'var(--text-primary)' }}>{t('qwen.esc.titulo', { par })}</p>
       <p style={TXT}>{t('qwen.esc.desc')}</p>
-      <CasillaInternet t={t} txt={TXT} marcada={webEsc} cambiar={setWebEsc} />
+      {conInternet && <CasillaInternet t={t} txt={TXT} marcada={webEsc} cambiar={setWebEsc} />}
       <button type="button" style={boton(esc.estado === 'pensando')} disabled={esc.estado === 'pensando'} onClick={analizar}>
         {t('qwen.esc.boton')}
       </button>
@@ -121,7 +130,7 @@ export default function QwenAnalizador({ ficha, armar, estilo = null, perfil = n
       <div style={{ borderTop: '1px solid var(--border)', marginTop: 4 }} />
 
       <p style={{ ...TXT, fontWeight: 600, color: 'var(--text-primary)' }}>{t('qwen.libre.titulo')}</p>
-      <p style={TXT}>{t('qwen.libre.desc', { par })}</p>
+      <p style={TXT}>{t(conInternet ? 'qwen.libre.desc' : 'qwen.libre.descPrueba', { par })}</p>
       <textarea
         className="field"
         rows={3}
@@ -133,7 +142,7 @@ export default function QwenAnalizador({ ficha, armar, estilo = null, perfil = n
         style={{ resize: 'vertical', fontFamily: 'inherit' }}
       />
       <p dir="ltr" style={{ ...TXT, fontSize: 11, color: 'var(--text-muted)', textAlign: 'start' }}>{t('qwen.libre.letras', { n: pregunta.length, max: MAX_PREGUNTA })}</p>
-      <CasillaInternet t={t} txt={TXT} marcada={webLibre} cambiar={setWebLibre} />
+      {conInternet && <CasillaInternet t={t} txt={TXT} marcada={webLibre} cambiar={setWebLibre} />}
       <button
         type="button"
         style={boton(libre.estado === 'pensando')}

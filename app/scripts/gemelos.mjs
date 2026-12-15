@@ -83,6 +83,12 @@ export const GEMELOS = [
   'src/components/EnlaceComunidad.jsx',
   'src/components/OpinionesPublicas.jsx',
   'scripts/prueba-comunidad.mjs',
+  // Los planes de suscripción (2026-12-15): las dos apps leen la misma ficha de
+  // `users`, así que qué abre cada plan y cuántas preguntas da tiene que leerse
+  // igual en las dos. Los textos van en los diccionarios de cada app.
+  'src/lib/planes.js',
+  'src/components/SinPlan.jsx',
+  'scripts/prueba-planes.mjs',
   'src/components/CalculadoraTab.jsx',
   'src/components/CargandoApp.jsx',
   'src/components/DiarioTab.jsx',

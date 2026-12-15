@@ -25,6 +25,21 @@ export default {
     faltanCredenciales: 'Saisis ton e-mail et ton mot de passe.',
   },
 
+  planes: {
+    nombre: {
+      completa: "Plateforme complète (Swing + Intraday)",
+      swing: "Swing seul",
+      intradia: "Intraday seul",
+      prueba: "Essai gratuit",
+    },
+    sinPlan: {
+      titulo: "Ton forfait n’inclut pas cette app",
+      mensaje: ({ plan }) => `Ton compte est approuvé, mais ton forfait est « ${plan} » et il n’inclut pas cette app.`,
+      desconocido: "Ton compte est approuvé, mais il a un forfait que l’app ne reconnaît pas. Écris au développeur pour qu’il le vérifie.",
+      nota: "Si tu veux utiliser les deux apps, écris au développeur pour passer à la plateforme complète. Ton journal et tout ce que tu as enregistré restent là.",
+    },
+  },
+
   pendiente: {
     titulo: 'Demande en attente',
     mensaje: 'Ta demande reste en attente jusqu’à ce que Néstor la valide.',
@@ -852,6 +867,12 @@ export default {
     vencioHace: ({ dias }) => `expiré il y a ${dias} jours`,
     masCiclo: ({ dias }) => `+${dias} jours`,
     venceAyuda: 'La date d’expiration indique jusqu’à quand cette personne peut entrer. Chaque nuit, un robot ferme la porte à ceux dont la date est passée (avec un jour de marge). Sans date = accès ouvert, ce qu’ont tous aujourd’hui. Le bouton +30 jours s’ajoute à la date déjà présente : renouveler en avance ne coûte donc aucun jour. Cela vaut pour les deux applis : elles partagent la même liste de membres.',
+    plan: "Forfait",
+    darPrueba: ({ dias }) => `Essai de ${dias} jours`,
+    fundador: "Fondateur",
+    fundadores: ({ n, max }) => `Fondateurs : ${n} sur ${max}`,
+    planDesconocido: "Forfait non reconnu : n’ouvre aucune app",
+    planesAyuda: ({ dias }) => `Le forfait décide quelle app chaque personne peut ouvrir et combien de questions par jour elle a à l’Assistant Nestor : la plateforme complète ouvre les deux apps (8 questions), « Swing seul » ou « Intraday seul » en ouvrent une (5). « Essai de ${dias} jours » approuve la personne, lui ouvre les deux apps avec 2 questions par jour et sans internet, et fixe la date de fin : le robot ferme l’accès tout seul à la fin. Une fiche sans forfait est la plateforme complète. Fondateur : prix réduit pour toujours, seulement les 100 premiers.`,
   },
 
   noticias: {
@@ -1501,6 +1522,7 @@ export default {
       contraste: "Ce qu'elle a trouvé sur internet",
       fuentes: "Pages internet consultées :",
       sinFuentes: "Aucune page à citer : réponse avec les seules données de l'app.",
+      noEnPrueba: "Pendant l’essai gratuit, l’Assistant Nestor répond seulement avec les données de l’app, sans chercher sur internet.",
     },
     error: {
       sinSesion: "Ta session n'a pas pu être vérifiée. Déconnecte-toi puis reconnecte-toi.",
@@ -1514,6 +1536,9 @@ export default {
       datosGrandes: "Il y a trop de données à envoyer à Assistant Nestor.",
       preguntaLarga: "La question est trop longue.",
       sinPregunta: "Écris d'abord une question.",
+      sinPlan: "Ton forfait n’inclut pas de questions à l’Assistant Nestor. Écris au développeur.",
+      sinInternetPrueba: "Pendant l’essai gratuit, l’Assistant Nestor ne cherche pas sur internet. Pose ta question sans cocher la case.",
+      techoPrueba: "Les questions des essais gratuits ont atteint aujourd’hui leur limite pour toute l’app. Réessaie demain.",
       otro: "Un problème est survenu avec Assistant Nestor. Réessaie.",
     },
     an: {
@@ -1535,6 +1560,7 @@ export default {
     libre: {
       titulo: "Demande à Assistant Nestor",
       desc: ({ par }) => `Ce que tu veux sur le trading ou sur l'app. Assistant Nestor reçoit les données de base de ${par} (prix, tendance, RSI et ATR). Si tu coches la case, il cherche aussi sur internet.`,
+      descPrueba: ({ par }) => `Ce que tu veux sur le trading ou sur l'app. Assistant Nestor reçoit les données de base de ${par} (prix, tendance, RSI et ATR).`,
       ejemplo: "Par exemple : que signifie un RSI à 30 ?",
       letras: ({ n, max }) => `${n} / ${max}`,
       boton: "Demander",
