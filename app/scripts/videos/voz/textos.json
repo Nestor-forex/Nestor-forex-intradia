@@ -1686,5 +1686,85 @@
  {
   "id": "f73de7e4360d",
   "texto": "No se propone: la app lo anota para medirlo con operaciones reales, y aquí mismo tiene su bloque con cuántas le faltan para llegar a 150."
+ },
+ {
+  "id": "d87634185ad0",
+  "texto": "Arriba del Historial hay dos vistas: Medición de la app y Experimentos. Todo lo que está en pruebas está en la segunda."
+ },
+ {
+  "id": "7c568b8673b0",
+  "texto": "Lo primero es el aviso: nada de esto es una señal para copiar. Cada experimento necesita 150 operaciones reales antes de que su número signifique algo."
+ },
+ {
+  "id": "6c6e248847ff",
+  "texto": "Cada regla dice cuántas lleva: ésta va por 28 de las 150. Hasta llegar, su porcentaje puede ser casualidad, salga alto o bajo."
+ },
+ {
+  "id": "726cfb47698e",
+  "texto": "Más abajo, Lo que señalan hoy: las señales del día de cada regla en pruebas, con sus niveles. Pueden repetir un par de la app con la dirección contraria."
+ },
+ {
+  "id": "033f279aa663",
+  "texto": "Y también aquí: las opiniones de la IA, medidas, y los interruptores para que te avise el experimento que tú elijas."
+ },
+ {
+  "id": "b8b759736950",
+  "texto": "Abajo del Barrido está la Comunidad: un muro para compartir análisis con otros miembros, y un espacio para tu opinión sobre la app."
+ },
+ {
+  "id": "8f294db4b25a",
+  "texto": "Primero el aviso: aquí no se permiten operaciones para copiar ni enlaces, y nada se ve en el muro hasta que el desarrollador lo revisa."
+ },
+ {
+  "id": "476382878469",
+  "texto": "Un usuario de ejemplo intenta publicar una operación con precio de entrada y stop loss."
+ },
+ {
+  "id": "f3ad65cebdb3",
+  "texto": "La app lo frena al momento y le explica por qué: eso se lee como una señal, aunque la haya escrito otro."
+ },
+ {
+  "id": "8a8436417d44",
+  "texto": "Contado como análisis o como pregunta, sin precios ni niveles, sí se puede enviar."
+ },
+ {
+  "id": "fe1b07396098",
+  "texto": "Queda Esperando revisión. Solo sale en el muro cuando el desarrollador la publica; si no la publica, te dice el motivo."
+ },
+ {
+  "id": "75dc4409ddcd",
+  "texto": "Debajo, tu opinión sobre la app: una sugerencia, una recomendación, una felicitación o una reseña con estrellas."
+ },
+ {
+  "id": "b6522f1bef76",
+  "texto": "El correo es opcional y solo lo ve el desarrollador. Nunca sale en la página web."
+ },
+ {
+  "id": "ce5b63508a7e",
+  "texto": "Y tu opinión solo sale en la página web si marcas esta casilla, con la firma que tú elijas."
+ },
+ {
+  "id": "8c065e5b3f54",
+  "texto": "¿Una duda o un problema con la app? Abajo del Barrido está el soporte."
+ },
+ {
+  "id": "0036d8d5079e",
+  "texto": "Es una conversación privada con el desarrollador de la app. Se contesta en menos de 24 horas."
+ },
+ {
+  "id": "12a3c1962620",
+  "texto": "Un usuario de ejemplo escribe su pregunta y la envía."
+ },
+ {
+  "id": "8182f171ac5f",
+  "texto": "Esta respuesta es un ejemplo para el video. Las de verdad llegan aquí mismo, en la misma conversación."
+ },
+ {
+  "id": "ad9136210107",
+  "texto": "Si tienes los avisos al celular activados, te llega uno cuando te contestan. Si no, la respuesta te espera aquí."
+ },
+ {
+  "id": "99bf9998796d",
+  "texto": "El soporte resuelve dudas de la app: no da señales ni dice qué operar."
  }
 ]

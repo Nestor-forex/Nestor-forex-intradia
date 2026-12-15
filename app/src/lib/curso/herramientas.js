@@ -17,6 +17,7 @@
 // La escena que graba cada video vive en `scripts/videos/escenas-herramientas.mjs`
 // con el mismo id. `prueba-curso.mjs` exige que las dos listas coincidan y que
 // el archivo de cada herramienta de ESTA app exista.
+import { HORAS_RESPUESTA } from '../soporte.js'
 
 export const HERRAMIENTAS = Object.freeze([
   {
@@ -261,6 +262,33 @@ export const HERRAMIENTAS = Object.freeze([
     video: { archivo: 'h-razonables', desc: 'Video con voz: dónde salen los niveles razonables en Historial → Experimentos, cómo se ponen sus niveles y dónde se miden.' },
     noDice: ['Cuidar el riesgo no quiere decir que se gane: es un experimento y se mide con operaciones reales.', 'Le faltan operaciones para que su número signifique algo.'],
     hazlo: { tab: 'historial', boton: 'Ir al Historial', texto: 'Arriba del Historial elige «Experimentos» y busca la sección «Niveles razonables», dentro de «Lo que señalan hoy».' },
+  },
+  {
+    id: 'h-experimentos',
+    apps: ['swing', 'intradia'],
+    titulo: 'Experimentos: todo lo que está en pruebas, en un solo sitio',
+    que: 'Las reglas que la app anota para medirlas, sin proponerlas: cómo va cada una con sus operaciones reales, lo que señalan hoy, las opiniones de la IA y los avisos de los experimentos. Están en Historial → «Experimentos», separados de la medición de la app.',
+    video: { archivo: 'h-experimentos', desc: 'Video con voz: dónde están los experimentos, el aviso de arriba, cómo va cada regla y cuántas operaciones le faltan, con los datos del día de la grabación.' },
+    noDice: ['Ningún experimento es una señal para copiar: les falta llegar a sus operaciones reales para que su número signifique algo.', 'Que uno vaya en positivo hoy no quiere decir que vaya a seguir así.'],
+    hazlo: { tab: 'historial', boton: 'Ir al Historial', texto: 'Arriba del Historial elige «Experimentos».' },
+  },
+  {
+    id: 'h-comunidad',
+    apps: ['swing', 'intradia'],
+    titulo: 'Comunidad: el muro y tu opinión sobre la app',
+    que: 'Un muro para compartir análisis, dudas y lo que vas aprendiendo con otros miembros, y un espacio para dejar sugerencias, recomendaciones, felicitaciones o una reseña. Nada se ve en el muro hasta que el desarrollador lo revisa.',
+    video: { archivo: 'h-comunidad', desc: 'Video con voz: un usuario de ejemplo escribe en el muro, la app frena una operación para copiar, y después deja una sugerencia. Nada de lo que se ve es de otro miembro.' },
+    noDice: ['Nada de lo que leas en el muro es una señal: lo escribe otro miembro, y la decisión de operar es tuya.', 'Tu correo nunca sale en la página web, y tu opinión solo sale si lo autorizas.'],
+    hazlo: { tab: 'barrido', boton: 'Ir al Barrido', texto: 'Abajo del Barrido, en la tarjeta «Comunidad», pulsa «Entrar».' },
+  },
+  {
+    id: 'h-soporte',
+    apps: ['swing', 'intradia'],
+    titulo: 'Soporte: escríbele al desarrollador',
+    que: `Una conversación privada con el desarrollador de la app, para preguntas o problemas. Se contesta en menos de ${HORAS_RESPUESTA} horas, y si tienes los avisos al celular activados te llega uno cuando te contestan.`,
+    video: { archivo: 'h-soporte', desc: 'Video con voz: un usuario de ejemplo escribe una pregunta y recibe una respuesta de EJEMPLO. No es una conversación real.' },
+    noDice: ['El soporte resuelve dudas de la app; no da señales ni dice qué operar.', 'La conversación es privada: solo la ve el desarrollador.'],
+    hazlo: { tab: 'barrido', boton: 'Ir al Barrido', texto: 'Abajo del Barrido, en la tarjeta de soporte, pulsa «Abrir».' },
   },
 ])
 

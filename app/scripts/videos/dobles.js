@@ -5,11 +5,13 @@
 // Diario. Nunca operaciones ni datos reales de nadie: el repositorio es
 // público. Lo del mercado (barrido, calendario, tasas…) sí es real: lo sirve
 // `grabar.mjs` desde los archivos publicados.
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { APP } from '../../src/lib/identidad.js'
 import { conPlantilla, leerPlantillas, sinPlantilla } from '../../src/lib/analizador.js'
 import { leerEstilo } from '../../src/lib/estilo.js'
 import { EJEMPLO_ACIERTO, EJEMPLO_GRUPOS } from '../../src/lib/curso/es.js'
+import { fichaOpinion, firmaValida, revisarOpinion, revisarPublicacion } from '../../src/lib/comunidad.js'
+import { revisarMensaje } from '../../src/lib/soporte.js'
 
 const hoy = () => {
   const d = new Date()
@@ -197,3 +199,88 @@ export function useEstilo(uid, ficha) {
     },
   }
 }
+
+// ─── La comunidad y el soporte (2026-12-15) ─────────────────────────────────
+//
+// ⚠️ EN MEMORIA, y SIN PUBLICACIONES NI OPINIONES DE OTROS. Inventar lo que
+// «escribió otro miembro» sería fabricar testimonios: el video solo enseña lo
+// que escribe el usuario de EJEMPLO durante la grabación. Lo que pasa por las
+// mismas revisiones que la app de verdad (`revisarPublicacion`,
+// `revisarOpinion`, `revisarMensaje`), así que el video enseña los mismos
+// frenos que verá el suscriptor.
+const ahoraTs = () => {
+  const ms = Date.now()
+  return { toMillis: () => ms }
+}
+
+export function useMuro(uid) {
+  const [mias, setMias] = useState([])
+  return {
+    aprobadas: [],
+    mias,
+    pendientes: [],
+    cargando: false,
+    async publicar({ texto, firma }) {
+      const r = revisarPublicacion(texto)
+      if (!r.ok) return r
+      const autor = firmaValida(firma)
+      if (!autor) return { ok: false, motivo: 'firma' }
+      setMias((x) => [{ id: `m${x.length + 1}`, uid, autor, app: APP, texto: texto.trim(), estado: 'pendiente', creado: ahoraTs() }, ...x])
+      return { ok: true }
+    },
+    borrar: async (id) => setMias((x) => x.filter((p) => p.id !== id)),
+    moderar: async () => ({ ok: true }),
+  }
+}
+
+export function useOpiniones(uid) {
+  const [mias, setMias] = useState([])
+  return {
+    mias,
+    todas: [],
+    async enviar(datos) {
+      const r = revisarOpinion(datos)
+      if (!r.ok) return r
+      setMias((x) => [{ id: `o${x.length + 1}`, ...fichaOpinion({ ...datos, uid, app: APP }), creado: ahoraTs() }, ...x])
+      return { ok: true }
+    },
+    borrar: async (id) => setMias((x) => x.filter((o) => o.id !== id)),
+    publicarEnWeb: async () => 'ok',
+    quitarDeWeb: async () => 'ok',
+  }
+}
+
+export const useOpinionesPublicas = () => []
+export const usePendientesMuro = () => 0
+
+// El soporte: una sola conversación en memoria. La RESPUESTA del desarrollador
+// la pone la escena con `window.__respuestaDeEjemplo(texto)`, y el rótulo del
+// video dice que es un ejemplo.
+const soporteMem = { mensajes: [], oyentes: new Set() }
+const avisarSoporte = () => soporteMem.oyentes.forEach((f) => f())
+function anotarMensaje(de, texto) {
+  soporteMem.mensajes = [...soporteMem.mensajes, { id: `s${soporteMem.mensajes.length + 1}`, de, texto, creado: ahoraTs() }]
+  avisarSoporte()
+}
+if (typeof window !== 'undefined') window.__respuestaDeEjemplo = (texto) => anotarMensaje('admin', texto)
+
+export function useConversacion() {
+  const [, setN] = useState(0)
+  useEffect(() => {
+    const f = () => setN((n) => n + 1)
+    soporteMem.oyentes.add(f)
+    return () => soporteMem.oyentes.delete(f)
+  }, [])
+  return { mensajes: soporteMem.mensajes, ficha: null, cargando: false, fallo: false }
+}
+
+export async function enviarMensaje({ texto }) {
+  const r = revisarMensaje(texto)
+  if (!r.ok) return r
+  anotarMensaje('usuario', r.texto)
+  return { ok: true }
+}
+export const marcarVisto = async () => ({ ok: true })
+export const responder = async () => ({ ok: true })
+export const marcarAtendida = async () => ({ ok: true })
+export const useBandejaSoporte = () => ({ lista: [], cargando: false, pendientes: 0 })
