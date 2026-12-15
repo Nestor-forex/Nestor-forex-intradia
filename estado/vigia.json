@@ -1,7 +1,8 @@
 {
-  "actualizadoEl": "2026-12-15T05:21:04.251Z",
-  "vela": "2026-12-15 05:00:00",
+  "actualizadoEl": "2026-12-15T06:24:13.055Z",
+  "vela": "2026-12-15 06:00:00",
   "senales": [
-    "AUD/USD|VENTA|retroceso"
+    "AUD/USD|VENTA|tendencia",
+    "AUD/USD|VENTA|razonable"
   ]
 }
