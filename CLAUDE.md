@@ -3295,3 +3295,12 @@ GEMELOS de Swing (`comunidad.js`, `useComunidad.js`, `Comunidad.jsx`,
 `EnlaceComunidad.jsx`, `OpinionesPublicas.jsx`, `prueba-comunidad.mjs`) y la
 misma colección sirve a las dos apps. El detalle está en el `CLAUDE.md` de
 Swing. El Historial ya dice «Medición de la app» en vez de «Señales de la app».
+
+---
+
+# Videos de Experimentos, Comunidad y Soporte (2026-12-15)
+
+`h-experimentos`, `h-comunidad` y `h-soporte`, con voz, grabados en esta app.
+El detalle (los dobles de la comunidad y el soporte, sin publicaciones de otros
+miembros, y la respuesta de soporte de EJEMPLO) está en el `CLAUDE.md` de Swing.
+Los audios se generaron allí y se copiaron a `google-es-US-Studio-B/`.

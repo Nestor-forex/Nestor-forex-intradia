@@ -19,6 +19,7 @@ import es from '../../src/lib/i18n/textos/es.js'
 import { abrirTarjeta, chip, desmarcar, espera, exigir, fila, filaLoc, FIN, irA, irAExperimentos, llevar, marcar, tarjeta } from './banco.mjs'
 import { LIMITE_DIARIO } from '../../src/lib/qwen.js'
 import { OPS_PARA_CREER } from '../../src/lib/sombra.js'
+import { HORAS_RESPUESTA } from '../../src/lib/soporte.js'
 
 const VELA = APP === 'swing' ? 'un día' : 'una hora'
 const VELAS = APP === 'swing' ? 'días' : 'horas'
@@ -1063,5 +1064,163 @@ export const ESCENAS_HERRAMIENTAS = {
       await espera(p, 2.8)
     },
   },
-}
+  // Historial → Experimentos: lo que está en pruebas, junto. Los números se
+  // leen de los avisos «lleva N de las 150» que pinta la pantalla.
+  'h-experimentos': {
+    async correr(p, r) {
+      await irA(p, 'Historial')
+      const sel = p.getByRole('tab', { name: es.experimentos.selExperimentos, exact: true }).first()
+      await marcar(p, sel)
+      await r('Arriba del Historial hay dos vistas: «Medición de la app» y «Experimentos». Todo lo que está en pruebas está en la segunda.')
+      await espera(p, 5.4)
+      await sel.click()
+      await desmarcar(p)
+      await espera(p, 1.2)
+      await p.evaluate(() => window.scrollTo(0, 0))
+      const inicioAviso = es.experimentos.aviso({ liston: OPS_PARA_CREER }).slice(0, 40)
+      const aviso = p.getByText(inicioAviso, { exact: false }).first()
+      exigir(await aviso.count() ? true : null, 'el aviso de arriba de Experimentos')
+      await llevar(p, aviso, 120)
+      await marcar(p, aviso)
+      await r(`Lo primero es el aviso: nada de esto es una señal para copiar. Cada experimento necesita ${OPS_PARA_CREER} operaciones reales antes de que su número signifique algo.`)
+      await espera(p, 6.2)
+      await desmarcar(p)
+      const lleva = await p.evaluate(() => {
+        const x = [...document.querySelectorAll('main p, main div, main span')].find((e) => e.children.length === 0 && /lleva \d+ de las \d+ operaciones reales/.test(e.textContent))
+        if (!x) return null
+        x.dataset.lleva = '1'
+        const m = x.textContent.match(/lleva (\d+) de las (\d+)/)
+        return { ops: Number(m[1]), meta: Number(m[2]) }
+      })
+      exigir(lleva, 'cuántas operaciones lleva un experimento')
+      const loc = p.locator('[data-lleva]')
+      await llevar(p, loc, 260)
+      await marcar(p, loc)
+      await r(`Cada regla dice cuántas lleva: ésta va por ${lleva.ops} de las ${lleva.meta}. Hasta llegar, su porcentaje puede ser casualidad, salga alto o bajo.`)
+      await espera(p, 6)
+      await desmarcar(p)
+      const hoy = p.getByText(es.experimentos.hoyTitulo, { exact: true }).first()
+      if (await hoy.count()) {
+        await llevar(p, hoy, 160)
+        await marcar(p, hoy)
+        await r('Más abajo, «Lo que señalan hoy»: las señales del día de cada regla en pruebas, con sus niveles. Pueden repetir un par de la app con la dirección contraria.')
+        await espera(p, 6.2)
+        await desmarcar(p)
+      }
+      await r('Y también aquí: las opiniones de la IA, medidas, y los interruptores para que te avise el experimento que tú elijas.')
+      await espera(p, 5.4)
+      await r(FIN)
+      await espera(p, 2.8)
+    },
+  },
 
+  // La comunidad, con un usuario de EJEMPLO. Ni una publicación ni una opinión
+  // de otro miembro: solo lo que escribe el ejemplo durante la grabación.
+  'h-comunidad': {
+    async correr(p, r) {
+      const enlace = p.getByText(es.comunidad.enlace, { exact: true }).first()
+      await llevar(p, enlace, 160)
+      await marcar(p, enlace.locator('xpath=../..'))
+      await r('Abajo del Barrido está la Comunidad: un muro para compartir análisis con otros miembros, y un espacio para tu opinión sobre la app.')
+      await espera(p, 5.8)
+      await desmarcar(p)
+      await p.getByRole('button', { name: es.comunidad.ver, exact: true }).first().click()
+      await espera(p, 1.2)
+      await p.evaluate(() => window.scrollTo(0, 0))
+      const aviso = p.getByText(es.comunidad.aviso, { exact: true }).first()
+      await marcar(p, aviso)
+      await r('Primero el aviso: aquí no se permiten operaciones para copiar ni enlaces, y nada se ve en el muro hasta que el desarrollador lo revisa.')
+      await espera(p, 6.2)
+      await desmarcar(p)
+      const caja = p.locator('main textarea').first()
+      await llevar(p, caja, 140)
+      await caja.pressSequentially('Compro EUR/USD en 1.1650 con stop en 1.1600', { delay: 35 })
+      await r('Un usuario de EJEMPLO intenta publicar una operación con precio de entrada y Stop-loss.')
+      await espera(p, 3.2)
+      await p.getByRole('button', { name: es.comunidad.publicar, exact: true }).first().click()
+      await espera(p, 0.8)
+      const freno = p.getByText(es.comunidad.motivo.senal, { exact: true }).first()
+      exigir(await freno.count() ? true : null, 'el aviso de operación para copiar')
+      await marcar(p, freno)
+      await r('La app lo frena al momento y le explica por qué: eso se lee como una señal, aunque la haya escrito otro.')
+      await espera(p, 5.8)
+      await desmarcar(p)
+      await caja.fill('')
+      await caja.pressSequentially('Hoy el dólar está arriba en el ranking de fuerza. ¿Cómo lo combinan ustedes con el calendario?', { delay: 22 })
+      await r('Contado como análisis o como pregunta, sin precios ni niveles, sí se puede enviar.')
+      await espera(p, 4)
+      await p.getByRole('button', { name: es.comunidad.publicar, exact: true }).first().click()
+      await espera(p, 1)
+      const estado = p.getByText(es.comunidad.estado.pendiente, { exact: true }).first()
+      exigir(await estado.count() ? true : null, 'la publicación esperando revisión')
+      await llevar(p, estado, 260)
+      await marcar(p, estado)
+      await r('Queda «Esperando revisión». Solo sale en el muro cuando el desarrollador la publica; si no la publica, te dice el motivo.')
+      await espera(p, 6)
+      await desmarcar(p)
+      const titulo = p.getByText(es.comunidad.opinionTitulo, { exact: true }).first()
+      await llevar(p, titulo, 60)
+      await marcar(p, titulo.locator('xpath=..'))
+      await r('Debajo, tu opinión sobre la app: una sugerencia, una recomendación, una felicitación o una reseña con estrellas.')
+      await espera(p, 5.4)
+      await desmarcar(p)
+      const correo = p.getByText(es.comunidad.correoNota, { exact: true }).first()
+      await llevar(p, correo, 260)
+      await marcar(p, correo)
+      await r('El correo es opcional y solo lo ve el desarrollador. Nunca sale en la página web.')
+      await espera(p, 5)
+      await desmarcar(p)
+      const autoriza = p.getByText(es.comunidad.autoriza, { exact: true }).first()
+      await marcar(p, autoriza)
+      await r('Y tu opinión solo sale en la página web si marcas esta casilla, con la firma que tú elijas.')
+      await espera(p, 5)
+      await desmarcar(p)
+      await r(FIN)
+      await espera(p, 2.8)
+    },
+  },
+
+  // El soporte, con un usuario de EJEMPLO. La respuesta del desarrollador es
+  // un EJEMPLO puesto por la escena, y el rótulo lo dice.
+  'h-soporte': {
+    async correr(p, r) {
+      const enlace = p.getByText(es.soporte.enlace({ horas: HORAS_RESPUESTA }), { exact: true }).first()
+      await llevar(p, enlace, 160)
+      await marcar(p, enlace.locator('xpath=../..'))
+      await r('¿Una duda o un problema con la app? Abajo del Barrido está el soporte.')
+      await espera(p, 4.4)
+      await desmarcar(p)
+      await p.getByRole('button', { name: es.soporte.abrir, exact: true }).first().click()
+      await espera(p, 1.2)
+      await p.evaluate(() => window.scrollTo(0, 0))
+      await r(`Es una conversación privada con el desarrollador de la app. Se contesta en menos de ${HORAS_RESPUESTA} horas.`)
+      await espera(p, 5.2)
+      const caja = p.locator('main textarea').first()
+      await llevar(p, caja, 220)
+      await caja.pressSequentially('Hola. ¿Dónde cambio la moneda de mi cuenta a euros?', { delay: 30 })
+      await r('Un usuario de EJEMPLO escribe su pregunta y la envía.')
+      await espera(p, 3)
+      await p.getByRole('button', { name: es.soporte.enviar, exact: true }).first().click()
+      await espera(p, 1.4)
+      await p.evaluate(() => window.__respuestaDeEjemplo('Hola. En la pestaña Riesgo, en «Mi perfil de riesgo», eliges la moneda de tu cuenta y guardas.'))
+      await espera(p, 0.8)
+      const resp = p.getByText(es.soporte.de.admin, { exact: true }).first()
+      exigir(await resp.count() ? true : null, 'la respuesta de ejemplo')
+      await llevar(p, resp, 200)
+      await marcar(p, resp.locator('xpath=..'))
+      await r('Esta respuesta es un EJEMPLO para el video. Las de verdad llegan aquí mismo, en la misma conversación.')
+      await espera(p, 5.8)
+      await desmarcar(p)
+      const nota = p.getByText(es.soporte.notaAvisos, { exact: true }).first()
+      await llevar(p, nota, 120)
+      await marcar(p, nota)
+      await r('Si tienes los avisos al celular activados, te llega uno cuando te contestan. Si no, la respuesta te espera aquí.')
+      await espera(p, 5.6)
+      await desmarcar(p)
+      await r('El soporte resuelve dudas de la app: no da señales ni dice qué operar.')
+      await espera(p, 4.2)
+      await r(FIN)
+      await espera(p, 2.8)
+    },
+  },
+}
