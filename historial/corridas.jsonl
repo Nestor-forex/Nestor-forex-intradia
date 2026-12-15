@@ -1538,3 +1538,4 @@
 {"en":"2026-12-15T12:00:43.873Z","hora":12,"minuto":0,"vela":"2026-12-15 11:00:00","factorHora":1.01,"total":0,"nuevas":0,"disparo":"schedule"}
 {"en":"2026-12-15T13:20:52.627Z","hora":13,"minuto":20,"vela":"2026-12-15 13:00:00","factorHora":1.2,"total":0,"nuevas":0,"disparo":"schedule"}
 {"en":"2026-12-15T14:06:42.210Z","hora":14,"minuto":6,"vela":"2026-12-15 14:00:00","factorHora":1.2,"total":0,"nuevas":0,"disparo":"schedule"}
+{"en":"2026-12-15T15:24:23.733Z","hora":15,"minuto":24,"vela":"2026-12-15 15:00:00","factorHora":1.2,"total":0,"nuevas":0,"disparo":"workflow_dispatch"}
