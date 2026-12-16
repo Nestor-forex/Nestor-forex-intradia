@@ -85,7 +85,7 @@ comprobar(/useState\(\(\) => !recorridoVisto\(\)\)/.test(app), 'sale solo si no 
 // `prueba-aceptacion.mjs`): por eso se mira la línea entera y no las dos
 // condiciones pegadas.
 comprobar(/perfilEstado === 'aprobado' &&[^\n]*verRecorrido &&/.test(app), 'solo para quien ya está aprobado')
-comprobar(/<Curso uid=[^\n]*onRecorrido=/.test(app), 'el curso recibe cómo volver a abrirlo')
+comprobar(/<Curso\s+uid=[\s\S]{0,400}?onRecorrido=/.test(app), 'el curso recibe cómo volver a abrirlo')
 const curso = leer('src/components/Curso.jsx')
 comprobar(/recorrido\.verOtraVez/.test(curso), 'el curso tiene el botón de volver a ver la bienvenida')
 comprobar(/marcarRecorrido\(\)/.test(comp), 'al cerrar se marca como visto')

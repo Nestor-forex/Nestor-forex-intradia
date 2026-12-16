@@ -352,7 +352,7 @@ ok(pantalla.indexOf("t('curso.aviso')") > 0 && pantalla.indexOf("t('curso.aviso'
 ok(pantalla.includes("t('curso.noDice')") && pantalla.includes("t('curso.soloEspanol')"), '«Lo que esto NO te dice» y el aviso de idioma están en la pantalla')
 ok(!/var\(--green\)|var\(--red\)/.test(pantalla), 'las respuestas no van en verde ni en rojo (en esta app son dinero)')
 ok(/onAprender=/.test(leer('src/App.jsx')) && /onAprender/.test(leer('src/components/Header.jsx')), 'el botón del curso está en la cabecera')
-ok(/tab === 'curso' && <Curso/.test(leer('src/App.jsx')), 'y abre la pantalla del curso')
+ok(/tab === 'curso' && \(?\s*<Curso/.test(leer('src/App.jsx')), 'y abre la pantalla del curso')
 
 console.log('\n8. Los textos en los 13 idiomas')
 const claves = ['video', 'empezar', 'aprender', 'titulo', 'desc', 'aviso', 'soloEspanol', 'llevas', 'proximamente', 'volver', 'objetivo', 'explicacion', 'ejemplo', 'formula', 'noDice', 'hazlo', 'preguntas', 'correcto', 'incorrecto', 'marcar', 'terminada', 'guardando', 'siguiente', 'sinPermiso', 'error']

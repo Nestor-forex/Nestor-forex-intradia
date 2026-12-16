@@ -16,6 +16,7 @@ import { LECCIONES, MODULOS, PROXIMOS, URL_VIDEOS, moduloDe, progresoModulo, sig
 import { useCurso } from '../lib/useCurso'
 import { herramientasDe } from '../lib/curso/herramientas'
 import { APP } from '../lib/identidad'
+import EjercicioCurso from './EjercicioCurso'
 
 // Las herramientas de ESTA app (el COT, el oro y la correlación solo están en
 // la de swing). Cada app enseña sus propios videos.
@@ -162,7 +163,7 @@ function Pregunta({ q, t }) {
 // `muestra`: la lección se ve SIN suscripción (página web). No se guarda nada:
 // en vez de «Marcar como terminada» sale la invitación a suscribirse, y
 // «Siguiente» solo lleva a otra lección gratis (`muestra.siguiente`).
-export function Leccion({ id, hecha, onTerminar, onSiguiente, onIr, t, muestra = null }) {
+export function Leccion({ id, hecha, onTerminar, onSiguiente, onIr, t, muestra = null, mercado = null, perfil = null, onAnalizar = null }) {
   const l = LECCIONES[id]
   const [estado, setEstado] = useState(null)
   const sig = muestra ? muestra.siguiente : siguiente(id)
@@ -211,6 +212,8 @@ export function Leccion({ id, hecha, onTerminar, onSiguiente, onIr, t, muestra =
           </button>
         </div>
       </Parte>
+      {/* El ejercicio con los datos de hoy (2026-12-16), solo en las lecciones que lo tienen. */}
+      <EjercicioCurso idLeccion={id} mercado={mercado} perfil={perfil} onAnalizar={muestra ? null : onAnalizar} t={t} />
       <Parte titulo={t('curso.preguntas')}>
         {l.preguntas.map((q, i) => (
           <Pregunta key={`${id}-${i}`} q={q} t={t} />
@@ -247,7 +250,7 @@ export function Leccion({ id, hecha, onTerminar, onSiguiente, onIr, t, muestra =
 // `web`: la página del curso para computador y tableta (curso.html). La lista de
 // módulos va a la izquierda y la lección a la derecha, con el ancho de lectura
 // acotado. En el teléfono no se pasa y todo va en una columna, como siempre.
-export default function Curso({ uid, ficha, onIr, onRecorrido, web = false }) {
+export default function Curso({ uid, ficha, onIr, onRecorrido, web = false, mercado = null, onAnalizar = null }) {
   const { t, idioma } = useIdioma()
   const curso = useCurso(uid, ficha)
   const [moduloId, setModuloId] = useState(null)
@@ -334,7 +337,7 @@ export default function Curso({ uid, ficha, onIr, onRecorrido, web = false }) {
             {herramienta ? (
               <Herramienta key={herramienta.id} h={herramienta} onIr={onIr} t={t} />
             ) : leccionId ? (
-              <Leccion key={leccionId} id={leccionId} hecha={curso.hechas.includes(leccionId)} onTerminar={curso.terminar} onSiguiente={abrirLeccion} onIr={onIr} t={t} />
+              <Leccion key={leccionId} id={leccionId} hecha={curso.hechas.includes(leccionId)} onTerminar={curso.terminar} onSiguiente={abrirLeccion} onIr={onIr} t={t} mercado={mercado} perfil={ficha?.perfilRiesgo} onAnalizar={onAnalizar} />
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                 <p style={TEXTO}>{t('curso.desc')}</p>
@@ -361,6 +364,9 @@ export default function Curso({ uid, ficha, onIr, onRecorrido, web = false }) {
           onSiguiente={abrirLeccion}
           onIr={onIr}
           t={t}
+          mercado={mercado}
+          perfil={ficha?.perfilRiesgo}
+          onAnalizar={onAnalizar}
         />
       ) : modulo ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
