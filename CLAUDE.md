@@ -3314,3 +3314,14 @@ no se puede saltar, con casilla, que se guarda en `users/{uid}.aviso` con la hor
 del servidor. GEMELOS: `aceptacion.js`, `useAceptarAviso.js`, `AceptarAviso.jsx`,
 `prueba-aceptacion.mjs`. Las dos apps comparten la ficha, así que aceptarlo en
 una vale para la otra.
+
+---
+
+# Ejercicios del curso con los datos de hoy (2026-12-16)
+
+Cambio emparejado con Swing (misma rama). `src/lib/ejercicios.js`,
+`src/components/EjercicioCurso.jsx` y `scripts/prueba-ejercicios.mjs` son
+GEMELOS. Cuatro lecciones (m5-2, m2-3, m6-3, m11-1) llevan un ejercicio con
+los números de hoy del par que elija la persona. Aquí el Stop-loss del
+ejercicio es `ATR_STOP` (1,5 ATR de velas de una hora). El detalle está en el
+`CLAUDE.md` de Swing.

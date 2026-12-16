@@ -428,7 +428,22 @@ export default function App() {
                   }}
                 />
               )}
-              {tab === 'curso' && <Curso uid={authUser.uid} ficha={perfil} onIr={(destino) => { setTab(destino); window.scrollTo?.(0, 0) }} onRecorrido={() => setVerRecorrido(true)} />}
+              {tab === 'curso' && (
+                <Curso
+                  uid={authUser.uid}
+                  ficha={perfil}
+                  onIr={(destino) => { setTab(destino); window.scrollTo?.(0, 0) }}
+                  onRecorrido={() => setVerRecorrido(true)}
+                  // Los ejercicios con los datos de hoy (2026-12-16): el par y
+                  // sus números, y el camino al Analizador con ese par elegido.
+                  mercado={{ fichas: mercado.fichas, tasas: mercado.ratesUSD, mt5 }}
+                  onAnalizar={(par) => {
+                    setInicioAnalizador((x) => ({ par, lado: null, n: (x?.n ?? 0) + 1 }))
+                    setTab('analizar')
+                    window.scrollTo?.(0, 0)
+                  }}
+                />
+              )}
               {tab === 'historial' && <HistorialTab onTab={setTab} />}
               {/* TODO lo que está en pruebas, junto (2026-12-07). Ver
                   `ExperimentosTab.jsx`. La barra de abajo marca «Historial». */}
