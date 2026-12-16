@@ -7,6 +7,9 @@ export default {
   splash: { lema: 'Yüksek hassasiyetli sinyaller.', entrar: 'Gir', iniciaSesion: 'Devam etmek için giriş yap' },
 
   auth: {
+    conGoogle: "Google ile giriş yap",
+    conCorreo: "veya e-postan ve bir şifreyle",
+    notaGoogle: "İlk kez giriyorsan, Google ile giriş yapmak kayıt olmak gibi talebini gönderir. Google e-postanın sana ait olduğunu doğrular.",
     ingresar: 'Giriş yap',
     inscribirse: 'Kayıt ol',
     correo: 'E-posta',
@@ -73,6 +76,13 @@ export default {
     notiUsuario: 'Destekte yanıtın var',
   },
   pendiente: {
+    confirmaTitulo: "E-postanı doğrula",
+    confirmaTexto: "Bu e-postaya bir bağlantı gönderdik. Sana ait olduğunu doğrulamak için aç: böylece geliştirici talebinin gerçek olduğunu bilir. Göremiyorsan spam klasörüne bak.",
+    yaConfirme: "Doğruladım",
+    reenviar: "Bağlantıyı tekrar gönder",
+    reenviado: "Bağlantı gönderildi. Gelmesi birkaç dakika sürebilir.",
+    sinConfirmar: "Henüz doğrulanmış görünmüyor. E-postadaki bağlantıyı aç ve buraya tekrar dokun.",
+    confirmado: "E-posta doğrulandı. Teşekkürler.",
     titulo: 'Talep beklemede',
     mensaje: 'Talebin, Néstor onaylayana kadar beklemede kalır.',
     nota: 'Bu ekran kendi kendine güncellenir: Néstor talebini onaylar onaylamaz, başka bir şey yapmana gerek kalmadan otomatik olarak gireceksin.',
@@ -916,6 +926,8 @@ export default {
   },
 
   miembros: {
+    correoSi: "E-posta doğrulandı",
+    correoNo: "E-posta doğrulanmadı",
     titulo: 'Üyeler',
     intro: 'Erişim vermek için talepleri onayla, ya da istediğin zaman birini çıkar. Değişiklikler herkes için anında geçerli olur.',
     cargando: 'Üyeler yükleniyor…',
@@ -1469,6 +1481,12 @@ export default {
     },
   },
   errores: {
+    "auth/popup-closed-by-user": "Google penceresini bitirmeden kapattın. Tekrar dene.",
+    "auth/cancelled-popup-request": "Google penceresini bitirmeden kapattın. Tekrar dene.",
+    "auth/popup-blocked": "Tarayıcı Google penceresini engelledi. Bu sayfa için açılır pencerelere izin ver veya e-posta ve şifreyle giriş yap.",
+    "auth/account-exists-with-different-credential": "Bu e-postanın zaten şifreli bir hesabı var. E-posta ve şifreyle giriş yap.",
+    "auth/operation-not-allowed": "Google ile giriş henüz etkin değil. Bu arada e-posta ve şifreyle giriş yap.",
+    "auth/unauthorized-domain": "Bu sayfa henüz Google ile giriş için yetkilendirilmedi. Bu arada e-posta ve şifreyle giriş yap.",
     'auth/email-already-in-use': 'Bu e-postanın zaten bir hesabı var. «Giriş yap»ı dene.',
     'auth/invalid-email': 'Bu e-posta geçerli görünmüyor.',
     'auth/weak-password': 'Şifre en az 6 karakter olmalı.',

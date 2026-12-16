@@ -7,6 +7,9 @@ export default {
   splash: { lema: '高精度信号。', entrar: '进入', iniciaSesion: '登录后继续' },
 
   auth: {
+    conGoogle: "使用 Google 登录",
+    conCorreo: "或使用邮箱和密码",
+    notaGoogle: "如果是第一次，使用 Google 登录会像注册一样提交你的申请。Google 会确认邮箱属于你。",
     ingresar: '登录',
     inscribirse: '注册',
     correo: '邮箱',
@@ -73,6 +76,13 @@ export default {
     notiUsuario: '你在客服中收到了回复',
   },
   pendiente: {
+    confirmaTitulo: "确认你的邮箱",
+    confirmaTexto: "我们已向这个邮箱发送了一个链接。打开它确认邮箱属于你，这样开发者就知道你的申请是真实的。如果没看到，请查看垃圾邮件文件夹。",
+    yaConfirme: "我已确认",
+    reenviar: "重新发送链接",
+    reenviado: "链接已发送，可能需要几分钟才能收到。",
+    sinConfirmar: "还没有显示为已确认。请打开邮件中的链接，然后再点这里。",
+    confirmado: "邮箱已确认，谢谢。",
     titulo: '申请待批准',
     mensaje: '你的申请将等待 Néstor 批准。',
     nota: '此页面会自动刷新：Néstor 一批准，你就会自动进入，无需再做任何操作。',
@@ -913,6 +923,8 @@ export default {
   },
 
   miembros: {
+    correoSi: "邮箱已确认",
+    correoNo: "邮箱未确认",
     titulo: '成员',
     intro: '批准申请以授予访问权限，或随时移除任何人。更改对所有人立即生效。',
     cargando: '正在加载成员…',
@@ -1465,6 +1477,12 @@ export default {
     },
   },
   errores: {
+    "auth/popup-closed-by-user": "你在完成前关闭了 Google 窗口。请再试一次。",
+    "auth/cancelled-popup-request": "你在完成前关闭了 Google 窗口。请再试一次。",
+    "auth/popup-blocked": "浏览器拦截了 Google 窗口。请允许此页面的弹出窗口，或使用邮箱和密码登录。",
+    "auth/account-exists-with-different-credential": "这个邮箱已有一个使用密码的账户。请使用邮箱和密码登录。",
+    "auth/operation-not-allowed": "使用 Google 登录尚未开启。在此之前，请使用邮箱和密码登录。",
+    "auth/unauthorized-domain": "此页面尚未获准使用 Google 登录。在此之前，请使用邮箱和密码登录。",
     'auth/email-already-in-use': '该邮箱已注册。请尝试“登录”。',
     'auth/invalid-email': '该邮箱格式似乎不正确。',
     'auth/weak-password': '密码至少需要 6 个字符。',

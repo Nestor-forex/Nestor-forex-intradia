@@ -11,6 +11,9 @@ export default {
   },
 
   auth: {
+    conGoogle: "Se connecter avec Google",
+    conCorreo: "ou avec ton e-mail et un mot de passe",
+    notaGoogle: "Si c'est ta première fois, se connecter avec Google envoie ta demande comme une inscription. Google confirme que l'e-mail est bien à toi.",
     ingresar: 'Se connecter',
     inscribirse: "S'inscrire",
     correo: 'E-mail',
@@ -77,6 +80,13 @@ export default {
     notiUsuario: 'Tu as une réponse dans l’assistance',
   },
   pendiente: {
+    confirmaTitulo: "Confirme ton e-mail",
+    confirmaTexto: "Nous t'avons envoyé un lien à cet e-mail. Ouvre-le pour confirmer qu'il est à toi : ainsi le développeur sait que ta demande est réelle. Si tu ne le vois pas, regarde dans les spams.",
+    yaConfirme: "Je l'ai confirmé",
+    reenviar: "Renvoyer le lien",
+    reenviado: "Lien envoyé. Il peut mettre quelques minutes à arriver.",
+    sinConfirmar: "Il n'apparaît pas encore comme confirmé. Ouvre le lien de l'e-mail et touche ici à nouveau.",
+    confirmado: "E-mail confirmé. Merci.",
     titulo: 'Demande en attente',
     mensaje: 'Ta demande reste en attente jusqu’à ce que Néstor la valide.',
     nota: "Cet écran se met à jour tout seul : dès que Néstor valide ta demande, tu entreras automatiquement sans rien avoir à faire.",
@@ -920,6 +930,8 @@ export default {
   },
 
   miembros: {
+    correoSi: "E-mail confirmé",
+    correoNo: "E-mail non confirmé",
     titulo: 'Membres',
     intro: "Valide les demandes pour donner l'accès, ou retire quelqu'un quand tu veux. Les changements s'appliquent instantanément pour tout le monde.",
     cargando: 'Chargement des membres…',
@@ -1473,6 +1485,12 @@ export default {
     },
   },
   errores: {
+    "auth/popup-closed-by-user": "Tu as fermé la fenêtre de Google avant la fin. Réessaie.",
+    "auth/cancelled-popup-request": "Tu as fermé la fenêtre de Google avant la fin. Réessaie.",
+    "auth/popup-blocked": "Le navigateur a bloqué la fenêtre de Google. Autorise les fenêtres pop-up pour cette page, ou connecte-toi avec ton e-mail et ton mot de passe.",
+    "auth/account-exists-with-different-credential": "Cet e-mail a déjà un compte avec mot de passe. Connecte-toi avec ton e-mail et ton mot de passe.",
+    "auth/operation-not-allowed": "La connexion avec Google n'est pas encore activée. En attendant, connecte-toi avec ton e-mail et ton mot de passe.",
+    "auth/unauthorized-domain": "Cette page n'est pas encore autorisée pour la connexion avec Google. En attendant, connecte-toi avec ton e-mail et ton mot de passe.",
     'auth/email-already-in-use': 'Cet e-mail a déjà un compte. Essaie « Se connecter ».',
     'auth/invalid-email': "Cet e-mail ne semble pas valide.",
     'auth/weak-password': 'Le mot de passe doit faire au moins 6 caractères.',

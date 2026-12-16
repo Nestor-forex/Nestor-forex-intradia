@@ -11,6 +11,9 @@ export default {
   },
 
   auth: {
+    conGoogle: "Sign in with Google",
+    conCorreo: "or with your email and a password",
+    notaGoogle: "If this is your first time, signing in with Google sends your request just like signing up. Google confirms the email is yours.",
     ingresar: 'Sign in',
     inscribirse: 'Sign up',
     correo: 'Email',
@@ -77,6 +80,13 @@ export default {
     notiUsuario: 'You got a reply in Support',
   },
   pendiente: {
+    confirmaTitulo: "Confirm your email",
+    confirmaTexto: "We sent a link to this email. Open it to confirm it is yours, so the developer knows your request is genuine. If you don't see it, check your spam folder.",
+    yaConfirme: "I've confirmed it",
+    reenviar: "Send the link again",
+    reenviado: "Link sent. It may take a few minutes to arrive.",
+    sinConfirmar: "It doesn't show as confirmed yet. Open the link in the email and tap here again.",
+    confirmado: "Email confirmed. Thank you.",
     titulo: 'Request pending',
     mensaje: 'Your request stays pending until Néstor approves it.',
     nota: 'This screen updates on its own: as soon as Néstor approves your request, you will be let in automatically without doing anything else.',
@@ -920,6 +930,8 @@ export default {
   },
 
   miembros: {
+    correoSi: "Email confirmed",
+    correoNo: "Email not confirmed",
     titulo: 'Members',
     intro: 'Approve requests to grant access, or remove anyone whenever you want. Changes apply instantly for everyone.',
     cargando: 'Loading members…',
@@ -1473,6 +1485,12 @@ export default {
     },
   },
   errores: {
+    "auth/popup-closed-by-user": "You closed the Google window before finishing. Try again.",
+    "auth/cancelled-popup-request": "You closed the Google window before finishing. Try again.",
+    "auth/popup-blocked": "The browser blocked the Google window. Allow pop-ups for this page, or sign in with your email and password.",
+    "auth/account-exists-with-different-credential": "That email already has an account with a password. Sign in with your email and password.",
+    "auth/operation-not-allowed": "Signing in with Google is not enabled yet. Meanwhile, sign in with your email and password.",
+    "auth/unauthorized-domain": "This page is not yet authorized to sign in with Google. Meanwhile, sign in with your email and password.",
     'auth/email-already-in-use': 'That email already has an account. Try "Sign in".',
     'auth/invalid-email': 'That email does not look valid.',
     'auth/weak-password': 'The password must be at least 6 characters.',

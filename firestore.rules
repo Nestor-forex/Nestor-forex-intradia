@@ -73,12 +73,18 @@ service cloud.firestore {
       //
       // `prueba-reglas.mjs` falla si esta lista se afloja.
       allow create: if esPropio(uid)
-        && request.resource.data.keys().hasOnly(['nombre', 'email', 'estado', 'creado'])
+        && request.resource.data.keys().hasOnly(['nombre', 'email', 'estado', 'creado', 'correoConfirmado'])
         && request.resource.data.estado == 'pendiente'
         && request.resource.data.email == request.auth.token.email
         && request.resource.data.nombre is string
         && request.resource.data.nombre.size() >= 1 && request.resource.data.nombre.size() <= 80
-        && (!('creado' in request.resource.data) || request.resource.data.creado == request.time);
+        && (!('creado' in request.resource.data) || request.resource.data.creado == request.time)
+        // `correoConfirmado` (2026-12-16): solo `true`, y solo si el token
+        // dice que el correo está confirmado (Google, o el enlace del correo).
+        // Nadie puede escribirlo a mano para parecer de fiar.
+        && (!('correoConfirmado' in request.resource.data)
+            || (request.resource.data.correoConfirmado == true
+                && request.auth.token.email_verified == true));
 
       // ⚠️ UN USUARIO NORMAL SOLO PUEDE CAMBIAR SU NOMBRE. NADA MÁS.
       //
@@ -166,7 +172,10 @@ service cloud.firestore {
             && request.resource.data.diff(resource.data).affectedKeys()
                  .hasOnly(['nombre', 'seguimiento', 'avisos', 'perfilRiesgo', 'plantillas',
                           'avisosExp_swing', 'avisosExp_intradia', 'avisosInt', 'diasTablero', 'estilo',
-                          'curso', 'seguimientoSolicitado', 'aviso'])
+                          'curso', 'seguimientoSolicitado', 'aviso', 'correoConfirmado'])
+            && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['correoConfirmado'])
+                || (request.resource.data.correoConfirmado == true
+                    && request.auth.token.email_verified == true))
             // ⚠️ AMPLIADA EL 2026-12-16 con `aviso`: el aviso que cada persona
             // acepta al entrar (`src/lib/aceptacion.js`). Solo la versión del
             // texto y la hora, y la hora la pone el SERVIDOR: nadie puede

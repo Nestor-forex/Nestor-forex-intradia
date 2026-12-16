@@ -7,6 +7,9 @@ export default {
   splash: { lema: 'Segnali ad alta precisione.', entrar: 'Entra', iniciaSesion: 'Accedi per continuare' },
 
   auth: {
+    conGoogle: "Accedi con Google",
+    conCorreo: "oppure con la tua e-mail e una password",
+    notaGoogle: "Se è la prima volta, accedere con Google invia la tua richiesta come l'iscrizione. Google conferma che l'e-mail è tua.",
     ingresar: 'Accedi',
     inscribirse: 'Registrati',
     correo: 'E-mail',
@@ -73,6 +76,13 @@ export default {
     notiUsuario: 'Hai una risposta in Assistenza',
   },
   pendiente: {
+    confirmaTitulo: "Conferma la tua e-mail",
+    confirmaTexto: "Ti abbiamo inviato un link a questa e-mail. Aprilo per confermare che è tua: così lo sviluppatore sa che la tua richiesta è reale. Se non lo vedi, controlla nello spam.",
+    yaConfirme: "L'ho confermata",
+    reenviar: "Invia di nuovo il link",
+    reenviado: "Link inviato. Può impiegare qualche minuto ad arrivare.",
+    sinConfirmar: "Non risulta ancora confermata. Apri il link nell'e-mail e tocca di nuovo qui.",
+    confirmado: "E-mail confermata. Grazie.",
     titulo: 'Richiesta in attesa',
     mensaje: 'La tua richiesta resta in attesa finché Néstor non la approva.',
     nota: 'Questa schermata si aggiorna da sola: appena Néstor approva la tua richiesta, entrerai automaticamente senza dover fare altro.',
@@ -916,6 +926,8 @@ export default {
   },
 
   miembros: {
+    correoSi: "E-mail confermata",
+    correoNo: "E-mail non confermata",
     titulo: 'Membri',
     intro: 'Approva le richieste per dare accesso, o rimuovi chiunque quando vuoi. Le modifiche valgono subito per tutti.',
     cargando: 'Carico i membri…',
@@ -1469,6 +1481,12 @@ export default {
     },
   },
   errores: {
+    "auth/popup-closed-by-user": "Hai chiuso la finestra di Google prima di finire. Riprova.",
+    "auth/cancelled-popup-request": "Hai chiuso la finestra di Google prima di finire. Riprova.",
+    "auth/popup-blocked": "Il browser ha bloccato la finestra di Google. Consenti i pop-up per questa pagina, oppure accedi con e-mail e password.",
+    "auth/account-exists-with-different-credential": "Questa e-mail ha già un account con password. Accedi con e-mail e password.",
+    "auth/operation-not-allowed": "L'accesso con Google non è ancora attivo. Nel frattempo, accedi con e-mail e password.",
+    "auth/unauthorized-domain": "Questa pagina non è ancora autorizzata per l'accesso con Google. Nel frattempo, accedi con e-mail e password.",
     'auth/email-already-in-use': 'Questa e-mail ha già un account. Prova con "Accedi".',
     'auth/invalid-email': 'Questa e-mail non sembra valida.',
     'auth/weak-password': 'La password deve avere almeno 6 caratteri.',

@@ -7,6 +7,9 @@ export default {
   splash: { lema: '高精度のシグナル。', entrar: '入る', iniciaSesion: '続けるにはログインしてください' },
 
   auth: {
+    conGoogle: "Google でログイン",
+    conCorreo: "またはメールとパスワードで",
+    notaGoogle: "初めての場合、Google でログインすると登録と同じように申請が送られます。メールがあなたのものであることは Google が確認します。",
     ingresar: 'ログイン',
     inscribirse: '登録',
     correo: 'メールアドレス',
@@ -73,6 +76,13 @@ export default {
     notiUsuario: 'サポートに返信が届きました',
   },
   pendiente: {
+    confirmaTitulo: "メールを確認してください",
+    confirmaTexto: "このメールアドレスにリンクを送りました。開いてあなたのものであることを確認してください。そうすれば開発者は申請が本物だとわかります。見つからない場合は迷惑メールフォルダを確認してください。",
+    yaConfirme: "確認しました",
+    reenviar: "リンクを再送する",
+    reenviado: "リンクを送りました。届くまで数分かかることがあります。",
+    sinConfirmar: "まだ確認済みになっていません。メールのリンクを開いてから、もう一度ここをタップしてください。",
+    confirmado: "メールが確認されました。ありがとうございます。",
     titulo: '申請は保留中',
     mensaje: '申請は Néstor が承認するまで保留されます。',
     nota: 'この画面は自動で更新されます。Néstor が承認すると、何もしなくても自動的に入れます。',
@@ -916,6 +926,8 @@ export default {
   },
 
   miembros: {
+    correoSi: "メール確認済み",
+    correoNo: "メール未確認",
     titulo: 'メンバー',
     intro: '申請を承認してアクセスを与えるか、いつでも誰かを削除できます。変更は全員に即座に反映されます。',
     cargando: 'メンバーを読み込み中…',
@@ -1468,6 +1480,12 @@ export default {
     },
   },
   errores: {
+    "auth/popup-closed-by-user": "完了する前に Google の画面を閉じました。もう一度お試しください。",
+    "auth/cancelled-popup-request": "完了する前に Google の画面を閉じました。もう一度お試しください。",
+    "auth/popup-blocked": "ブラウザが Google の画面をブロックしました。このページのポップアップを許可するか、メールとパスワードでログインしてください。",
+    "auth/account-exists-with-different-credential": "このメールにはすでにパスワード付きのアカウントがあります。メールとパスワードでログインしてください。",
+    "auth/operation-not-allowed": "Google でのログインはまだ有効になっていません。それまではメールとパスワードでログインしてください。",
+    "auth/unauthorized-domain": "このページはまだ Google でのログインが許可されていません。それまではメールとパスワードでログインしてください。",
     'auth/email-already-in-use': 'このメールアドレスは既に登録されています。「ログイン」をお試しください。',
     'auth/invalid-email': 'このメールアドレスは正しくないようです。',
     'auth/weak-password': 'パスワードは 6 文字以上にしてください。',

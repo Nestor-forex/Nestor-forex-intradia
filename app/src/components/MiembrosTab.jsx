@@ -144,6 +144,12 @@ export default function MiembrosTab({ usuarios, cargando, onAprobar, onRetirar, 
                 <div className="mono" dir="ltr" style={{ fontSize: 12, color: 'var(--text-muted)', overflowWrap: 'anywhere' }}>
                   {u.email}
                 </div>
+                {/* Si la persona confirmó que el correo es suyo (2026-12-16):
+                    con Google viene confirmado; con correo y clave, al abrir
+                    el enlace. No impide aprobar: es un dato para decidir. */}
+                <div style={{ fontSize: 12, color: u.correoConfirmado === true ? 'var(--text-secondary)' : 'var(--amber)' }}>
+                  {t(u.correoConfirmado === true ? 'miembros.correoSi' : 'miembros.correoNo')}
+                </div>
                 <div style={{ fontSize: 12, marginTop: 2 }}>
                   <span style={{ color: aprobado ? 'var(--green)' : pendiente ? 'var(--amber)' : 'oklch(0.7 0.12 25)' }}>
                     {t(aprobado ? 'miembros.estadoAprobado' : pendiente ? 'miembros.estadoPendiente' : 'miembros.estadoRetirado')}

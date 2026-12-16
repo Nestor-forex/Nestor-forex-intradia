@@ -7,6 +7,9 @@ export default {
   splash: { lema: '높은 정밀도의 시그널.', entrar: '들어가기', iniciaSesion: '계속하려면 로그인하세요' },
 
   auth: {
+    conGoogle: "Google로 로그인",
+    conCorreo: "또는 이메일과 비밀번호로",
+    notaGoogle: "처음이라면 Google로 로그인하면 가입과 똑같이 신청이 전송됩니다. 이메일이 본인 것인지는 Google이 확인합니다.",
     ingresar: '로그인',
     inscribirse: '가입하기',
     correo: '이메일',
@@ -73,6 +76,13 @@ export default {
     notiUsuario: '고객 지원에서 답변이 왔습니다',
   },
   pendiente: {
+    confirmaTitulo: "이메일을 확인하세요",
+    confirmaTexto: "이 이메일로 링크를 보냈습니다. 링크를 열어 본인 이메일임을 확인하세요. 그러면 개발자가 신청이 진짜라는 것을 알 수 있습니다. 보이지 않으면 스팸함을 확인하세요.",
+    yaConfirme: "확인했어요",
+    reenviar: "링크 다시 보내기",
+    reenviado: "링크를 보냈습니다. 도착까지 몇 분 걸릴 수 있습니다.",
+    sinConfirmar: "아직 확인되지 않았습니다. 이메일의 링크를 연 다음 여기를 다시 누르세요.",
+    confirmado: "이메일이 확인되었습니다. 감사합니다.",
     titulo: '신청 대기 중',
     mensaje: '신청은 Néstor가 승인할 때까지 대기 상태로 남습니다.',
     nota: '이 화면은 저절로 갱신됩니다. Néstor가 신청을 승인하면 아무것도 하지 않아도 자동으로 입장하게 됩니다.',
@@ -916,6 +926,8 @@ export default {
   },
 
   miembros: {
+    correoSi: "이메일 확인됨",
+    correoNo: "이메일 미확인",
     titulo: '멤버',
     intro: '신청을 승인해 접근 권한을 주거나, 언제든 누구든 제거할 수 있습니다. 변경은 모두에게 즉시 적용됩니다.',
     cargando: '멤버를 불러오는 중…',
@@ -1468,6 +1480,12 @@ export default {
     },
   },
   errores: {
+    "auth/popup-closed-by-user": "완료하기 전에 Google 창을 닫았습니다. 다시 시도하세요.",
+    "auth/cancelled-popup-request": "완료하기 전에 Google 창을 닫았습니다. 다시 시도하세요.",
+    "auth/popup-blocked": "브라우저가 Google 창을 차단했습니다. 이 페이지의 팝업을 허용하거나 이메일과 비밀번호로 로그인하세요.",
+    "auth/account-exists-with-different-credential": "이 이메일에는 이미 비밀번호 계정이 있습니다. 이메일과 비밀번호로 로그인하세요.",
+    "auth/operation-not-allowed": "Google 로그인이 아직 활성화되지 않았습니다. 그동안 이메일과 비밀번호로 로그인하세요.",
+    "auth/unauthorized-domain": "이 페이지는 아직 Google 로그인이 허용되지 않았습니다. 그동안 이메일과 비밀번호로 로그인하세요.",
     'auth/email-already-in-use': '이 이메일은 이미 계정이 있습니다. 「로그인」을 시도하세요.',
     'auth/invalid-email': '이메일 형식이 올바르지 않은 것 같습니다.',
     'auth/weak-password': '비밀번호는 6자 이상이어야 합니다.',

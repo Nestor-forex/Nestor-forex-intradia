@@ -220,6 +220,8 @@ export const GEMELOS = [
   'src/components/SelectorIdioma.jsx',
   'src/components/Sparkline.jsx',
   'src/lib/authErrors.js',
+  'src/lib/cuentaGoogle.js',
+  'scripts/prueba-google.mjs',
   'src/lib/calc.js',
   // La moneda de la cuenta, dólares o euros (2026-11-22).
   'src/lib/monedaCuenta.js',
