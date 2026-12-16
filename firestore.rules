@@ -58,9 +58,27 @@ service cloud.firestore {
       allow get: if esPropio(uid) || esAdmin();
       allow list: if esAdmin();
 
+      // ⚠️⚠️ AL CREAR, SOLO LOS CUATRO CAMPOS DE LA SOLICITUD (2026-12-16).
+      //
+      // Antes solo se miraba `estado` y `email`, y cualquiera podía crear su
+      // ficha con campos de más —`plan`, `venceEl` en el año 2099,
+      // `seguimientoActivo`, `fundador`, o un `numero` de suscriptor
+      // inventado— hablando con Firestore directamente (la configuración de
+      // Firebase es pública). Al aprobarla, «Aprobar» solo cambia `estado`, así
+      // que todo eso se quedaba: acceso sin vencer, el servicio de pago gratis,
+      // y un número que ni el administrador podía corregir (la regla de abajo
+      // prohíbe cambiarlo una vez puesto). Lo encontró la revisión de
+      // seguridad del 2026-12-16. Es la misma LISTA DE LO PERMITIDO que el
+      // `update` de más abajo: lo que se invente mañana nace protegido.
+      //
+      // `prueba-reglas.mjs` falla si esta lista se afloja.
       allow create: if esPropio(uid)
+        && request.resource.data.keys().hasOnly(['nombre', 'email', 'estado', 'creado'])
         && request.resource.data.estado == 'pendiente'
-        && request.resource.data.email == request.auth.token.email;
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.nombre is string
+        && request.resource.data.nombre.size() >= 1 && request.resource.data.nombre.size() <= 80
+        && (!('creado' in request.resource.data) || request.resource.data.creado == request.time);
 
       // ⚠️ UN USUARIO NORMAL SOLO PUEDE CAMBIAR SU NOMBRE. NADA MÁS.
       //
