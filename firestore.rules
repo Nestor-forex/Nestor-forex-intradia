@@ -148,7 +148,17 @@ service cloud.firestore {
             && request.resource.data.diff(resource.data).affectedKeys()
                  .hasOnly(['nombre', 'seguimiento', 'avisos', 'perfilRiesgo', 'plantillas',
                           'avisosExp_swing', 'avisosExp_intradia', 'avisosInt', 'diasTablero', 'estilo',
-                          'curso', 'seguimientoSolicitado'])
+                          'curso', 'seguimientoSolicitado', 'aviso'])
+            // ⚠️ AMPLIADA EL 2026-12-16 con `aviso`: el aviso que cada persona
+            // acepta al entrar (`src/lib/aceptacion.js`). Solo la versión del
+            // texto y la hora, y la hora la pone el SERVIDOR: nadie puede
+            // escribirse que lo aceptó otro día.
+            && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['aviso'])
+                || (request.resource.data.aviso is map
+                    && request.resource.data.aviso.keys().hasOnly(['version', 'el'])
+                    && request.resource.data.aviso.version is string
+                    && request.resource.data.aviso.version.size() <= 20
+                    && request.resource.data.aviso.el == request.time))
             // ⚠️ AMPLIADA EL 2026-11-19 con `seguimientoSolicitado`: la persona
             // pide activar el seguimiento hacia adelante del laboratorio
             // (servicio adicional). Solo puede escribir la hora del servidor.

@@ -2,6 +2,7 @@ import { useT } from '../lib/i18n'
 import { DIAS_CICLO, DIAS_GRACIA, diasRestantes, extender, hoyUTC } from '../lib/vencimientos'
 import { DIAS_EXTRA_FUNDADOR, DIAS_PRUEBA, FUNDADORES_MAX, PLANES_ELEGIBLES, contarFundadores, contarMiembros, planDe, quedanPuestosFundador } from '../lib/planes'
 import { ADMIN_EMAIL } from '../lib/firebase'
+import { avisoAceptado, fechaAceptacion } from '../lib/aceptacion'
 import { useBandejaSoporte } from '../lib/useSoporte'
 
 // El color del aviso de vencimiento. Aquí SÍ hay colores —al revés que en la
@@ -178,6 +179,19 @@ export default function MiembrosTab({ usuarios, cargando, onAprobar, onRetirar, 
                 <div style={{ fontSize: 12, marginTop: 2, color: plan === null ? 'oklch(0.7 0.12 25)' : 'var(--text-secondary)' }}>
                   {plan === null ? t('miembros.planDesconocido') : t('planes.nombre.' + plan)}
                   {fundador && <span style={{ color: 'var(--amber)' }}>{' · '}{t('miembros.fundador')}</span>}
+                </div>
+                {/* El aviso aceptado al entrar (2026-12-16), con la fecha que
+                    puso el servidor. Es el registro que se enseña si alguien
+                    pregunta quién lo aceptó y cuándo. */}
+                <div style={{ fontSize: 12, marginTop: 2, color: avisoAceptado(u) ? 'var(--text-muted)' : 'var(--amber)' }}>
+                  {avisoAceptado(u) ? (
+                    <>
+                      {t('acepta.miembroSi')}{' '}
+                      <span className="mono" dir="ltr">{fechaAceptacion(u)?.toISOString().slice(0, 10) ?? '—'}</span>
+                    </>
+                  ) : (
+                    t('acepta.miembroNo')
+                  )}
                 </div>
               </div>
 

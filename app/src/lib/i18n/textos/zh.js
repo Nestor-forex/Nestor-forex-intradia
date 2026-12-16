@@ -314,6 +314,24 @@ export default {
 
   // El recorrido de bienvenida (2026-12-02): unas pocas pantallas la primera vez.
   // Ver `src/lib/recorrido.js`. Los nombres de las pestañas se LEEN de `nav.*`.
+  acepta: {
+    titulo: `进入之前`,
+    intro: ({ app }) => `请阅读一次。${app} 是一个关于外汇市场的信息与学习工具。`,
+    info: `你看到的是数据、测量结果和供你自行分析的工具。这不是理财建议，也不是买入或卖出的推荐。`,
+    experimentos: ({ liston }) => `页面上显示的方向、Stop-loss 和 Take-profit 是仍在测量中的实验。在一个实验通过 ${liston} 笔真实交易的门槛之前，它不是可以照抄的信号。`,
+    noDinero: `本应用没有连接任何经纪商：它不会开仓，也不会管理你的资金。`,
+    riesgo: `外汇交易风险很高：你可能损失部分或全部资金。过去的结果不能保证未来的结果。`,
+    asistente: `Nestor 助手是人工智能：它可能出错，它说的话不是本应用的信号。`,
+    decision: `是否交易完全由你自己决定。`,
+    casilla: `我已阅读并接受。我明白这些内容都不是理财建议，也不是可以照抄的信号。`,
+    boton: `接受并进入`,
+    salir: `退出`,
+    guardando: `正在保存…`,
+    error: `无法保存。请检查网络连接后重试。`,
+    nota: `我们只请你确认一次。如果此文本有变化，会再次请你确认。`,
+    miembroSi: `已接受声明：`,
+    miembroNo: `尚未接受声明`,
+  },
   recorrido: {
     deTotal: ({ n, total }) => `${n} / ${total}`,
     saltar: `跳过`,

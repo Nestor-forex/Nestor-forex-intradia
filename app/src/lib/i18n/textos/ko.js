@@ -314,6 +314,24 @@ export default {
 
   // El recorrido de bienvenida (2026-12-02): unas pocas pantallas la primera vez.
   // Ver `src/lib/recorrido.js`. Los nombres de las pestañas se LEEN de `nav.*`.
+  acepta: {
+    titulo: `들어가기 전에`,
+    intro: ({ app }) => `한 번만 읽어 주세요. ${app}은(는) 외환 시장에 관한 정보와 학습 도구입니다.`,
+    info: `보이는 것은 스스로 분석할 수 있도록 하는 데이터, 측정 결과, 도구입니다. 투자 조언이나 매수·매도 추천이 아닙니다.`,
+    experimentos: ({ liston }) => `표시되는 방향, Stop-loss, Take-profit은 아직 측정 중인 실험입니다. 실험이 실제 거래 ${liston}건의 기준을 통과하기 전까지는 따라 할 신호가 아닙니다.`,
+    noDinero: `이 앱은 어떤 브로커와도 연결되어 있지 않습니다. 거래를 열지 않으며 당신의 돈을 다루지 않습니다.`,
+    riesgo: `외환 거래는 위험이 큽니다. 자금의 일부 또는 전부를 잃을 수 있습니다. 과거의 결과가 미래의 결과를 보장하지 않습니다.`,
+    asistente: `Nestor 어시스턴트는 인공지능입니다. 틀릴 수 있으며, 그 말은 앱의 신호가 아닙니다.`,
+    decision: `거래 여부는 오직 당신이 결정합니다.`,
+    casilla: `읽었으며 동의합니다. 이 중 어느 것도 투자 조언이나 따라 할 신호가 아님을 이해합니다.`,
+    boton: `동의하고 들어가기`,
+    salir: `로그아웃`,
+    guardando: `저장하는 중…`,
+    error: `저장하지 못했습니다. 연결을 확인하고 다시 시도하세요.`,
+    nota: `한 번만 요청합니다. 이 문구가 바뀌면 다시 요청합니다.`,
+    miembroSi: `안내에 동의함:`,
+    miembroNo: `안내에 동의하지 않음`,
+  },
   recorrido: {
     deTotal: ({ n, total }) => `${n} / ${total}`,
     saltar: `건너뛰기`,

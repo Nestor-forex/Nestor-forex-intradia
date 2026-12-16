@@ -314,6 +314,24 @@ export default {
 
   // El recorrido de bienvenida (2026-12-02): unas pocas pantallas la primera vez.
   // Ver `src/lib/recorrido.js`. Los nombres de las pestañas se LEEN de `nav.*`.
+  acepta: {
+    titulo: `Girmeden önce`,
+    intro: ({ app }) => `Bunu bir kez okuyun. ${app}, döviz piyasası hakkında bir bilgi ve eğitim aracıdır.`,
+    info: `Gördükleriniz, kendi analizinizi yapmanız için veriler, ölçümler ve araçlardır. Finansal tavsiye ya da alım satım önerisi değildir.`,
+    experimentos: ({ liston }) => `Gösterilen yönler, Stop-loss ve Take-profit seviyeleri hâlâ ölçülen deneylerdir. Bir deney ${liston} gerçek işlemlik eşiğini geçmedikçe kopyalanacak bir sinyal değildir.`,
+    noDinero: `Uygulama hiçbir aracı kuruma bağlı değildir: işlem açmaz ve paranızı yönetmez.`,
+    riesgo: `Forex işlemleri yüksek risk taşır: paranızın bir kısmını ya da tamamını kaybedebilirsiniz. Geçmiş sonuçlar gelecektekileri güvence altına almaz.`,
+    asistente: `Nestor Asistanı bir yapay zekâdır: yanılabilir ve söyledikleri uygulamanın bir sinyali değildir.`,
+    decision: `İşlem yapma kararları yalnızca size aittir.`,
+    casilla: `Okudum ve kabul ediyorum. Bunların hiçbirinin finansal tavsiye ya da kopyalanacak bir sinyal olmadığını anlıyorum.`,
+    boton: `Kabul et ve gir`,
+    salir: `Çıkış yap`,
+    guardando: `Kaydediliyor…`,
+    error: `Kaydedilemedi. Bağlantınızı kontrol edip tekrar deneyin.`,
+    nota: `Bunu bir kez soruyoruz. Bu metin değişirse yeniden soracağız.`,
+    miembroSi: `Bildirimi kabul etti:`,
+    miembroNo: `Bildirimi kabul etmedi`,
+  },
   recorrido: {
     deTotal: ({ n, total }) => `${n} / ${total}`,
     saltar: `Atla`,

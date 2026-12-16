@@ -318,6 +318,24 @@ export default {
 
   // El recorrido de bienvenida (2026-12-02): unas pocas pantallas la primera vez.
   // Ver `src/lib/recorrido.js`. Los nombres de las pestañas se LEEN de `nav.*`.
+  acepta: {
+    titulo: `Avant d’entrer`,
+    intro: ({ app }) => `Lis-le une fois. ${app} est un outil d’information et de formation sur le marché des devises.`,
+    info: `Ce que tu vois, ce sont des données, des mesures et des outils pour analyser par toi-même. Ce n’est ni un conseil financier ni une recommandation d’acheter ou de vendre.`,
+    experimentos: ({ liston }) => `Les directions, Stop-loss et Take-profit affichés sont des expériences en cours de mesure. Tant qu’une expérience n’a pas franchi son seuil de ${liston} opérations réelles, ce n’est pas un signal à copier.`,
+    noDinero: `L’app n’est connectée à aucun courtier : elle n’ouvre pas d’opérations et ne gère pas ton argent.`,
+    riesgo: `Trader le Forex comporte un risque élevé : tu peux perdre une partie ou la totalité de ton argent. Les résultats passés n’assurent pas les résultats futurs.`,
+    asistente: `L’Assistant Nestor est une intelligence artificielle : il peut se tromper, et ce qu’il dit n’est pas un signal de l’app.`,
+    decision: `Les décisions de trader t’appartiennent à toi seul.`,
+    casilla: `J’ai lu et j’accepte. Je comprends que rien de tout cela n’est un conseil financier ni un signal à copier.`,
+    boton: `Accepter et entrer`,
+    salir: `Se déconnecter`,
+    guardando: `Enregistrement…`,
+    error: `Impossible d’enregistrer. Vérifie ta connexion et réessaie.`,
+    nota: `Nous te le demandons une fois. Si ce texte change, nous te le redemanderons.`,
+    miembroSi: `Avis accepté :`,
+    miembroNo: `N’a pas accepté l’avis`,
+  },
   recorrido: {
     deTotal: ({ n, total }) => `${n} sur ${total}`,
     saltar: `Passer`,
