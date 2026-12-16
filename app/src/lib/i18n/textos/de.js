@@ -11,6 +11,9 @@ export default {
   },
 
   auth: {
+    conGoogle: "Mit Google anmelden",
+    conCorreo: "oder mit deiner E-Mail und einem Passwort",
+    notaGoogle: "Beim ersten Mal sendet die Anmeldung mit Google deine Anfrage, genau wie die Registrierung. Google bestätigt, dass die E-Mail dir gehört.",
     ingresar: 'Anmelden',
     inscribirse: 'Registrieren',
     correo: 'E-Mail',
@@ -77,6 +80,13 @@ export default {
     notiUsuario: 'Du hast eine Antwort im Support',
   },
   pendiente: {
+    confirmaTitulo: "Bestätige deine E-Mail",
+    confirmaTexto: "Wir haben dir einen Link an diese E-Mail geschickt. Öffne ihn, um zu bestätigen, dass sie dir gehört: So weiß der Entwickler, dass deine Anfrage echt ist. Wenn du ihn nicht siehst, schau im Spam-Ordner nach.",
+    yaConfirme: "Ich habe bestätigt",
+    reenviar: "Link erneut senden",
+    reenviado: "Link gesendet. Es kann einige Minuten dauern.",
+    sinConfirmar: "Noch nicht als bestätigt angezeigt. Öffne den Link in der E-Mail und tippe dann erneut hier.",
+    confirmado: "E-Mail bestätigt. Danke.",
     titulo: 'Anfrage offen',
     mensaje: 'Deine Anfrage bleibt offen, bis Néstor sie freigibt.',
     nota: 'Diese Seite aktualisiert sich von selbst: Sobald Néstor deine Anfrage freigibt, kommst du automatisch hinein, ohne etwas tun zu müssen.',
@@ -920,6 +930,8 @@ export default {
   },
 
   miembros: {
+    correoSi: "E-Mail bestätigt",
+    correoNo: "E-Mail nicht bestätigt",
     titulo: 'Mitglieder',
     intro: 'Gib Anfragen frei, um Zugang zu gewähren, oder entferne jemanden jederzeit. Änderungen gelten sofort für alle.',
     cargando: 'Mitglieder werden geladen…',
@@ -1473,6 +1485,12 @@ export default {
     },
   },
   errores: {
+    "auth/popup-closed-by-user": "Du hast das Google-Fenster vor dem Ende geschlossen. Versuche es erneut.",
+    "auth/cancelled-popup-request": "Du hast das Google-Fenster vor dem Ende geschlossen. Versuche es erneut.",
+    "auth/popup-blocked": "Der Browser hat das Google-Fenster blockiert. Erlaube Pop-ups für diese Seite oder melde dich mit E-Mail und Passwort an.",
+    "auth/account-exists-with-different-credential": "Diese E-Mail hat bereits ein Konto mit Passwort. Melde dich mit E-Mail und Passwort an.",
+    "auth/operation-not-allowed": "Die Anmeldung mit Google ist noch nicht aktiviert. Melde dich bis dahin mit E-Mail und Passwort an.",
+    "auth/unauthorized-domain": "Diese Seite ist noch nicht für die Anmeldung mit Google freigegeben. Melde dich bis dahin mit E-Mail und Passwort an.",
     'auth/email-already-in-use': 'Diese E-Mail hat bereits ein Konto. Versuche es mit "Anmelden".',
     'auth/invalid-email': 'Diese E-Mail sieht nicht gültig aus.',
     'auth/weak-password': 'Das Passwort muss mindestens 6 Zeichen haben.',

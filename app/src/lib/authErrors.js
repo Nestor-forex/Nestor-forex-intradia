@@ -15,6 +15,13 @@ const CONOCIDOS = new Set([
   'auth/invalid-login-credentials',
   'auth/too-many-requests',
   'auth/network-request-failed',
+  // Entrar con Google (2026-12-16).
+  'auth/popup-closed-by-user',
+  'auth/cancelled-popup-request',
+  'auth/popup-blocked',
+  'auth/account-exists-with-different-credential',
+  'auth/operation-not-allowed',
+  'auth/unauthorized-domain',
 ])
 
 export function mensajeError(error, t) {

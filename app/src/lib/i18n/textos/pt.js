@@ -11,6 +11,9 @@ export default {
   },
 
   auth: {
+    conGoogle: "Entrar com o Google",
+    conCorreo: "ou com seu e-mail e uma senha",
+    notaGoogle: "Se for sua primeira vez, entrar com o Google envia sua solicitação igual a se inscrever. O Google confirma que o e-mail é seu.",
     ingresar: 'Entrar',
     inscribirse: 'Cadastrar-se',
     correo: 'E-mail',
@@ -77,6 +80,13 @@ export default {
     notiUsuario: 'Tens uma resposta no Suporte',
   },
   pendiente: {
+    confirmaTitulo: "Confirme seu e-mail",
+    confirmaTexto: "Enviamos um link para este e-mail. Abra-o para confirmar que é seu: assim o desenvolvedor sabe que sua solicitação é verdadeira. Se não o encontrar, olhe na pasta de spam.",
+    yaConfirme: "Já confirmei",
+    reenviar: "Enviar o link de novo",
+    reenviado: "Link enviado. Pode levar alguns minutos para chegar.",
+    sinConfirmar: "Ainda não aparece confirmado. Abra o link do e-mail e toque aqui de novo.",
+    confirmado: "E-mail confirmado. Obrigado.",
     titulo: 'Solicitação pendente',
     mensaje: 'Sua solicitação fica pendente até que Néstor a autorize.',
     nota: 'Esta tela se atualiza sozinha: assim que Néstor aprovar sua solicitação, você entrará automaticamente sem precisar fazer mais nada.',
@@ -920,6 +930,8 @@ export default {
   },
 
   miembros: {
+    correoSi: "E-mail confirmado",
+    correoNo: "E-mail não confirmado",
     titulo: 'Membros',
     intro: 'Aprove as solicitações para dar acesso, ou remova qualquer pessoa quando quiser. As mudanças valem na hora para todos.',
     cargando: 'Carregando membros…',
@@ -1473,6 +1485,12 @@ export default {
     },
   },
   errores: {
+    "auth/popup-closed-by-user": "Você fechou a janela do Google antes de terminar. Tente de novo.",
+    "auth/cancelled-popup-request": "Você fechou a janela do Google antes de terminar. Tente de novo.",
+    "auth/popup-blocked": "O navegador bloqueou a janela do Google. Permita janelas pop-up para esta página, ou entre com seu e-mail e senha.",
+    "auth/account-exists-with-different-credential": "Esse e-mail já tem uma conta com senha. Entre com seu e-mail e senha.",
+    "auth/operation-not-allowed": "Entrar com o Google ainda não está ativado. Enquanto isso, entre com seu e-mail e senha.",
+    "auth/unauthorized-domain": "Esta página ainda não está autorizada para entrar com o Google. Enquanto isso, entre com seu e-mail e senha.",
     'auth/email-already-in-use': 'Esse e-mail já tem uma conta. Tente em "Entrar".',
     'auth/invalid-email': 'Esse e-mail não parece válido.',
     'auth/weak-password': 'A senha deve ter pelo menos 6 caracteres.',
