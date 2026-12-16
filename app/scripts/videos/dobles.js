@@ -12,6 +12,7 @@ import { leerEstilo } from '../../src/lib/estilo.js'
 import { EJEMPLO_ACIERTO, EJEMPLO_GRUPOS } from '../../src/lib/curso/es.js'
 import { fichaOpinion, firmaValida, revisarOpinion, revisarPublicacion } from '../../src/lib/comunidad.js'
 import { revisarMensaje } from '../../src/lib/soporte.js'
+import { VERSION_AVISO } from '../../src/lib/aceptacion.js'
 
 const hoy = () => {
   const d = new Date()
@@ -24,6 +25,8 @@ export function useAuthUser() {
   const perfil = {
     nombre: 'Ejemplo',
     estado: 'aprobado',
+    // El aviso ya aceptado: si no, taparía la pantalla en todos los videos.
+    aviso: { version: VERSION_AVISO },
     curso: [],
     estilo: 'tendencias',
     ...(sinPerfil ? {} : { perfilRiesgo: { capital: Number(params().get('capital')) || 1000, riesgoPct: 1, limiteDiarioPct: 3, maxPerdidasSeguidas: 3, ...(params().get('moneda') === 'EUR' ? { moneda: 'EUR' } : {}) } }),

@@ -361,6 +361,24 @@ export default {
 
   // El recorrido de bienvenida (2026-12-02): unas pocas pantallas la primera vez.
   // Ver `src/lib/recorrido.js`. Los nombres de las pestañas se LEEN de `nav.*`.
+  acepta: {
+    titulo: `Antes de entrar`,
+    intro: ({ app }) => `Léelo una vez. ${app} es una herramienta de información y formación sobre el mercado de divisas.`,
+    info: `Lo que ves son datos, mediciones y herramientas para que analices por tu cuenta. No es asesoría financiera ni una recomendación de comprar o vender.`,
+    experimentos: ({ liston }) => `Las direcciones, Stop-loss y Take-profit que aparecen son experimentos que se están midiendo. Mientras un experimento no pase su listón de ${liston} operaciones reales, no es una señal para copiar.`,
+    noDinero: `La app no está conectada a ningún bróker: no abre operaciones y no maneja tu dinero.`,
+    riesgo: `Operar en Forex tiene un riesgo alto: puedes perder parte o todo tu dinero. Los resultados del pasado no aseguran los del futuro.`,
+    asistente: `El Asistente Nestor es una inteligencia artificial: puede equivocarse, y lo que diga no es una señal de la app.`,
+    decision: `Las decisiones de operar son solo tuyas.`,
+    casilla: `He leído y acepto. Entiendo que nada de esto es asesoría financiera ni una señal para copiar.`,
+    boton: `Aceptar y entrar`,
+    salir: `Salir`,
+    guardando: `Guardando…`,
+    error: `No se pudo guardar. Revisa tu conexión e inténtalo otra vez.`,
+    nota: `Te lo pedimos una vez. Si este texto cambia, te lo volveremos a pedir.`,
+    miembroSi: `Aceptó el aviso:`,
+    miembroNo: `No ha aceptado el aviso`,
+  },
   recorrido: {
     deTotal: ({ n, total }) => `${n} de ${total}`,
     saltar: `Saltar`,

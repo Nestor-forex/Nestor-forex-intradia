@@ -318,6 +318,24 @@ export default {
 
   // El recorrido de bienvenida (2026-12-02): unas pocas pantallas la primera vez.
   // Ver `src/lib/recorrido.js`. Los nombres de las pestañas se LEEN de `nav.*`.
+  acepta: {
+    titulo: `Antes de entrar`,
+    intro: ({ app }) => `Leia isto uma vez. ${app} é uma ferramenta de informação e formação sobre o mercado de câmbio.`,
+    info: `O que você vê são dados, medições e ferramentas para analisar por conta própria. Não é aconselhamento financeiro nem uma recomendação de comprar ou vender.`,
+    experimentos: ({ liston }) => `As direções, Stop-loss e Take-profit que aparecem são experimentos ainda em medição. Enquanto um experimento não passar sua meta de ${liston} operações reais, não é um sinal para copiar.`,
+    noDinero: `O app não está conectado a nenhuma corretora: não abre operações e não administra seu dinheiro.`,
+    riesgo: `Operar Forex tem risco alto: você pode perder parte ou todo o seu dinheiro. Resultados passados não asseguram resultados futuros.`,
+    asistente: `O Assistente Nestor é uma inteligência artificial: pode errar, e o que ele diz não é um sinal do app.`,
+    decision: `As decisões de operar são só suas.`,
+    casilla: `Li e aceito. Entendo que nada disto é aconselhamento financeiro nem um sinal para copiar.`,
+    boton: `Aceitar e entrar`,
+    salir: `Sair`,
+    guardando: `Salvando…`,
+    error: `Não foi possível salvar. Verifique sua conexão e tente de novo.`,
+    nota: `Pedimos uma vez. Se este texto mudar, pediremos de novo.`,
+    miembroSi: `Aceitou o aviso:`,
+    miembroNo: `Não aceitou o aviso`,
+  },
   recorrido: {
     deTotal: ({ n, total }) => `${n} de ${total}`,
     saltar: `Pular`,

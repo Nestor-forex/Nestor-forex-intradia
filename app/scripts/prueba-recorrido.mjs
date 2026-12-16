@@ -81,7 +81,10 @@ console.log('\n6. Enchufado en la app y en el curso')
 comprobar(/import Recorrido from '\.\/components\/Recorrido'/.test(app), 'App.jsx importa el recorrido')
 comprobar(/<Recorrido[\s\S]{0,80}onCerrar=/.test(app), 'App.jsx lo pinta')
 comprobar(/useState\(\(\) => !recorridoVisto\(\)\)/.test(app), 'sale solo si no se ha visto en este aparato')
-comprobar(/perfilEstado === 'aprobado' && verRecorrido/.test(app), 'solo para quien ya está aprobado')
+// Desde el 2026-12-16 lleva además «y ya aceptó el aviso» en medio (ver
+// `prueba-aceptacion.mjs`): por eso se mira la línea entera y no las dos
+// condiciones pegadas.
+comprobar(/perfilEstado === 'aprobado' &&[^\n]*verRecorrido &&/.test(app), 'solo para quien ya está aprobado')
 comprobar(/<Curso uid=[^\n]*onRecorrido=/.test(app), 'el curso recibe cómo volver a abrirlo')
 const curso = leer('src/components/Curso.jsx')
 comprobar(/recorrido\.verOtraVez/.test(curso), 'el curso tiene el botón de volver a ver la bienvenida')

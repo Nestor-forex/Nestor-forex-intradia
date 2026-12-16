@@ -314,6 +314,24 @@ export default {
 
   // El recorrido de bienvenida (2026-12-02): unas pocas pantallas la primera vez.
   // Ver `src/lib/recorrido.js`. Los nombres de las pestañas se LEEN de `nav.*`.
+  acepta: {
+    titulo: `入る前に`,
+    intro: ({ app }) => `一度だけお読みください。${app} は外国為替市場についての情報と学習のためのツールです。`,
+    info: `表示されるのは、自分で分析するためのデータ、測定結果、ツールです。投資助言でも、売買の推奨でもありません。`,
+    experimentos: ({ liston }) => `表示される方向、Stop-loss、Take-profit は測定中の実験です。実験が実取引 ${liston} 件の基準を満たすまでは、真似してよいシグナルではありません。`,
+    noDinero: `このアプリはどのブローカーにも接続されていません。取引を行わず、あなたのお金を扱いません。`,
+    riesgo: `FX取引はリスクが高く、資金の一部または全部を失う可能性があります。過去の結果は将来の結果を保証しません。`,
+    asistente: `Nestor アシスタントは人工知能です。間違えることがあり、その発言はアプリのシグナルではありません。`,
+    decision: `取引するかどうかの判断は、あなた自身のものです。`,
+    casilla: `読んで同意します。これらはいずれも投資助言でも、真似してよいシグナルでもないことを理解しています。`,
+    boton: `同意して入る`,
+    salir: `ログアウト`,
+    guardando: `保存しています…`,
+    error: `保存できませんでした。接続を確認して、もう一度お試しください。`,
+    nota: `確認は一度だけです。この文章が変わった場合は、もう一度お願いします。`,
+    miembroSi: `同意済み：`,
+    miembroNo: `まだ同意していません`,
+  },
   recorrido: {
     deTotal: ({ n, total }) => `${n} / ${total}`,
     saltar: `スキップ`,

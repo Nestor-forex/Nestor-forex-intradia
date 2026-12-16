@@ -204,6 +204,12 @@ export const GEMELOS = [
   'src/lib/recorrido.js',
   'src/components/Recorrido.jsx',
   'scripts/prueba-recorrido.mjs',
+  // El aviso que se acepta al entrar (2026-12-16): igual en las dos apps; se
+  // guarda en la misma ficha (`users/{uid}.aviso`), que las dos comparten.
+  'src/lib/aceptacion.js',
+  'src/lib/useAceptarAviso.js',
+  'src/components/AceptarAviso.jsx',
+  'scripts/prueba-aceptacion.mjs',
   'src/components/MiembrosTab.jsx',
   'src/components/Pendiente.jsx',
   'src/components/RedDeSeguridad.jsx',

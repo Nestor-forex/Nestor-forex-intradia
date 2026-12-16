@@ -28,6 +28,8 @@ import TableroCompleto from './components/TableroCompleto'
 import Curso from './components/Curso'
 import Recorrido from './components/Recorrido'
 import { recorridoVisto } from './lib/recorrido'
+import AceptarAviso from './components/AceptarAviso'
+import { avisoAceptado } from './lib/aceptacion'
 import { useConstancia } from './lib/useConstancia'
 import { useEstilo } from './lib/useEstilo'
 import MiEstilo from './components/MiEstilo'
@@ -109,6 +111,11 @@ export default function App() {
   // El recorrido de bienvenida (2026-12-02): sale solo la primera vez en cada
   // aparato, y desde el curso se puede volver a abrir. Ver `lib/recorrido.js`.
   const [verRecorrido, setVerRecorrido] = useState(() => !recorridoVisto())
+  // El aviso que se acepta al entrar (2026-12-16): va ANTES que el recorrido y
+  // no se puede saltar. `avisoLocal` solo se enciende si guardar falló por
+  // falta de permiso (reglas sin publicar): deja entrar esta vez y se vuelve a
+  // pedir la próxima. Ver `lib/aceptacion.js`.
+  const [avisoLocal, setAvisoLocal] = useState(false)
   // Lo que el «Paso a paso» le pasa al Analizador (par y dirección ya elegidos).
   // `n` cambia en cada salto para que el Analizador arranque de nuevo con ellos.
   const [inicioAnalizador, setInicioAnalizador] = useState(null)
@@ -457,7 +464,11 @@ export default function App() {
 
         {/* Encima de todo y solo para quien ya está aprobado: a quien espera
             aprobación no le sirve un recorrido por pestañas que no puede abrir. */}
-        {authUser && perfilEstado === 'aprobado' && verRecorrido && (
+        {authUser && perfilEstado === 'aprobado' && !avisoAceptado(perfil) && !avisoLocal && (
+          <AceptarAviso uid={authUser.uid} onSalir={salirYVolver} onAceptadoLocal={() => setAvisoLocal(true)} />
+        )}
+
+        {authUser && perfilEstado === 'aprobado' && (avisoAceptado(perfil) || avisoLocal) && verRecorrido && (
           <Recorrido
             onCerrar={() => setVerRecorrido(false)}
             onIr={(destino) => {

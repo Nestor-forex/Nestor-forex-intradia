@@ -3304,3 +3304,13 @@ Swing. El Historial ya dice «Medición de la app» en vez de «Señales de la a
 El detalle (los dobles de la comunidad y el soporte, sin publicaciones de otros
 miembros, y la respuesta de soporte de EJEMPLO) está en el `CLAUDE.md` de Swing.
 Los audios se generaron allí y se copiaron a `google-es-US-Studio-B/`.
+
+---
+
+# El aviso que se acepta al entrar (2026-12-16)
+
+Igual que en Swing (el detalle está en el `CLAUDE.md` de allí): una pantalla que
+no se puede saltar, con casilla, que se guarda en `users/{uid}.aviso` con la hora
+del servidor. GEMELOS: `aceptacion.js`, `useAceptarAviso.js`, `AceptarAviso.jsx`,
+`prueba-aceptacion.mjs`. Las dos apps comparten la ficha, así que aceptarlo en
+una vale para la otra.
