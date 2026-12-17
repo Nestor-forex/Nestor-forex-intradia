@@ -1,8 +1,14 @@
 {
-  "actualizadoEl": "2026-12-17T20:23:27.349Z",
-  "vela": "2026-12-17 20:00:00",
+  "actualizadoEl": "2026-12-17T21:18:32.390Z",
+  "vela": "2026-12-17 21:00:00",
   "senales": [
     "AUD/USD|COMPRA|tendencia",
-    "AUD/USD|COMPRA|razonable"
+    "NZD/USD|COMPRA|tendencia",
+    "AUD/JPY|COMPRA|tendencia",
+    "USD/CHF|VENTA|tendencia",
+    "AUD/USD|COMPRA|razonable",
+    "NZD/USD|COMPRA|razonable",
+    "AUD/JPY|COMPRA|razonable",
+    "USD/CHF|VENTA|razonable"
   ]
 }
