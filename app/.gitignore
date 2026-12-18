@@ -10,3 +10,10 @@ _videos
 # privado nestor-forex-curso. El workflow las copia aquí para comprobarlas y
 # subirlas a Firebase; NUNCA se suben a este repositorio público.
 src/lib/curso/pago.js
+# Las escenas y la voz de los videos de PAGO viven en el repositorio privado
+# nestor-forex-curso (2026-12-18): sus rótulos son el contenido del curso.
+# Se copian aquí para grabar; nunca se suben a este repositorio.
+scripts/videos/escenas-pago.mjs
+scripts/videos/escenas-herramientas-pago.mjs
+scripts/videos/voz/textos.json
+scripts/videos/voz/google-*/
