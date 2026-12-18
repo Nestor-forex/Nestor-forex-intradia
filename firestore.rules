@@ -23,9 +23,16 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
+    // ⚠️ CON EL CORREO CONFIRMADO (2026-12-18). Antes bastaba que el token
+    // trajera el correo del administrador. Ahora además tiene que venir
+    // confirmado (Google, o el enlace del correo): así nadie puede hacerse
+    // administrador registrando ese correo con otra clave en un proveedor que
+    // no lo verifica. Se encendió después de que el administrador entrara con
+    // «Entrar con Google», que es lo que deja su correo confirmado.
     function esAdmin() {
       return request.auth != null
-        && request.auth.token.email == 'nesdian2204@gmail.com';
+        && request.auth.token.email == 'nesdian2204@gmail.com'
+        && request.auth.token.email_verified == true;
     }
 
     function esPropio(uid) {
