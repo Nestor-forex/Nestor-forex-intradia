@@ -451,6 +451,16 @@ service cloud.firestore {
       allow read: if request.auth != null;
     }
 
+    // EL CURSO DE PAGO (2026-12-18, la caja fuerte A). Un documento por app
+    // (`curso/swing`, `curso/intradia`) con las lecciones de pago. Lo escribe
+    // SOLO el workflow «Publicar el curso cerrado» (cuenta de servicio, que no
+    // pasa por estas reglas) y solo lo lee un miembro aprobado o el
+    // administrador. Las lecciones gratis no están aquí: siguen en la app.
+    match /curso/{app} {
+      allow get: if request.auth != null
+        && (esAdmin() || estaAprobado(request.auth.uid));
+    }
+
     match /vivo/precios {
       allow get: if request.auth != null;
       allow write: if request.auth != null

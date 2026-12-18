@@ -705,6 +705,17 @@ export default {
     descargado: "Dosya indirildi.",
   },
   curso: {
+    // La caja fuerte A (2026-12-18): lo que se ve mientras se abre, o si no se puede abrir, una lección o un video de pago.
+    leccion_cargando: "Ders yükleniyor…",
+    leccion_sinPermiso: "Bu ders abonelere özeldir. Ödeme yaptıysanız ve açılmıyorsa Destek'ten bize yazın.",
+    leccion_sinPublicar: "Bu ders henüz yayınlanmadı. Daha sonra tekrar deneyin.",
+    leccion_sinRed: "Bağlantı yok: bu ders internetten indirilir. İnternetiniz olduğunda tekrar deneyin.",
+    leccion_fallo: "Bu ders açılamadı. Birazdan tekrar deneyin.",
+    video_cargando: "Video yükleniyor…",
+    video_sinPermiso: "Bu video abonelere özeldir. Ödeme yaptıysanız ve açılmıyorsa Destek'ten bize yazın.",
+    video_sinPublicar: "Bu video henüz yayınlanmadı. Daha sonra tekrar deneyin.",
+    video_sinRed: "Bağlantı yok: bu video internetten izlenir. İnternetiniz olduğunda tekrar deneyin.",
+    video_fallo: "Bu video açılamadı. Birazdan tekrar deneyin.",
     herramientas: "Araçlar videoda",
     herramientasDesc: "Bu uygulamadaki her araç için kısa bir video: ne olduğu, nasıl kullanıldığı ve sana ne SÖYLEMEDİĞİ.",
     aprender: "Kurs",

@@ -705,6 +705,17 @@ export default {
     descargado: "파일을 다운로드했습니다.",
   },
   curso: {
+    // La caja fuerte A (2026-12-18): lo que se ve mientras se abre, o si no se puede abrir, una lección o un video de pago.
+    leccion_cargando: "강의를 불러오는 중…",
+    leccion_sinPermiso: "이 강의는 구독자 전용입니다. 이미 결제했는데 열리지 않으면 지원으로 문의하세요.",
+    leccion_sinPublicar: "이 강의는 아직 공개되지 않았습니다. 나중에 다시 시도하세요.",
+    leccion_sinRed: "연결 없음: 이 강의는 인터넷에서 내려받습니다. 연결되면 다시 시도하세요.",
+    leccion_fallo: "이 강의를 열 수 없습니다. 잠시 후 다시 시도하세요.",
+    video_cargando: "동영상을 불러오는 중…",
+    video_sinPermiso: "이 동영상은 구독자 전용입니다. 이미 결제했는데 열리지 않으면 지원으로 문의하세요.",
+    video_sinPublicar: "이 동영상은 아직 공개되지 않았습니다. 나중에 다시 시도하세요.",
+    video_sinRed: "연결 없음: 이 동영상은 인터넷으로 재생됩니다. 연결되면 다시 시도하세요.",
+    video_fallo: "이 동영상을 열 수 없습니다. 잠시 후 다시 시도하세요.",
     herramientas: "도구 영상",
     herramientasDesc: "이 앱의 각 도구에 대한 짧은 영상: 무엇인지, 어떻게 쓰는지, 그리고 알려주지 않는 것.",
     aprender: "강좌",

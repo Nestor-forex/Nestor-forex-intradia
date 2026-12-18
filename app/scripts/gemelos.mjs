@@ -400,6 +400,13 @@ export const GEMELOS = [
   // pintan igual en las dos apps.
   'src/lib/curso.js',
   'src/lib/curso/es.js',
+  // La caja fuerte A (2026-12-18): las piezas compartidas de las lecciones
+  // (`base.js`) y lo que lee de Firebase las lecciones y los videos de pago.
+  // El texto de pago vive en el repositorio privado `nestor-forex-curso`.
+  'src/lib/curso/base.js',
+  'src/lib/useLeccionesPago.js',
+  'src/lib/videoCerrado.js',
+  'scripts/evaluar-curso.mjs',
   // El modo «Paso a paso» (2026-11-22): las herramientas en el orden en que se
   // usan. Igual en las dos apps; lo que cambia lo pone cada `App.jsx`.
   'src/lib/pasoAPaso.js',

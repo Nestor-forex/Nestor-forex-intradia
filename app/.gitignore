@@ -5,3 +5,8 @@ dist-ssr
 .DS_Store
 dev-dist
 _videos
+
+# La caja fuerte A (2026-12-18): las lecciones de PAGO viven en el repositorio
+# privado nestor-forex-curso. El workflow las copia aquí para comprobarlas y
+# subirlas a Firebase; NUNCA se suben a este repositorio público.
+src/lib/curso/pago.js

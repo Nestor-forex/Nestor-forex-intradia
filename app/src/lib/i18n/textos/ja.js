@@ -705,6 +705,17 @@ export default {
     descargado: "ファイルをダウンロードしました。",
   },
   curso: {
+    // La caja fuerte A (2026-12-18): lo que se ve mientras se abre, o si no se puede abrir, una lección o un video de pago.
+    leccion_cargando: "レッスンを読み込み中…",
+    leccion_sinPermiso: "このレッスンは購読者向けです。お支払い済みで開かない場合は、サポートからご連絡ください。",
+    leccion_sinPublicar: "このレッスンはまだ公開されていません。後でもう一度お試しください。",
+    leccion_sinRed: "接続がありません：このレッスンはインターネットから読み込みます。接続できるときにもう一度お試しください。",
+    leccion_fallo: "このレッスンを開けませんでした。少ししてからもう一度お試しください。",
+    video_cargando: "動画を読み込み中…",
+    video_sinPermiso: "この動画は購読者向けです。お支払い済みで開かない場合は、サポートからご連絡ください。",
+    video_sinPublicar: "この動画はまだ公開されていません。後でもう一度お試しください。",
+    video_sinRed: "接続がありません：この動画はインターネットで再生します。接続できるときにもう一度お試しください。",
+    video_fallo: "この動画を開けませんでした。少ししてからもう一度お試しください。",
     herramientas: "ツールを動画で",
     herramientasDesc: "このアプリの各ツールの短い動画：何なのか、使い方、そして教えてくれないこと。",
     aprender: "講座",

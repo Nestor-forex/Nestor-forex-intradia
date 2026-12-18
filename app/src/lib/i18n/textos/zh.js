@@ -702,6 +702,17 @@ export default {
     descargado: "文件已下载。",
   },
   curso: {
+    // La caja fuerte A (2026-12-18): lo que se ve mientras se abre, o si no se puede abrir, una lección o un video de pago.
+    leccion_cargando: "正在加载课程…",
+    leccion_sinPermiso: "本课程仅供订阅者。如果您已付款但仍无法打开，请通过「支持」联系我们。",
+    leccion_sinPublicar: "本课程尚未发布。请稍后再试。",
+    leccion_sinRed: "无网络连接：本课程需要从网络下载。有网络时请再试一次。",
+    leccion_fallo: "无法打开本课程。请稍后再试。",
+    video_cargando: "正在加载视频…",
+    video_sinPermiso: "本视频仅供订阅者。如果您已付款但仍无法打开，请通过「支持」联系我们。",
+    video_sinPublicar: "本视频尚未发布。请稍后再试。",
+    video_sinRed: "无网络连接：本视频需要联网观看。有网络时请再试一次。",
+    video_fallo: "无法打开本视频。请稍后再试。",
     herramientas: "工具视频",
     herramientasDesc: "本应用每个工具一段短视频：它是什么、怎么用，以及它不能告诉你什么。",
     aprender: "课程",
