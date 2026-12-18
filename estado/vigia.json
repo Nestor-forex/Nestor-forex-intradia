@@ -1,5 +1,8 @@
 {
-  "actualizadoEl": "2026-12-18T02:20:21.698Z",
-  "vela": "2026-12-18 02:00:00",
-  "senales": []
+  "actualizadoEl": "2026-12-18T03:23:39.691Z",
+  "vela": "2026-12-18 03:00:00",
+  "senales": [
+    "USD/JPY|VENTA|tendencia",
+    "USD/JPY|VENTA|razonable"
+  ]
 }
