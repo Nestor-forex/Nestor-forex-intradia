@@ -557,6 +557,12 @@ export const PRIMOS = {
   // Las escenas de las LECCIONES: el Historial de cada app es distinto (en
   // intradía el ± sale en el retroceso) y cada una lee su propio barrido.
   'scripts/videos/grabar.mjs': 'escenas de las lecciones adaptadas a la pantalla de cada app',
+  'scripts/videos/escenas-comun.mjs': 'las funciones que leen la pantalla de cada app, sacadas de grabar.mjs (2026-12-18)',
+  // Estos dos NO están en este repositorio: viven en el privado
+  // (nestor-forex-curso) y solo existen donde se copiaron para grabar. Se
+  // nombran aquí para que el detector no los cuente como «sin clasificar».
+  'scripts/videos/escenas-pago.mjs': 'repositorio privado: las escenas de las lecciones de pago de cada app',
+  'scripts/videos/escenas-herramientas-pago.mjs': 'repositorio privado: las escenas de los videos de herramientas',
   'scripts/lib/historia-publicada.mjs':
     'Las dos apps publican la historia del laboratorio con el MISMO formato, ' +
     'pero la arman distinto: Swing pide los 14 pares directos y tiene máximos ' +

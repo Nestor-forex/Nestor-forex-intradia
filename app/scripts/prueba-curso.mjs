@@ -330,8 +330,13 @@ console.log('\n3b. Las herramientas en video: cada app las suyas (2026-11-20)')
   // Sus videos viven cerrados en Storage (2026-12-18): no pueden estar en la
   // carpeta pública.
   ok(deEsta.every((h) => !VIDEOS_PUBLICOS.includes(h.video.archivo) && !existsSync(join(DIR_VIDEOS, `${h.video.archivo}.mp4`))), 'los videos de las herramientas no están en la carpeta pública')
-  // Cada herramienta tiene su escena de grabación, y al revés.
-  const escenas = existsSync(join(RAIZ, 'scripts/videos/escenas-herramientas.mjs')) ? leer('scripts/videos/escenas-herramientas.mjs') : ''
+  // Cada herramienta tiene su escena de grabación, y al revés. Las escenas
+  // viven en el repositorio privado desde el 2026-12-18 (sus rótulos son el
+  // contenido de los videos de pago): sin la copia, esto no se puede mirar.
+  const RUTA_ESC_H = 'scripts/videos/escenas-herramientas-pago.mjs'
+  if (!existsSync(join(RAIZ, RUTA_ESC_H))) console.log(`  (sin \`${RUTA_ESC_H}\` del repositorio privado: no se miran las escenas de las herramientas)`)
+  else {
+  const escenas = leer(RUTA_ESC_H)
   const idsEscenas = [...escenas.matchAll(/^ {2}'(h-[a-z0-9-]+)': \{/gm)].map((m) => m[1])
   ok(idsEscenas.length > 0, 'se leen las escenas de los videos de herramientas')
   ok(HERRAMIENTAS.every((h) => idsEscenas.includes(h.id)) && idsEscenas.every((id) => HERRAMIENTAS.some((h) => h.id === id)), 'cada herramienta tiene su escena y cada escena su herramienta')
@@ -341,6 +346,7 @@ console.log('\n3b. Las herramientas en video: cada app las suyas (2026-11-20)')
   }
   ok(!todoH.toLowerCase().includes(broker) && !todoH.toLowerCase().includes('ava trade'), 'las herramientas no nombran al bróker del desarrollador')
   ok(/FIN\)/.test(escenas) && (escenas.match(/await r\(FIN\)/g) || []).length === idsEscenas.length, 'todas las escenas terminan con el aviso de que no es una señal')
+}
 }
 
 console.log('\n4. El progreso')
@@ -402,6 +408,34 @@ console.log('\n9. La caja fuerte A (2026-12-18): lo de pago no está en este rep
   if (existsSync(join(RAIZ, '../storage.rules'))) {
     const st = leer('../storage.rules')
     ok(/match \/curso\/\{app\}\/videos\/\{archivo\}/.test(st) && /\.data\.estado == 'aprobado'/.test(st) && !/allow (write|create|update|delete)/.test(st), 'Storage: los videos los lee un aprobado y nadie los escribe desde un teléfono')
+  }
+  // Los rótulos de los videos de pago tampoco (2026-12-18): sus escenas y su
+  // voz viven en el repositorio privado. Aquí solo quedan las gratis.
+  const ign = leer('.gitignore')
+  for (const r of ['scripts/videos/escenas-pago.mjs', 'scripts/videos/escenas-herramientas-pago.mjs', 'scripts/videos/voz/textos.json', 'scripts/videos/voz/google-*/']) {
+    ok(ign.split('\n').includes(r), `\`.gitignore\` bloquea \`${r}\``)
+  }
+  const gr = leer('scripts/videos/grabar.mjs')
+  const ini = gr.indexOf('const ESCENAS_GRATIS = {')
+  const bloque = gr.slice(ini, gr.indexOf('\n}\n', ini))
+  const libres = [...bloque.matchAll(/^ {2}'([a-z0-9-]+)':/gm)].map((m) => m[1])
+  ok(ini > 0 && libres.length === VIDEOS_PUBLICOS.length && libres.every((id) => VIDEOS_PUBLICOS.includes(id)), '`grabar.mjs` solo lleva las escenas de los videos gratis')
+  const fueraDelBloque = gr.slice(0, ini) + gr.slice(ini + bloque.length)
+  ok(![...fueraDelBloque.matchAll(/^ {2}'([a-z0-9-]+)': [{A]/gm)].length, '`grabar.mjs` no lleva escenas fuera de las gratis')
+  ok(/privado\('\.\/escenas-pago\.mjs'/.test(gr) && /privado\('\.\/escenas-herramientas-pago\.mjs'/.test(gr), '`grabar.mjs` carga las de pago solo si se copiaron del repositorio privado')
+  ok(!/^ {2}'h-[a-z0-9-]+': \{/m.test(leer('scripts/videos/escenas-herramientas.mjs')), '`escenas-herramientas.mjs` no lleva ninguna escena')
+  for (const f of ['scripts/videos/voz/sintetizar-google.mjs', 'scripts/videos/voz/sintetizar.py']) {
+    if (existsSync(join(RAIZ, f))) ok(!/\$\{x\.texto\}|\{x\["texto"\]\}/.test(leer(f)), `\`${f}\` no imprime el texto de los rótulos en el registro`)
+  }
+  if (existsSync(join(RAIZ, '../.github/workflows/voz.yml'))) {
+    const vy = leer('../.github/workflows/voz.yml')
+    ok(/contents: read/.test(vy) && /CURSO_VOZ_TOKEN/.test(vy) && !/git add app\/scripts\/videos\/voz/.test(vy), 'la voz se genera y se guarda en el repositorio privado, no aquí')
+  }
+  const RUTA_ESC = join(RAIZ, 'scripts/videos/escenas-pago.mjs')
+  if (existsSync(RUTA_ESC)) {
+    const pagas = [...readFileSync(RUTA_ESC, 'utf8').matchAll(/^ {2}'([a-z0-9-]+)':/gm)].map((m) => m[1])
+    const cerrados = TODAS.filter((id) => !GRATIS.includes(id)).map((id) => (LECCIONES[id] ?? LECCIONES_PUBLICAS[id])?.video?.archivo).filter(Boolean)
+    ok(!pagas.some((id) => libres.includes(id)) && (!HAY_PAGO || cerrados.every((id) => pagas.includes(id))), 'las escenas de pago son las de los videos cerrados')
   }
   for (const { codigo } of IDIOMAS) {
     const t = crearT(codigo)
