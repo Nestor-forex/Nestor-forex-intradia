@@ -706,6 +706,17 @@ export default {
     descargado: "تم تنزيل الملف.",
   },
   curso: {
+    // La caja fuerte A (2026-12-18): lo que se ve mientras se abre, o si no se puede abrir, una lección o un video de pago.
+    leccion_cargando: "جارٍ تحميل الدرس…",
+    leccion_sinPermiso: "هذا الدرس للمشتركين. إذا كنت قد دفعت ولم يُفتح، راسلنا من الدعم.",
+    leccion_sinPublicar: "لم يُنشر هذا الدرس بعد. حاول مرة أخرى لاحقًا.",
+    leccion_sinRed: "لا يوجد اتصال: يُنزَّل هذا الدرس من الإنترنت. حاول مرة أخرى عندما تتوفر الشبكة.",
+    leccion_fallo: "تعذّر فتح هذا الدرس. حاول مرة أخرى بعد قليل.",
+    video_cargando: "جارٍ تحميل الفيديو…",
+    video_sinPermiso: "هذا الفيديو للمشتركين. إذا كنت قد دفعت ولم يُفتح، راسلنا من الدعم.",
+    video_sinPublicar: "لم يُنشر هذا الفيديو بعد. حاول مرة أخرى لاحقًا.",
+    video_sinRed: "لا يوجد اتصال: يُشاهَد هذا الفيديو عبر الإنترنت. حاول مرة أخرى عندما تتوفر الشبكة.",
+    video_fallo: "تعذّر فتح هذا الفيديو. حاول مرة أخرى بعد قليل.",
     herramientas: "الأدوات بالفيديو",
     herramientasDesc: "فيديو قصير لكل أداة في هذا التطبيق: ما هي، وكيف تُستخدم، وما الذي لا تخبرك به.",
     aprender: "الدورة",

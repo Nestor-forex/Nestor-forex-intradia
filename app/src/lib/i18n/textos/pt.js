@@ -709,6 +709,17 @@ export default {
     descargado: "O arquivo foi baixado.",
   },
   curso: {
+    // La caja fuerte A (2026-12-18): lo que se ve mientras se abre, o si no se puede abrir, una lección o un video de pago.
+    leccion_cargando: "Carregando a lição…",
+    leccion_sinPermiso: "Esta lição é para assinantes. Se você já pagou e ela não abre, escreva-nos pelo Suporte.",
+    leccion_sinPublicar: "Esta lição ainda não foi publicada. Tente novamente mais tarde.",
+    leccion_sinRed: "Sem conexão: esta lição é baixada da internet. Tente novamente quando tiver rede.",
+    leccion_fallo: "Não foi possível abrir esta lição. Tente novamente em instantes.",
+    video_cargando: "Carregando o vídeo…",
+    video_sinPermiso: "Este vídeo é para assinantes. Se você já pagou e ele não abre, escreva-nos pelo Suporte.",
+    video_sinPublicar: "Este vídeo ainda não foi publicado. Tente novamente mais tarde.",
+    video_sinRed: "Sem conexão: este vídeo é visto pela internet. Tente novamente quando tiver rede.",
+    video_fallo: "Não foi possível abrir este vídeo. Tente novamente em instantes.",
     herramientas: "As ferramentas em vídeo",
     herramientasDesc: "Um vídeo curto para cada ferramenta deste app: o que é, como usar e o que ela NÃO te diz.",
     aprender: "Curso",

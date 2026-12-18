@@ -775,6 +775,17 @@ export default {
     descargado: "Se descargó el archivo.",
   },
   curso: {
+    // La caja fuerte A (2026-12-18): lo que se ve mientras se abre, o si no se puede abrir, una lección o un video de pago.
+    leccion_cargando: "Cargando la lección…",
+    leccion_sinPermiso: "Esta lección es para suscriptores. Si ya pagaste y no se abre, escríbenos desde Soporte.",
+    leccion_sinPublicar: "Esta lección todavía no está publicada. Vuelve a intentarlo más tarde.",
+    leccion_sinRed: "Sin conexión: esta lección se baja de internet. Vuelve a intentarlo cuando tengas red.",
+    leccion_fallo: "No se pudo abrir esta lección. Vuelve a intentarlo en un momento.",
+    video_cargando: "Cargando el video…",
+    video_sinPermiso: "Este video es para suscriptores. Si ya pagaste y no se abre, escríbenos desde Soporte.",
+    video_sinPublicar: "Este video todavía no está publicado. Vuelve a intentarlo más tarde.",
+    video_sinRed: "Sin conexión: este video se ve por internet. Vuelve a intentarlo cuando tengas red.",
+    video_fallo: "No se pudo abrir este video. Vuelve a intentarlo en un momento.",
     herramientas: "Las herramientas, en video",
     herramientasDesc: "Un video corto por cada herramienta de esta app: qué es, cómo se usa y lo que NO te dice.",
     aprender: "Curso",

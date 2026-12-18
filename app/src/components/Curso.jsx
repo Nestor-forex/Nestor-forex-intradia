@@ -12,7 +12,9 @@
 
 import { useState } from 'react'
 import { useIdioma } from '../lib/i18n'
-import { LECCIONES, MODULOS, PROXIMOS, URL_VIDEOS, moduloDe, progresoModulo, siguiente, texto, TODAS } from '../lib/curso'
+import { LECCIONES, MODULOS, PROXIMOS, URL_VIDEOS, esPago, moduloDe, progresoModulo, siguiente, texto, TODAS, videoEsCerrado } from '../lib/curso'
+import { useLeccionesPago } from '../lib/useLeccionesPago'
+import { useVideoCerrado } from '../lib/videoCerrado'
 import { useCurso } from '../lib/useCurso'
 import { herramientasDe } from '../lib/curso/herramientas'
 import { APP } from '../lib/identidad'
@@ -52,7 +54,21 @@ function Parrafos({ lista }) {
 // escrito encima, así que ya no va silenciado: se puede mirar con o sin
 // sonido. Dos formatos del mismo video: WebM (Chrome, Android) y MP4 (iPhone,
 // Safari).
-function VideoCurso({ video }) {
+function VideoCurso({ video, t }) {
+  // Los de las lecciones de pago y los de las herramientas viven cerrados en
+  // Firebase Storage (2026-12-18, la caja fuerte A): solo los ve un miembro
+  // aprobado. Los de las lecciones gratis siguen en la página pública.
+  const cerrado = videoEsCerrado(video.archivo)
+  const vc = useVideoCerrado(video.archivo, cerrado)
+  if (cerrado && vc.estado !== 'listo') {
+    return (
+      <p className="card" dir="auto" style={{ ...TEXTO, fontSize: 12.5, color: vc.estado === 'cargando' ? 'var(--text-muted)' : 'var(--amber)' }}>
+        {t(`curso.video_${vc.estado}`)}
+      </p>
+    )
+  }
+  const webm = cerrado ? vc.webm : `${URL_VIDEOS}${video.archivo}.webm`
+  const mp4 = cerrado ? vc.mp4 : `${URL_VIDEOS}${video.archivo}.mp4`
   return (
     <>
       <video
@@ -61,8 +77,8 @@ function VideoCurso({ video }) {
         preload="metadata"
         style={{ width: '100%', maxWidth: 420, borderRadius: 12, border: '1px solid var(--border)', background: '#000' }}
       >
-        <source src={`${URL_VIDEOS}${video.archivo}.webm`} type="video/webm" />
-        <source src={`${URL_VIDEOS}${video.archivo}.mp4`} type="video/mp4" />
+        {webm && <source src={webm} type="video/webm" />}
+        {mp4 && <source src={mp4} type="video/mp4" />}
       </video>
       <p style={{ ...TEXTO, fontSize: 12.5, color: 'var(--text-muted)' }}>{video.desc}</p>
     </>
@@ -78,7 +94,7 @@ function Herramienta({ h, onIr, t }) {
         <p style={{ ...TEXTO, color: 'var(--text)' }}>{h.que}</p>
       </Parte>
       <Parte titulo={t('curso.video')}>
-        <VideoCurso video={h.video} />
+        <VideoCurso video={h.video} t={t} />
       </Parte>
       <Parte titulo={t('curso.noDice')} borde="var(--amber)">
         <Parrafos lista={h.noDice} />
@@ -164,8 +180,24 @@ function Pregunta({ q, t }) {
 // en vez de «Marcar como terminada» sale la invitación a suscribirse, y
 // «Siguiente» solo lleva a otra lección gratis (`muestra.siguiente`).
 export function Leccion({ id, hecha, onTerminar, onSiguiente, onIr, t, muestra = null, mercado = null, perfil = null, onAnalizar = null }) {
-  const l = LECCIONES[id]
+  // Una lección de pago solo trae su título aquí: el cuerpo se lee de Firebase
+  // (2026-12-18, la caja fuerte A), y solo lo abre un miembro aprobado.
+  const pago = esPago(id)
+  const pagas = useLeccionesPago(pago)
+  const cuerpo = pago ? pagas.lecciones?.[id] : LECCIONES[id]
   const [estado, setEstado] = useState(null)
+  if (!cuerpo) {
+    const e = pago ? (pagas.estado === 'listo' ? 'sinPublicar' : pagas.estado) : 'fallo'
+    return (
+      <article {...ES} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <h2 style={{ margin: 0, fontSize: 19, fontWeight: 700 }}>{LECCIONES[id]?.titulo}</h2>
+        <p className="card" dir="auto" style={{ ...TEXTO, color: e === 'cargando' ? 'var(--text-muted)' : 'var(--amber)' }}>
+          {t(`curso.leccion_${e}`)}
+        </p>
+      </article>
+    )
+  }
+  const l = cuerpo
   const sig = muestra ? muestra.siguiente : siguiente(id)
   const terminar = async () => {
     setEstado('guardando')
@@ -201,7 +233,7 @@ export function Leccion({ id, hecha, onTerminar, onSiguiente, onIr, t, muestra =
       </Parte>
       {l.video && (
         <Parte titulo={t('curso.video')}>
-          <VideoCurso video={l.video} />
+          <VideoCurso video={l.video} t={t} />
         </Parte>
       )}
       <Parte titulo={t('curso.hazlo')}>

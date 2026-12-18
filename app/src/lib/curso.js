@@ -41,10 +41,26 @@ export const TODAS = Object.freeze(MODULOS.flatMap((m) => m.lecciones))
 // Lo que se ve SIN suscripción en la página web del curso (2026-11-22, lo pidió
 // Néstor como parte de la presentación): los módulos 0 y 2 enteros, y la
 // primera lección de cada uno de los demás. Ahí no se guarda ningún avance.
-// ⚠️ Es una puerta, no una caja fuerte: el resto también es público mientras
-// los repositorios lo sean.
+//
+// ⚠️ DESDE EL 2026-12-18 (la caja fuerte A) ESTO ES LO ÚNICO PÚBLICO. Las
+// demás lecciones solo tienen su título en `curso/es.js`; su cuerpo vive en el
+// repositorio privado y la app lo lee de Firebase (`useLeccionesPago.js`).
+// Las gratis tienen que ser EXACTAMENTE éstas: `prueba-curso.mjs` falla si una
+// gratis no trae su cuerpo o si una de pago lo trae.
 export const MODULOS_GRATIS = Object.freeze(['m0', 'm2'])
 export const GRATIS = Object.freeze(MODULOS.flatMap((m) => (MODULOS_GRATIS.includes(m.id) ? m.lecciones : m.lecciones.slice(0, 1))))
+
+/** ¿El cuerpo de esta lección vive en el repositorio privado? */
+export const esPago = (idLeccion) => LECCIONES[idLeccion]?.pago === true
+
+// Los videos que se pueden ver sin suscripción: los de las lecciones gratis.
+// Los demás (lecciones de pago y herramientas) viven en Firebase Storage
+// (`videoCerrado.js`), y `prueba-curso.mjs` falla si alguno de ellos vuelve a
+// la carpeta pública `public/curso/videos/`.
+export const VIDEOS_PUBLICOS = Object.freeze(GRATIS.map((id) => LECCIONES[id].video?.archivo).filter(Boolean))
+
+/** ¿Este video vive cerrado en Storage? */
+export const videoEsCerrado = (archivo) => !VIDEOS_PUBLICOS.includes(archivo)
 
 // La lección gratis que va después de ésta, o null si es la última.
 export function siguienteGratis(idLeccion) {

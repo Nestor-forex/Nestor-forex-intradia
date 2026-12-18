@@ -4,10 +4,10 @@
 //
 // GEMELO: el curso, sus lecciones y su pantalla son iguales en las dos apps.
 
-import { existsSync, readFileSync, statSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-import { fileURLToPath } from 'node:url'
-import { LECCIONES, MAX_HECHAS, MODULOS, PROXIMOS, TODAS, conHecha, leerHechas, modulosTerminados, progresoModulo, siguiente } from '../src/lib/curso.js'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+import { LECCIONES as LECCIONES_PUBLICAS, GRATIS, VIDEOS_PUBLICOS, esPago, MAX_HECHAS, MODULOS, PROXIMOS, TODAS, conHecha, leerHechas, modulosTerminados, progresoModulo, siguiente } from '../src/lib/curso.js'
 import { OPS_PARA_CREER } from '../src/lib/sombra.js'
 import { margen } from '../src/lib/diagnostico.js'
 import { calcularLote } from '../src/lib/calc.js'
@@ -27,11 +27,23 @@ function ok(cond, msg) {
   console.log(`${cond ? '  ✓' : '  ✗ MAL'} ${msg}`)
 }
 
+// ⚠️ LAS LECCIONES DE PAGO NO ESTÁN EN ESTE REPOSITORIO (2026-12-18, la caja
+// fuerte A). Viven en el repositorio privado `nestor-forex-curso`, y el
+// workflow «Publicar el curso cerrado» copia su archivo a
+// `src/lib/curso/pago.js` (bloqueado en `.gitignore`) antes de correr esta
+// prueba. Con ese archivo se comprueba TODO; sin él, solo las gratis, y se dice.
+const RUTA_PAGO = join(RAIZ, 'src/lib/curso/pago.js')
+const HAY_PAGO = existsSync(RUTA_PAGO)
+const PAGO = HAY_PAGO ? (await import(pathToFileURL(RUTA_PAGO).href)).LECCIONES_PAGO : {}
+const LECCIONES = { ...LECCIONES_PUBLICAS, ...PAGO }
+const CON_CUERPO = TODAS.filter((id) => !LECCIONES[id].pago)
+console.log(HAY_PAGO ? `\n(con las lecciones de pago: ${Object.keys(PAGO).length})` : '\n(SIN las lecciones de pago: no está src/lib/curso/pago.js; se comprueban solo las gratis)')
+
 console.log('\n1. Cada lección tiene todas sus partes')
 const TABS = ['barrido', 'analizar', 'diario', 'historial', 'avisos', 'calc']
 ok(TODAS.length > 0 && TODAS.every((id) => LECCIONES[id]), 'todas las lecciones de los módulos existen')
 ok(Object.keys(LECCIONES).every((id) => TODAS.includes(id)), 'ninguna lección suelta fuera de un módulo')
-for (const id of TODAS) {
+for (const id of CON_CUERPO) {
   const l = LECCIONES[id]
   const partes = typeof l.titulo === 'string' && l.titulo && l.objetivo && l.explicacion?.length && l.ejemplo?.length
   ok(partes, `${id}: título, objetivo, explicación y ejemplo`)
@@ -54,10 +66,12 @@ const broker = Buffer.from('YXZhdHJhZGU=', 'base64').toString()
 ok(!todo.toLowerCase().includes(broker) && !todo.toLowerCase().includes('ava trade'), 'no nombra al bróker del desarrollador')
 
 console.log('\n3. Los números salen del código, no a mano')
+if (!HAY_PAGO) console.log('  (se salta: los números de las lecciones de pago los comprueba el workflow con pago.js)')
+else {
 const m00 = JSON.stringify(LECCIONES['m0-1']) + JSON.stringify(LECCIONES['m0-2'])
 ok(m00.includes(`${OPS_PARA_CREER} operaciones`), 'el listón de la sombra se lee de `sombra.js`')
 ok(LECCIONES['m0-2'].ejemplo.some((p) => p.includes(`±${margen(25)}`)), 'el margen de 25 operaciones se calcula con `margen()`')
-const es = leer('src/lib/curso/es.js')
+const es = leer('src/lib/curso/es.js') + leer('src/lib/curso/base.js') + leer('src/lib/curso/pago.js')
 ok(/import \{ OPS_PARA_CREER \} from '\.\.\/sombra\.js'/.test(es) && /import \{[^}]*\bmargen\b[^}]*\} from '\.\.\/diagnostico\.js'/.test(es), 'las lecciones importan el listón y el margen')
 // El ejemplo del lote tiene que cuadrar con la calculadora de verdad.
 const a = calcularLote({ capital: 1000, riesgoPct: 1, pips: 25, par: 'EUR/USD', tasas: {} })
@@ -131,7 +145,7 @@ ok(pipUSD('EUR/USD', {}) === 10 && LECCIONES['m1-2'].ejemplo.some((p) => p.inclu
   const coma = (n) => String(n).replace('.', ',')
   const m61 = JSON.stringify(LECCIONES['m6-1'])
   ok(m61.includes(`EUR/USD cuesta ${coma(spreadDe('EUR/USD'))} pips`) && m61.includes(`NZD/CHF ${coma(spreadDe('NZD/CHF'))}`), 'el módulo 6 dice el spread de la tabla de costes de esta app')
-  const es = readFileSync(new URL('../src/lib/curso/es.js', import.meta.url), 'utf8')
+  const es = readFileSync(new URL('../src/lib/curso/base.js', import.meta.url), 'utf8')
   ok(/import \{ spreadDe \} from '\.\.\/\.\.\/\.\.\/scripts\/lib\/costes\.mjs'/.test(es) && !/SPREAD_PIPS/.test(es), 'y la lección importa `spreadDe` en vez de copiar la tabla')
   ok(JSON.stringify(LECCIONES['m6-2']).includes(`menor de ${coma(UMBRAL_NEUTRO)} puntos`), 'la banda en la que el swap «apenas pesa» sale de `UMBRAL_NEUTRO`')
   ok(Math.abs(aciertoParaEmpatar(0, 30) - 0.5) < 1e-12 && Math.abs(aciertoParaEmpatar(2, 30) - 32 / 60) < 1e-12, 'el acierto para empatar: 50 % sin coste, (1 + coste) ÷ 2 con coste')
@@ -145,7 +159,7 @@ ok(pipUSD('EUR/USD', {}) === 10 && LECCIONES['m1-2'].ejemplo.some((p) => p.inclu
   // lista vive solo en la app de swing, que es la que publica las noticias).
   const { HORAS_VISTA } = await import('../src/lib/calendario.js')
   ok(JSON.stringify(LECCIONES['m7-1']).includes(`próximas ${HORAS_VISTA} horas`), 'el módulo 7 dice cuántas horas enseña el calendario (`HORAS_VISTA`)')
-  const es = readFileSync(new URL('../src/lib/curso/es.js', import.meta.url), 'utf8')
+  const es = readFileSync(new URL('../src/lib/curso/base.js', import.meta.url), 'utf8')
   ok(/import \{ HORAS_VISTA \} from '\.\.\/calendario\.js'/.test(es), 'y lo importa en vez de escribirlo')
   const m73 = JSON.stringify(LECCIONES['m7-3'])
   const rutaNoticias = new URL('./lib/noticias.mjs', import.meta.url)
@@ -271,18 +285,27 @@ ok(pipUSD('EUR/USD', {}) === 10 && LECCIONES['m1-2'].ejemplo.some((p) => p.inclu
   ok(ra.pct === 70 && ra.neto === -20 && m123.includes('70 % ±31') && m123.includes('−20,00'), 'el ejemplo de acierto alto y neto negativo sale de `resumir`')
   ok(/cada app tiene su propio Diario/i.test(m123), 'la lección dice que cada app tiene su Diario')
 }
+}
 
 // Los videos: cada uno tiene su descripción, y CADA app guarda los suyos
-// (2026-11-20): el archivo tiene que existir en este repositorio y pesar poco.
+// (2026-11-20). Desde el 2026-12-18 (la caja fuerte A) en la carpeta PÚBLICA
+// solo pueden estar los de las lecciones GRATIS: los de pago y los de las
+// herramientas viven cerrados en Firebase Storage.
 const DIR_VIDEOS = join(RAIZ, 'public/curso/videos')
 for (const id of TODAS) {
   const v = LECCIONES[id].video
   if (!v) continue
   ok(typeof v.archivo === 'string' && !/\./.test(v.archivo) && v.desc, `${id}: el video tiene nombre (sin extensión) y descripción`)
+  if (!GRATIS.includes(id)) continue
   for (const ext of ['webm', 'mp4']) {
     const ruta = join(DIR_VIDEOS, `${v.archivo}.${ext}`)
     ok(existsSync(ruta) && statSync(ruta).size < 3 * 1024 * 1024, `${id}: ${v.archivo}.${ext} existe en ESTA app y pesa menos de 3 MB`)
   }
+}
+{
+  const enCarpeta = existsSync(DIR_VIDEOS) ? readdirSync(DIR_VIDEOS).filter((a) => /\.(webm|mp4)$/.test(a)) : []
+  const deMas = enCarpeta.filter((a) => !VIDEOS_PUBLICOS.includes(a.replace(/\.(webm|mp4)$/, '')))
+  ok(enCarpeta.length > 0 && deMas.length === 0, `en la carpeta pública solo hay videos de lecciones gratis${deMas.length ? ' (sobran: ' + deMas.join(', ') + ')' : ''}`)
 }
 {
   const cj = leer('src/lib/curso.js')
@@ -304,12 +327,9 @@ console.log('\n3b. Las herramientas en video: cada app las suyas (2026-11-20)')
   }
   const deEsta = herramientasDe(APP)
   ok(deEsta.every((h) => h.apps.includes(APP)), 'esta app solo enseña las herramientas que tiene')
-  for (const h of deEsta) {
-    for (const ext of ['webm', 'mp4']) {
-      const ruta = join(DIR_VIDEOS, `${h.video.archivo}.${ext}`)
-      ok(existsSync(ruta) && statSync(ruta).size < 3 * 1024 * 1024, `${h.id}: ${h.video.archivo}.${ext} grabado en ESTA app y pesa menos de 3 MB`)
-    }
-  }
+  // Sus videos viven cerrados en Storage (2026-12-18): no pueden estar en la
+  // carpeta pública.
+  ok(deEsta.every((h) => !VIDEOS_PUBLICOS.includes(h.video.archivo) && !existsSync(join(DIR_VIDEOS, `${h.video.archivo}.mp4`))), 'los videos de las herramientas no están en la carpeta pública')
   // Cada herramienta tiene su escena de grabación, y al revés.
   const escenas = existsSync(join(RAIZ, 'scripts/videos/escenas-herramientas.mjs')) ? leer('scripts/videos/escenas-herramientas.mjs') : ''
   const idsEscenas = [...escenas.matchAll(/^ {2}'(h-[a-z0-9-]+)': \{/gm)].map((m) => m[1])
@@ -360,6 +380,35 @@ for (const { codigo } of IDIOMAS) {
   const t = crearT(codigo)
   const faltan = claves.filter((k) => !t(`curso.${k}`))
   ok(!faltan.length && t('curso.modulo', { n: 3 }).includes('3') && t('insig.cursoT') && t('insig.cursoD', { meta: 1 }).includes('1'), `${codigo}: todos los textos${faltan.length ? ' (faltan: ' + faltan.join(', ') + ')' : ''}`)
+}
+
+console.log('\n9. La caja fuerte A (2026-12-18): lo de pago no está en este repositorio')
+{
+  // Gratis = cuerpo entero; de pago = solo título. Ni una más, ni una menos.
+  for (const id of TODAS) {
+    const l = LECCIONES_PUBLICAS[id]
+    if (GRATIS.includes(id)) ok(!l.pago && Array.isArray(l.explicacion), `${id}: es gratis y su cuerpo está en la app`)
+    else ok(l.pago === true && Object.keys(l).sort().join() === 'pago,titulo', `${id}: es de pago y aquí solo está su título`)
+  }
+  ok(GRATIS.length > 0 && TODAS.some((id) => esPago(id)), 'hay lecciones gratis y de pago')
+  ok(/^src\/lib\/curso\/pago\.js$/m.test(leer('.gitignore')), '`.gitignore` bloquea `src/lib/curso/pago.js`')
+  const base = leer('src/lib/curso/base.js')
+  ok(!/explicacion:|noDice:|preguntas:/.test(base), '`base.js` no lleva texto de ninguna lección')
+  const pant = leer('src/components/Curso.jsx')
+  ok(/useLeccionesPago\(pago\)/.test(pant) && /useVideoCerrado\(video\.archivo, cerrado\)/.test(pant), 'la pantalla lee lo de pago de Firebase')
+  ok(pant.indexOf('const [estado, setEstado] = useState(null)') < pant.indexOf('if (!cuerpo)'), 'los ganchos de React van antes de salir sin cuerpo')
+  const r = leer('../firestore.rules')
+  ok(/match \/curso\/\{app\} \{\s*allow get: if request\.auth != null\s*&& \(esAdmin\(\) \|\| estaAprobado\(request\.auth\.uid\)\);\s*\}/.test(r), 'Firestore: `curso/{app}` solo lo lee un aprobado o el administrador, y nadie lo escribe')
+  if (existsSync(join(RAIZ, '../storage.rules'))) {
+    const st = leer('../storage.rules')
+    ok(/match \/curso\/\{app\}\/videos\/\{archivo\}/.test(st) && /\.data\.estado == 'aprobado'/.test(st) && !/allow (write|create|update|delete)/.test(st), 'Storage: los videos los lee un aprobado y nadie los escribe desde un teléfono')
+  }
+  for (const { codigo } of IDIOMAS) {
+    const t = crearT(codigo)
+    const estados = ['cargando', 'sinPermiso', 'sinPublicar', 'sinRed', 'fallo']
+    const faltan = estados.flatMap((e) => [`leccion_${e}`, `video_${e}`]).filter((k) => !t(`curso.${k}`))
+    ok(!faltan.length, `${codigo}: los avisos de lo cerrado${faltan.length ? ' (faltan: ' + faltan.join(', ') + ')' : ''}`)
+  }
 }
 
 console.log(mal ? `\n✗ ${mal} comprobación(es) fallaron.` : '\n✓ Todo bien.')
