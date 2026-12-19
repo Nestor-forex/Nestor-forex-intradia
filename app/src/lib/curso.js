@@ -53,6 +53,42 @@ export const GRATIS = Object.freeze(MODULOS.flatMap((m) => (MODULOS_GRATIS.inclu
 /** ¿El cuerpo de esta lección vive en el repositorio privado? */
 export const esPago = (idLeccion) => LECCIONES[idLeccion]?.pago === true
 
+// LO QUE SE ABRE EN LA PRUEBA GRATIS DE 7 DÍAS (2026-12-19). Néstor: «deja el
+// curso con las clases necesarias para que quien lo pruebe compruebe que de
+// verdad ahorra mucho tiempo para operar, además que el principiante tiene la
+// oportunidad de aprender y los medianos o expertos tengan una herramienta de
+// calidad que ellos mismos pueden comprobar».
+//
+// Las 16 gratis, más estas seis de pago, elegidas por eso:
+//   - para el principiante: m1-2 (el pip y el lote: sin él no se entiende el
+//     módulo 2) y m3-2 (el freno del día, la herramienta que lo protege);
+//   - para ver el ahorro de tiempo: m4-4 (de la fuerza a un par, el corazón
+//     del Paso a paso) y m9-2 (las cuatro preguntas que la tarjeta del
+//     Analizador contesta sola);
+//   - para que el experto lo compruebe: m11-2 (cuándo dos números son
+//     distintos de verdad) y m11-3 (el número que se elige después de mirar).
+// Y TODOS los videos de las herramientas: enseñan a usar la app, que es lo que
+// se prueba en esa semana.
+//
+// ⚠️ Viven aparte en Firebase (`cursoPrueba/{app}` y
+// `cursoPrueba/{app}/videos/`), que lee cualquier miembro aprobado, también el
+// de prueba. Las otras 16 de pago siguen en `curso/{app}`, que solo lee quien
+// tiene un plan de pago. Las reglas no saben qué lección es cuál: lo decide en
+// qué documento se publicó, y eso lo decide esta lista.
+export const PRUEBA_EXTRA = Object.freeze(['m1-2', 'm3-2', 'm4-4', 'm9-2', 'm11-2', 'm11-3'])
+
+/** Las lecciones que puede leer alguien en su prueba gratis. */
+export const EN_PRUEBA = Object.freeze([...GRATIS, ...PRUEBA_EXTRA])
+
+/** ¿Esta lección se abre en la prueba gratis? */
+export const abiertaEnPrueba = (idLeccion) => EN_PRUEBA.includes(idLeccion)
+
+/**
+ * ¿Este video cerrado se abre en la prueba? Los de las herramientas empiezan
+ * por `h-`; los de las lecciones se llaman como su lección.
+ */
+export const videoDePrueba = (archivo) => typeof archivo === 'string' && (archivo.startsWith('h-') || PRUEBA_EXTRA.includes(archivo))
+
 // Los videos que se pueden ver sin suscripción: los de las lecciones gratis.
 // Los demás (lecciones de pago y herramientas) viven en Firebase Storage
 // (`videoCerrado.js`), y `prueba-curso.mjs` falla si alguno de ellos vuelve a

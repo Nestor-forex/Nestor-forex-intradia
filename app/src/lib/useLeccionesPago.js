@@ -13,6 +13,11 @@
 // ⚠️ NO SE GUARDA EN EL TELÉFONO (ni localStorage ni nada): una copia guardada
 // seguiría ahí después de que a alguien se le venza la suscripción.
 //
+// ⚠️ DESDE EL 2026-12-19 SON DOS DOCUMENTOS (`curso.js`, `PRUEBA_EXTRA`):
+// `cursoPrueba/{app}` trae las seis de pago que se abren en la prueba gratis y
+// lo lee cualquier miembro aprobado; `curso/{app}` trae las demás y solo lo lee
+// quien tiene un plan de pago. Cada uno se baja aparte y solo si hace falta.
+//
 // Este archivo es GEMELO: el documento lo elige `APP`.
 
 import { useEffect, useState } from 'react'
@@ -20,9 +25,12 @@ import { doc, getDoc } from 'firebase/firestore'
 import { db } from './firebase'
 import { APP } from './identidad.js'
 
-// Lo que se bajó en esta sesión. Se comparte entre todas las pantallas.
-let guardado = null
-let enCamino = null
+// Las dos colecciones, según de qué lección se trate.
+export const COLECCION = Object.freeze({ pago: 'curso', prueba: 'cursoPrueba' })
+
+// Lo que se bajó en esta sesión, por colección. Se comparte entre pantallas.
+const guardado = { pago: null, prueba: null }
+const enCamino = { pago: null, prueba: null }
 
 /**
  * Convierte el documento en las lecciones. Devuelve `null` si el documento no
@@ -46,32 +54,33 @@ export function estadoDeError(e) {
   return 'fallo'
 }
 
-function bajar() {
-  if (guardado) return Promise.resolve(guardado)
-  if (!enCamino) {
-    enCamino = getDoc(doc(db, 'curso', APP))
+function bajar(cual) {
+  if (guardado[cual]) return Promise.resolve(guardado[cual])
+  if (!enCamino[cual]) {
+    enCamino[cual] = getDoc(doc(db, COLECCION[cual], APP))
       .then((snap) => {
         if (!snap.exists()) return { estado: 'sinPublicar', lecciones: null }
         const lecciones = leccionesDeDocumento(snap.data())
         if (!lecciones) return { estado: 'fallo', lecciones: null }
-        guardado = { estado: 'listo', lecciones }
-        return guardado
+        guardado[cual] = { estado: 'listo', lecciones }
+        return guardado[cual]
       })
       .catch((e) => ({ estado: estadoDeError(e), lecciones: null }))
       // Si falló, la próxima vez se vuelve a intentar.
       .finally(() => {
-        enCamino = null
+        enCamino[cual] = null
       })
   }
-  return enCamino
+  return enCamino[cual]
 }
 
 /**
  * `{ estado, lecciones }`. `estado`: 'apagado' (no hace falta), 'cargando',
- * 'listo', 'sinPermiso', 'sinPublicar', 'sinRed' o 'fallo'.
+ * 'listo', 'sinPermiso', 'sinPublicar', 'sinRed' o 'fallo'. `cual`: 'pago' o
+ * 'prueba' (de qué documento sale la lección).
  */
-export function useLeccionesPago(activo) {
-  const [r, setR] = useState(() => (activo ? guardado ?? { estado: 'cargando', lecciones: null } : { estado: 'apagado', lecciones: null }))
+export function useLeccionesPago(activo, cual = 'pago') {
+  const [r, setR] = useState(() => (activo ? guardado[cual] ?? { estado: 'cargando', lecciones: null } : { estado: 'apagado', lecciones: null }))
   useEffect(() => {
     if (!activo) return undefined
     if (!db) {
@@ -79,19 +88,21 @@ export function useLeccionesPago(activo) {
       return undefined
     }
     let vivo = true
-    if (!guardado) setR({ estado: 'cargando', lecciones: null })
-    bajar().then((x) => {
+    if (!guardado[cual]) setR({ estado: 'cargando', lecciones: null })
+    bajar(cual).then((x) => {
       if (vivo) setR(x)
     })
     return () => {
       vivo = false
     }
-  }, [activo])
+  }, [activo, cual])
   return activo ? r : { estado: 'apagado', lecciones: null }
 }
 
 // Para las pruebas: olvidar lo bajado.
 export function _olvidar() {
-  guardado = null
-  enCamino = null
+  for (const k of Object.keys(guardado)) {
+    guardado[k] = null
+    enCamino[k] = null
+  }
 }

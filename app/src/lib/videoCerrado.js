@@ -15,14 +15,20 @@
 // ⚠️ `firebase/storage` se carga SOLO cuando hace falta un video cerrado: así
 // la app no crece para quien nunca abre el curso.
 //
+// ⚠️ DESDE EL 2026-12-19 SON DOS CARPETAS (`curso.js`, `videoDePrueba`): los
+// de las herramientas y los de las seis lecciones que se abren en la prueba
+// gratis viven en `cursoPrueba/{app}/videos/` (los lee cualquier miembro
+// aprobado); los demás, en `curso/{app}/videos/` (solo con un plan de pago).
+//
 // Este archivo es GEMELO: la carpeta la elige `APP`.
 
 import { useEffect, useState } from 'react'
 import { app } from './firebase'
 import { APP } from './identidad.js'
+import { videoDePrueba } from './curso.js'
 
 /** La ruta de un video cerrado en Storage. */
-export const rutaVideoCerrado = (archivo, ext) => `curso/${APP}/videos/${archivo}.${ext}`
+export const rutaVideoCerrado = (archivo, ext) => `${videoDePrueba(archivo) ? 'cursoPrueba' : 'curso'}/${APP}/videos/${archivo}.${ext}`
 
 // Direcciones ya pedidas en esta sesión.
 const guardadas = new Map()

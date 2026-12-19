@@ -7,8 +7,9 @@
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { LECCIONES as LECCIONES_PUBLICAS, GRATIS, VIDEOS_PUBLICOS, esPago, MAX_HECHAS, MODULOS, PROXIMOS, TODAS, conHecha, leerHechas, modulosTerminados, progresoModulo, siguiente } from '../src/lib/curso.js'
+import { LECCIONES as LECCIONES_PUBLICAS, GRATIS, VIDEOS_PUBLICOS, esPago, PRUEBA_EXTRA, EN_PRUEBA, abiertaEnPrueba, videoDePrueba, MAX_HECHAS, MODULOS, PROXIMOS, TODAS, conHecha, leerHechas, modulosTerminados, progresoModulo, siguiente } from '../src/lib/curso.js'
 import { OPS_PARA_CREER } from '../src/lib/sombra.js'
+import { PLANES_ELEGIBLES } from '../src/lib/planes.js'
 import { margen } from '../src/lib/diagnostico.js'
 import { calcularLote } from '../src/lib/calc.js'
 import { calcularInsignias } from '../src/lib/insignias.js'
@@ -401,13 +402,24 @@ console.log('\n9. La caja fuerte A (2026-12-18): lo de pago no está en este rep
   const base = leer('src/lib/curso/base.js')
   ok(!/explicacion:|noDice:|preguntas:/.test(base), '`base.js` no lleva texto de ninguna lección')
   const pant = leer('src/components/Curso.jsx')
-  ok(/useLeccionesPago\(pago\)/.test(pant) && /useVideoCerrado\(video\.archivo, cerrado\)/.test(pant), 'la pantalla lee lo de pago de Firebase')
+  ok(/useLeccionesPago\(pago && !soloPago,/.test(pant) && /useVideoCerrado\(video\.archivo, cerrado && !soloPago\)/.test(pant), 'la pantalla lee lo de pago de Firebase')
   ok(pant.indexOf('const [estado, setEstado] = useState(null)') < pant.indexOf('if (!cuerpo)'), 'los ganchos de React van antes de salir sin cuerpo')
   const r = leer('../firestore.rules')
-  ok(/match \/curso\/\{app\} \{\s*allow get: if request\.auth != null\s*&& \(esAdmin\(\) \|\| estaAprobado\(request\.auth\.uid\)\);\s*\}/.test(r), 'Firestore: `curso/{app}` solo lo lee un aprobado o el administrador, y nadie lo escribe')
+  ok(/match \/curso\/\{app\} \{\s*allow get: if request\.auth != null\s*&& \(esAdmin\(\) \|\| tienePlanDePago\(request\.auth\.uid\)\);\s*\}/.test(r), 'Firestore: `curso/{app}` solo lo lee quien tiene un plan de pago o el administrador, y nadie lo escribe')
+  ok(/match \/cursoPrueba\/\{app\} \{\s*allow get: if request\.auth != null\s*&& \(esAdmin\(\) \|\| estaAprobado\(request\.auth\.uid\)\);\s*\}/.test(r), 'Firestore: `cursoPrueba/{app}` lo lee cualquier aprobado (también en la prueba)')
+  {
+    const fn = r.slice(r.indexOf('function tienePlanDePago'), r.indexOf('}', r.indexOf('function tienePlanDePago')))
+    const lista = fn.match(/in \[([^\]]*)\]/)?.[1].split(',').map((x) => x.trim().replace(/'/g, '')).sort()
+    ok(/get\('plan', 'completa'\)/.test(fn) && JSON.stringify(lista) === JSON.stringify([...PLANES_ELEGIBLES].sort()) && !lista?.includes('prueba'),
+      'el plan de pago de las reglas es el de `planes.js` (sin plan = completa; la prueba NO)')
+  }
   if (existsSync(join(RAIZ, '../storage.rules'))) {
     const st = leer('../storage.rules')
-    ok(/match \/curso\/\{app\}\/videos\/\{archivo\}/.test(st) && /\.data\.estado == 'aprobado'/.test(st) && !/allow (write|create|update|delete)/.test(st), 'Storage: los videos los lee un aprobado y nadie los escribe desde un teléfono')
+    const bloquePago = st.slice(st.indexOf('match /curso/{app}/videos/{archivo}'), st.indexOf('match /cursoPrueba/'))
+    const bloquePrueba = st.slice(st.indexOf('match /cursoPrueba/{app}/videos/{archivo}'))
+    ok(st.indexOf('match /cursoPrueba/') > 0 && /get\('plan', 'completa'\) in \['completa', 'swing', 'intradia'\]/.test(bloquePago), 'Storage: los videos de pago piden un plan de pago')
+    ok(/\.data\.estado == 'aprobado'/.test(bloquePrueba) && !/plan/.test(bloquePrueba), 'Storage: los de la prueba los lee cualquier aprobado')
+    ok(!/allow (write|create|update|delete)/.test(st), 'Storage: nadie escribe videos desde un teléfono')
   }
   // Los rótulos de los videos de pago tampoco (2026-12-18): sus escenas y su
   // voz viven en el repositorio privado. Aquí solo quedan las gratis.
@@ -442,6 +454,30 @@ console.log('\n9. La caja fuerte A (2026-12-18): lo de pago no está en este rep
     const estados = ['cargando', 'sinPermiso', 'sinPublicar', 'sinRed', 'fallo']
     const faltan = estados.flatMap((e) => [`leccion_${e}`, `video_${e}`]).filter((k) => !t(`curso.${k}`))
     ok(!faltan.length, `${codigo}: los avisos de lo cerrado${faltan.length ? ' (faltan: ' + faltan.join(', ') + ')' : ''}`)
+  }
+}
+
+
+console.log('\n10. La prueba gratis (2026-12-19): lo que se abre y lo que no')
+{
+  ok(PRUEBA_EXTRA.every((id) => esPago(id)), 'las lecciones de más de la prueba son de pago (las gratis ya se ven)')
+  ok(EN_PRUEBA.length === GRATIS.length + PRUEBA_EXTRA.length && new Set(EN_PRUEBA).size === EN_PRUEBA.length, `en la prueba se abren ${EN_PRUEBA.length} lecciones, sin repetir`)
+  ok(TODAS.some((id) => esPago(id) && !abiertaEnPrueba(id)), 'y quedan lecciones que solo se abren al pagar')
+  ok(videoDePrueba('h-rsi') && videoDePrueba('m4-4') && !videoDePrueba('m4-2') && !videoDePrueba(null), 'los videos de herramientas y los de esas lecciones se abren en la prueba; los demás no')
+  ok(/videoDePrueba\(archivo\) \? 'cursoPrueba' : 'curso'/.test(leer('src/lib/videoCerrado.js')), 'cada video se pide a su carpeta')
+  ok(/COLECCION = Object\.freeze\(\{ pago: 'curso', prueba: 'cursoPrueba' \}\)/.test(leer('src/lib/useLeccionesPago.js')), 'cada lección se lee de su documento')
+  const pant = leer('src/components/Curso.jsx')
+  ok(/planDe\(ficha\) === 'prueba'/.test(pant) && (pant.match(/enPrueba=\{enPrueba\}/g) || []).length >= 5, 'la pantalla sabe si es una prueba y se lo pasa a las lecciones y los videos')
+  ok(/PRUEBA_EXTRA\.includes\(id\) \? 'prueba' : 'pago'/.test(pant), 'las seis de la prueba se leen de `cursoPrueba`')
+  const ev = leer('scripts/evaluar-curso.mjs')
+  ok(/PRUEBA_EXTRA/.test(ev) && /jsonPrueba/.test(ev) && /videosPrueba/.test(ev), 'el publicador parte lo de pago en los dos documentos')
+  if (existsSync(join(RAIZ, 'scripts/publicar-curso.mjs'))) {
+    const { carpetaDeVideo } = await import(pathToFileURL(join(RAIZ, 'scripts/publicar-curso.mjs')).href)
+    ok(carpetaDeVideo('h-rsi.mp4', ['h-rsi']) === 'cursoPrueba' && carpetaDeVideo('m4-2.webm', ['h-rsi']) === 'curso', 'el publicador sube cada video a su carpeta')
+  }
+  for (const { codigo } of IDIOMAS) {
+    const t = crearT(codigo)
+    ok(t('curso.leccion_soloPago', { n: 22 }).includes('22') && t('curso.video_soloPago') && t('curso.alSuscribirte'), `${codigo}: los textos de la prueba`)
   }
 }
 

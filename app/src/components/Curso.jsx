@@ -12,7 +12,8 @@
 
 import { useState } from 'react'
 import { useIdioma } from '../lib/i18n'
-import { LECCIONES, MODULOS, PROXIMOS, URL_VIDEOS, esPago, moduloDe, progresoModulo, siguiente, texto, TODAS, videoEsCerrado } from '../lib/curso'
+import { EN_PRUEBA, LECCIONES, MODULOS, PROXIMOS, PRUEBA_EXTRA, URL_VIDEOS, abiertaEnPrueba, esPago, moduloDe, progresoModulo, siguiente, texto, TODAS, videoDePrueba, videoEsCerrado } from '../lib/curso'
+import { planDe } from '../lib/planes'
 import { useLeccionesPago } from '../lib/useLeccionesPago'
 import { useVideoCerrado } from '../lib/videoCerrado'
 import { useCurso } from '../lib/useCurso'
@@ -54,12 +55,22 @@ function Parrafos({ lista }) {
 // escrito encima, así que ya no va silenciado: se puede mirar con o sin
 // sonido. Dos formatos del mismo video: WebM (Chrome, Android) y MP4 (iPhone,
 // Safari).
-function VideoCurso({ video, t }) {
+function VideoCurso({ video, t, enPrueba = false }) {
   // Los de las lecciones de pago y los de las herramientas viven cerrados en
   // Firebase Storage (2026-12-18, la caja fuerte A): solo los ve un miembro
   // aprobado. Los de las lecciones gratis siguen en la página pública.
   const cerrado = videoEsCerrado(video.archivo)
-  const vc = useVideoCerrado(video.archivo, cerrado)
+  // En la prueba gratis solo se abren los de las herramientas y los de las
+  // seis lecciones de `PRUEBA_EXTRA`: los demás ni se piden (2026-12-19).
+  const soloPago = cerrado && enPrueba && !videoDePrueba(video.archivo)
+  const vc = useVideoCerrado(video.archivo, cerrado && !soloPago)
+  if (soloPago) {
+    return (
+      <p className="card" dir="auto" style={{ ...TEXTO, fontSize: 12.5, color: 'var(--amber)' }}>
+        {t('curso.video_soloPago')}
+      </p>
+    )
+  }
   if (cerrado && vc.estado !== 'listo') {
     return (
       <p className="card" dir="auto" style={{ ...TEXTO, fontSize: 12.5, color: vc.estado === 'cargando' ? 'var(--text-muted)' : 'var(--amber)' }}>
@@ -86,7 +97,7 @@ function VideoCurso({ video, t }) {
 }
 
 // Una herramienta: qué es, el video, lo que NO te dice y dónde probarla.
-function Herramienta({ h, onIr, t }) {
+function Herramienta({ h, onIr, t, enPrueba = false }) {
   return (
     <article {...ES} style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
       <h2 style={{ margin: 0, fontSize: 19, fontWeight: 700 }}>{h.titulo}</h2>
@@ -94,7 +105,7 @@ function Herramienta({ h, onIr, t }) {
         <p style={{ ...TEXTO, color: 'var(--text)' }}>{h.que}</p>
       </Parte>
       <Parte titulo={t('curso.video')}>
-        <VideoCurso video={h.video} t={t} />
+        <VideoCurso video={h.video} t={t} enPrueba={enPrueba} />
       </Parte>
       <Parte titulo={t('curso.noDice')} borde="var(--amber)">
         <Parrafos lista={h.noDice} />
@@ -179,20 +190,23 @@ function Pregunta({ q, t }) {
 // `muestra`: la lección se ve SIN suscripción (página web). No se guarda nada:
 // en vez de «Marcar como terminada» sale la invitación a suscribirse, y
 // «Siguiente» solo lleva a otra lección gratis (`muestra.siguiente`).
-export function Leccion({ id, hecha, onTerminar, onSiguiente, onIr, t, muestra = null, mercado = null, perfil = null, onAnalizar = null }) {
+export function Leccion({ id, hecha, onTerminar, onSiguiente, onIr, t, muestra = null, mercado = null, perfil = null, onAnalizar = null, enPrueba = false }) {
   // Una lección de pago solo trae su título aquí: el cuerpo se lee de Firebase
   // (2026-12-18, la caja fuerte A), y solo lo abre un miembro aprobado.
+  // En la prueba gratis se abren solo las de `EN_PRUEBA` (2026-12-19): las
+  // demás ni se piden, y se dice que se abren al suscribirse.
   const pago = esPago(id)
-  const pagas = useLeccionesPago(pago)
+  const soloPago = pago && enPrueba && !abiertaEnPrueba(id)
+  const pagas = useLeccionesPago(pago && !soloPago, PRUEBA_EXTRA.includes(id) ? 'prueba' : 'pago')
   const cuerpo = pago ? pagas.lecciones?.[id] : LECCIONES[id]
   const [estado, setEstado] = useState(null)
   if (!cuerpo) {
-    const e = pago ? (pagas.estado === 'listo' ? 'sinPublicar' : pagas.estado) : 'fallo'
+    const e = soloPago ? 'soloPago' : pago ? (pagas.estado === 'listo' ? 'sinPublicar' : pagas.estado) : 'fallo'
     return (
       <article {...ES} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
         <h2 style={{ margin: 0, fontSize: 19, fontWeight: 700 }}>{LECCIONES[id]?.titulo}</h2>
         <p className="card" dir="auto" style={{ ...TEXTO, color: e === 'cargando' ? 'var(--text-muted)' : 'var(--amber)' }}>
-          {t(`curso.leccion_${e}`)}
+          {t(`curso.leccion_${e}`, { n: EN_PRUEBA.length })}
         </p>
       </article>
     )
@@ -233,7 +247,7 @@ export function Leccion({ id, hecha, onTerminar, onSiguiente, onIr, t, muestra =
       </Parte>
       {l.video && (
         <Parte titulo={t('curso.video')}>
-          <VideoCurso video={l.video} t={t} />
+          <VideoCurso video={l.video} t={t} enPrueba={enPrueba} />
         </Parte>
       )}
       <Parte titulo={t('curso.hazlo')}>
@@ -285,6 +299,9 @@ export function Leccion({ id, hecha, onTerminar, onSiguiente, onIr, t, muestra =
 export default function Curso({ uid, ficha, onIr, onRecorrido, web = false, mercado = null, onAnalizar = null }) {
   const { t, idioma } = useIdioma()
   const curso = useCurso(uid, ficha)
+  // ¿Está en la prueba gratis? Entonces hay lecciones que se abren al pagar.
+  const enPrueba = planDe(ficha) === 'prueba'
+  const cerradaAqui = (id) => enPrueba && esPago(id) && !abiertaEnPrueba(id)
   const [moduloId, setModuloId] = useState(null)
   const [leccionId, setLeccionId] = useState(null)
   const [herramientaId, setHerramientaId] = useState(null)
@@ -353,6 +370,7 @@ export default function Curso({ uid, ficha, onIr, onRecorrido, web = false, merc
                     >
                       <span className="mono" style={{ color: hecha ? 'var(--cta)' : 'var(--text-muted)', minWidth: 14 }}>{hecha ? '✓' : '·'}</span>
                       <span {...ES}>{LECCIONES[id].titulo}</span>
+                      {cerradaAqui(id) && <span style={{ color: 'var(--text-muted)', fontSize: 12, whiteSpace: 'nowrap' }}>· {t('curso.alSuscribirte')}</span>}
                     </button>
                   )
                 })}
@@ -367,9 +385,9 @@ export default function Curso({ uid, ficha, onIr, onRecorrido, web = false, merc
           </nav>
           <div className="curso-web-leccion">
             {herramienta ? (
-              <Herramienta key={herramienta.id} h={herramienta} onIr={onIr} t={t} />
+              <Herramienta key={herramienta.id} h={herramienta} onIr={onIr} t={t} enPrueba={enPrueba} />
             ) : leccionId ? (
-              <Leccion key={leccionId} id={leccionId} hecha={curso.hechas.includes(leccionId)} onTerminar={curso.terminar} onSiguiente={abrirLeccion} onIr={onIr} t={t} mercado={mercado} perfil={ficha?.perfilRiesgo} onAnalizar={onAnalizar} />
+              <Leccion key={leccionId} id={leccionId} hecha={curso.hechas.includes(leccionId)} onTerminar={curso.terminar} onSiguiente={abrirLeccion} onIr={onIr} t={t} mercado={mercado} perfil={ficha?.perfilRiesgo} onAnalizar={onAnalizar} enPrueba={enPrueba} />
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                 <p style={TEXTO}>{t('curso.desc')}</p>
@@ -386,7 +404,7 @@ export default function Curso({ uid, ficha, onIr, onRecorrido, web = false, merc
           </div>
         </div>
       ) : herramienta ? (
-        <Herramienta key={herramienta.id} h={herramienta} onIr={onIr} t={t} />
+        <Herramienta key={herramienta.id} h={herramienta} onIr={onIr} t={t} enPrueba={enPrueba} />
       ) : leccionId ? (
         <Leccion
           key={leccionId}
@@ -399,6 +417,7 @@ export default function Curso({ uid, ficha, onIr, onRecorrido, web = false, merc
           mercado={mercado}
           perfil={ficha?.perfilRiesgo}
           onAnalizar={onAnalizar}
+          enPrueba={enPrueba}
         />
       ) : modulo ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -411,6 +430,7 @@ export default function Curso({ uid, ficha, onIr, onRecorrido, web = false, merc
               <button key={id} type="button" onClick={() => abrirLeccion(id)} className="card" style={{ textAlign: 'start', cursor: 'pointer', color: 'var(--text)', font: 'inherit', display: 'flex', gap: 10, alignItems: 'center' }}>
                 <span className="mono" style={{ color: hecha ? 'var(--cta)' : 'var(--text-muted)', minWidth: 18 }}>{hecha ? '✓' : i + 1}</span>
                 <span {...ES} style={{ fontSize: 14, fontWeight: 600 }}>{LECCIONES[id].titulo}</span>
+                {cerradaAqui(id) && <span style={{ color: 'var(--text-muted)', fontSize: 12, marginInlineStart: 'auto', whiteSpace: 'nowrap' }}>{t('curso.alSuscribirte')}</span>}
               </button>
             )
           })}
