@@ -786,6 +786,9 @@ export default {
     video_sinPublicar: "Este video todavía no está publicado. Vuelve a intentarlo más tarde.",
     video_sinRed: "Sin conexión: este video se ve por internet. Vuelve a intentarlo cuando tengas red.",
     video_fallo: "No se pudo abrir este video. Vuelve a intentarlo en un momento.",
+    leccion_soloPago: ({ n }) => `Esta lección se abre al suscribirte. En la prueba gratis tienes abiertas ${n} lecciones y todos los videos de las herramientas.`,
+    video_soloPago: "Este video se abre al suscribirte.",
+    alSuscribirte: "Al suscribirte",
     herramientas: "Las herramientas, en video",
     herramientasDesc: "Un video corto por cada herramienta de esta app: qué es, cómo se usa y lo que NO te dice.",
     aprender: "Curso",
@@ -1330,7 +1333,7 @@ export default {
   // plataforma de trading, y cambiarlos confundiría más de lo que ayudaría.
   vivo: {
     titulo: 'Lo que cuesta abrir la operación',
-    desc: (v) => `Precio de compra y de venta directo de MetaTrader 5. Es lo único que muestra el spread REAL que cobra el bróker — el barrido de arriba trabaja con velas y no lo sabe. ⚠️ Son los de ${v.cuenta}: si tu bróker es otro, tus números serán distintos.`,
+    desc: (v) => `Precio de compra y de venta directo de MetaTrader 5. Es lo único que muestra el spread REAL que cobra el bróker — el barrido de arriba trabaja con velas y no lo sabe. ⚠️ Son ${v.cuenta}: si tu bróker es otro, tus números serán distintos.`,
     cuentaGenerica: "los de una cuenta real del desarrollador de las apps",
     cargando: 'Buscando los últimos precios…',
     sinDatos: 'Todavía no hay precios del bróker. El puente los publica solo mientras el computador donde corre MetaTrader 5 está encendido.',

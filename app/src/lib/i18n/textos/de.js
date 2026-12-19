@@ -720,6 +720,9 @@ export default {
     video_sinPublicar: "Dieses Video ist noch nicht veröffentlicht. Versuche es später erneut.",
     video_sinRed: "Keine Verbindung: Dieses Video läuft über das Internet. Versuche es erneut, wenn du Netz hast.",
     video_fallo: "Dieses Video konnte nicht geöffnet werden. Versuche es gleich noch einmal.",
+    leccion_soloPago: ({ n }) => `Diese Lektion öffnet sich mit dem Abo. Im kostenlosen Test sind ${n} Lektionen und alle Werkzeug-Videos offen.`,
+    video_soloPago: "Dieses Video öffnet sich mit dem Abo.",
+    alSuscribirte: "Mit dem Abo",
     herramientas: "Die Werkzeuge im Video",
     herramientasDesc: "Ein kurzes Video zu jedem Werkzeug dieser App: was es ist, wie man es nutzt und was es dir NICHT sagt.",
     aprender: "Kurs",
@@ -1260,7 +1263,7 @@ export default {
 
   vivo: {
     titulo: 'Was die Eröffnung kostet',
-    desc: (v) => `Geld- und Briefkurs direkt aus MetaTrader 5. Nur das zeigt den ECHTEN Spread, den der Broker nimmt — der Scan oben arbeitet mit Kerzen und kennt ihn nicht. ⚠️ Sie stammen von ${v.cuenta}: bei einem anderen Broker sind Ihre Zahlen andere.`,
+    desc: (v) => `Geld- und Briefkurs direkt aus MetaTrader 5. Nur das zeigt den ECHTEN Spread, den der Broker nimmt — der Scan oben arbeitet mit Kerzen und kennt ihn nicht. ⚠️ Sie sind ${v.cuenta}: bei einem anderen Broker sind Ihre Zahlen andere.`,
     cuentaGenerica: "die eines Echtgeldkontos des App-Entwicklers",
     cargando: 'Aktuelle Kurse werden geholt…',
     sinDatos: 'Noch keine Broker-Kurse. Die Brücke veröffentlicht sie nur, solange der Rechner mit MetaTrader 5 eingeschaltet ist.',

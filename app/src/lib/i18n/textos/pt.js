@@ -720,6 +720,9 @@ export default {
     video_sinPublicar: "Este vídeo ainda não foi publicado. Tente novamente mais tarde.",
     video_sinRed: "Sem conexão: este vídeo é visto pela internet. Tente novamente quando tiver rede.",
     video_fallo: "Não foi possível abrir este vídeo. Tente novamente em instantes.",
+    leccion_soloPago: ({ n }) => `Esta lição abre quando você assina. No teste grátis você tem ${n} lições abertas e todos os vídeos das ferramentas.`,
+    video_soloPago: "Este vídeo abre quando você assina.",
+    alSuscribirte: "Ao assinar",
     herramientas: "As ferramentas em vídeo",
     herramientasDesc: "Um vídeo curto para cada ferramenta deste app: o que é, como usar e o que ela NÃO te diz.",
     aprender: "Curso",
@@ -1260,7 +1263,7 @@ export default {
 
   vivo: {
     titulo: 'O que custa abrir a operação',
-    desc: (v) => `Preço de compra e de venda direto do MetaTrader 5. É a única coisa que mostra o spread REAL que o corretor cobra — a varredura acima trabalha com velas e não o sabe. ⚠️ São os de ${v.cuenta}: se o seu corretor for outro, os seus números serão diferentes.`,
+    desc: (v) => `Preço de compra e de venda direto do MetaTrader 5. É a única coisa que mostra o spread REAL que o corretor cobra — a varredura acima trabalha com velas e não o sabe. ⚠️ São ${v.cuenta}: se o seu corretor for outro, os seus números serão diferentes.`,
     cuentaGenerica: "os de uma conta real do desenvolvedor dos aplicativos",
     cargando: 'A procurar os últimos preços…',
     sinDatos: 'Ainda não há preços do corretor. A ponte só os publica enquanto o computador onde corre o MetaTrader 5 estiver ligado.',

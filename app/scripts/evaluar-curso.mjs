@@ -22,7 +22,7 @@
 
 import { existsSync, writeFileSync } from 'node:fs'
 import { APP } from '../src/lib/identidad.js'
-import { LECCIONES, GRATIS, VIDEOS_PUBLICOS, esPago } from '../src/lib/curso.js'
+import { LECCIONES, GRATIS, PRUEBA_EXTRA, VIDEOS_PUBLICOS, esPago, videoDePrueba } from '../src/lib/curso.js'
 import { herramientasDe } from '../src/lib/curso/herramientas.js'
 
 const salida = process.argv[2]
@@ -75,9 +75,28 @@ async function main() {
   const cerradosPublicos = videosCerrados.filter((v) => VIDEOS_PUBLICOS.includes(v))
   if (cerradosPublicos.length) falla(`videos que serían a la vez públicos y cerrados: ${cerradosPublicos.join(', ')}`)
 
-  const json = JSON.stringify(Object.fromEntries(traidas.map((id) => [id, LECCIONES_PAGO[id]])))
-  writeFileSync(salida, JSON.stringify({ app: APP, lecciones: traidas.length, json, videosCerrados: [...new Set(videosCerrados)], videosPublicos: VIDEOS_PUBLICOS }))
-  console.log(`✓ ${APP}: ${traidas.length} lecciones de pago (${Math.round(json.length / 1024)} KB) · ${new Set(videosCerrados).size} videos cerrados`)
+  // Desde el 2026-12-19, en DOS partes (`curso.js`, `PRUEBA_EXTRA`): las que
+  // también se abren en la prueba gratis van a `cursoPrueba/{app}` y sus
+  // videos (con los de las herramientas) a `cursoPrueba/{app}/videos/`; las
+  // demás, a `curso/{app}`, que solo lee quien tiene un plan de pago.
+  const deLaPrueba = traidas.filter((id) => PRUEBA_EXTRA.includes(id))
+  const soloPago = traidas.filter((id) => !PRUEBA_EXTRA.includes(id))
+  const faltanPrueba = PRUEBA_EXTRA.filter((id) => !traidas.includes(id))
+  if (faltanPrueba.length) falla(`lecciones de la prueba que no están en pago.js: ${faltanPrueba.join(', ')}`)
+  const unicos = [...new Set(videosCerrados)]
+  const json = JSON.stringify(Object.fromEntries(soloPago.map((id) => [id, LECCIONES_PAGO[id]])))
+  const jsonPrueba = JSON.stringify(Object.fromEntries(deLaPrueba.map((id) => [id, LECCIONES_PAGO[id]])))
+  writeFileSync(salida, JSON.stringify({
+    app: APP,
+    lecciones: soloPago.length,
+    json,
+    leccionesPrueba: deLaPrueba.length,
+    jsonPrueba,
+    videosCerrados: unicos.filter((v) => !videoDePrueba(v)),
+    videosPrueba: unicos.filter((v) => videoDePrueba(v)),
+    videosPublicos: VIDEOS_PUBLICOS,
+  }))
+  console.log(`✓ ${APP}: ${soloPago.length} lecciones solo de pago (${Math.round(json.length / 1024)} KB) · ${deLaPrueba.length} también en la prueba · ${unicos.length} videos cerrados`)
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {

@@ -29,6 +29,9 @@ export function useAuthUser() {
     aviso: { version: VERSION_AVISO },
     curso: [],
     estilo: 'tendencias',
+    // `?plan=prueba`: el usuario de ejemplo en su prueba gratis (el curso
+    // enseña qué lecciones se abren al suscribirse).
+    ...(params().get('plan') ? { plan: params().get('plan') } : {}),
     ...(sinPerfil ? {} : { perfilRiesgo: { capital: Number(params().get('capital')) || 1000, riesgoPct: 1, limiteDiarioPct: 3, maxPerdidasSeguidas: 3, ...(params().get('moneda') === 'EUR' ? { moneda: 'EUR' } : {}) } }),
     // `?pares=ejemplo`: una lista de pares y dos avisos de MUESTRA, para los
     // videos de «Mis pares» y «Mis avisos». Los avisos son de indicador (RSI y
