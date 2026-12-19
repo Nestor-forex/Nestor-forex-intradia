@@ -458,6 +458,15 @@ service cloud.firestore {
       allow read: if request.auth != null;
     }
 
+    // LAS PLAZAS DE FUNDADOR (2026-12-19), para la página web de venta. La lee
+    // CUALQUIERA, sin sesión: solo dice cuántas plazas hay tomadas de cuántas
+    // (`tomadas`, `max`, `el`), nunca de quién. La escribe SOLO el robot de la
+    // práctica con la cuenta de servicio, contando con `contarFundadores`, la
+    // misma cuenta que la pestaña Miembros.
+    match /publico/fundadores {
+      allow read: if true;
+    }
+
     // EL CURSO DE PAGO (2026-12-18, la caja fuerte A). Un documento por app
     // (`curso/swing`, `curso/intradia`) con las lecciones de pago. Lo escribe
     // SOLO el workflow «Publicar el curso cerrado» (cuenta de servicio, que no
