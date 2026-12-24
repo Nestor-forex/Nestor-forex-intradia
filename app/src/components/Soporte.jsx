@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useIdioma } from '../lib/i18n'
-import { CORREO_SOPORTE, HORAS_RESPUESTA, MAX_TEXTO, msDe, quienEs } from '../lib/soporte'
+import { CORREO_SOPORTE, HORAS_RESPUESTA, MAX_TEXTO, formatoRadicado, msDe, quienEs, radicadoDe } from '../lib/soporte'
 import { enviarMensaje, marcarAtendida, marcarVisto, responder, useBandejaSoporte, useConversacion } from '../lib/useSoporte'
 
 // EL SOPORTE (2026-12-15). GEMELO.
@@ -14,11 +14,49 @@ import { enviarMensaje, marcarAtendida, marcarVisto, responder, useBandejaSoport
 // ⚠️ LO QUE SE PROMETE ES LO QUE SE CUMPLE: el tiempo de respuesta sale de
 // `HORAS_RESPUESTA` y el correo de `CORREO_SOPORTE`, que mientras esté vacío no
 // se nombra. Ninguno de los dos se escribe a mano en los textos.
+//
+// EL NÚMERO DE RADICADO (2026-12-24): cada solicitud lleva el suyo con la fecha
+// y la hora del servidor (Ley 2439 de 2024). La persona lo ve arriba de su
+// conversación y el administrador en la bandeja. El número va en `ltr` fijo:
+// no es idioma.
 
 function fechaHora(f, locale) {
   const ms = msDe(f)
   if (!ms) return ''
   return new Date(ms).toLocaleString(locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+}
+
+// La fecha completa, con el año: es la que acompaña al radicado.
+function fechaHoraCompleta(f, locale) {
+  const ms = msDe(f)
+  if (!ms) return ''
+  return new Date(ms).toLocaleString(locale, { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+}
+
+// En qué está la solicitud: abierta esperando respuesta, abierta y contestada,
+// o atendida (cerrada).
+function estadoSolicitud(ficha) {
+  if (ficha?.casoAbierto !== true) return 'cerrada'
+  return ficha?.pendiente === true ? 'espera' : 'contestada'
+}
+
+function Radicado({ ficha, locale, t, admin = false }) {
+  const numero = radicadoDe(ficha)
+  if (!numero) return null
+  const estado = estadoSolicitud(ficha)
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 4, padding: '10px 12px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--bg-input)' }}>
+      <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: 0.3, textTransform: 'uppercase', color: 'var(--text-muted)' }}>{t('soporte.radicado')}</span>
+      <span className="mono" dir="ltr" style={{ fontSize: 16, fontWeight: 700, color: 'var(--cta)', alignSelf: 'flex-start' }}>
+        {numero}
+      </span>
+      {fechaHoraCompleta(ficha.radicadoEl, locale) && (
+        <span style={{ fontSize: 12.5, color: 'var(--text-secondary)' }}>{t('soporte.recibida', { fecha: fechaHoraCompleta(ficha.radicadoEl, locale) })}</span>
+      )}
+      <span style={{ fontSize: 12.5, fontWeight: 700, color: estado === 'espera' ? 'var(--amber)' : 'var(--text-secondary)' }}>{t(`soporte.estado.${estado}`)}</span>
+      {!admin && <span style={{ fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.5 }}>{t('soporte.radicadoNota')}</span>}
+    </div>
+  )
 }
 
 function boton(secundario = false, apagado = false) {
@@ -48,11 +86,26 @@ function Hilo({ mensajes, propio, locale, t }) {
   if (!mensajes.length) return <p style={{ margin: 0, fontSize: 13, color: 'var(--text-muted)' }}>{t('soporte.vacio')}</p>
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-      {mensajes.map((m) => {
+      {mensajes.map((m, i) => {
         const mio = m.de === propio
+        // Donde empieza una solicitud nueva (el primer mensaje con otro número)
+        // va una raya con su radicado. El año sale de la hora del mensaje, que
+        // es la misma con la que se abrió la solicitud.
+        const anterior = mensajes.slice(0, i).reverse().find((x) => Number.isInteger(x.radicado))
+        const abre = Number.isInteger(m.radicado) && m.radicado !== anterior?.radicado
+        const ms = msDe(m.creado)
+        const numero = abre ? formatoRadicado(m.radicado, ms ? new Date(ms).getUTCFullYear() : new Date().getUTCFullYear()) : null
         return (
+          <div key={m.id} style={{ display: 'contents' }}>
+          {numero && (
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 11.5, color: 'var(--text-muted)' }}>
+              <span style={{ flex: 1, height: 1, background: 'var(--border)' }} />
+              <span>{t('soporte.nuevaSolicitud')}</span>
+              <span className="mono" dir="ltr">{numero}</span>
+              <span style={{ flex: 1, height: 1, background: 'var(--border)' }} />
+            </div>
+          )}
           <div
-            key={m.id}
             style={{
               alignSelf: mio ? 'flex-end' : 'flex-start',
               maxWidth: '86%',
@@ -74,9 +127,24 @@ function Hilo({ mensajes, propio, locale, t }) {
             </span>
             <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>{fechaHora(m.creado, locale) || t('soporte.enviando')}</span>
           </div>
+          </div>
         )
       })}
     </div>
+  )
+}
+
+// Una frase traducida con el radicado dentro: el número va en un trozo que no
+// se parte en dos renglones y que no se da la vuelta en árabe.
+function ConRadicado({ texto, radicado }) {
+  const i = texto.indexOf(radicado)
+  if (i < 0) return texto
+  return (
+    <>
+      {texto.slice(0, i)}
+      <bdi className="mono" style={{ whiteSpace: 'nowrap' }}>{radicado}</bdi>
+      {texto.slice(i + radicado.length)}
+    </>
   )
 }
 
@@ -118,7 +186,7 @@ function Escribir({ t, etiqueta, onEnviar }) {
       </div>
       {estado && (
         <span style={{ fontSize: 12.5, color: estado.ok ? 'var(--text-secondary)' : 'var(--amber)' }}>
-          {estado.ok ? t('soporte.enviado') : textoMotivo(t, estado)}
+          {estado.ok ? (estado.radicado ? <ConRadicado texto={t(estado.nuevo ? 'soporte.enviadoNuevo' : 'soporte.enviadoMismo', { radicado: estado.radicado })} radicado={estado.radicado} /> : t('soporte.enviado')) : textoMotivo(t, estado)}
         </span>
       )}
     </div>
@@ -149,6 +217,11 @@ function Persona({ uid, email, compacto }) {
         </p>
       )}
       <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+        {radicadoDe(ficha) ? (
+          <Radicado ficha={ficha} locale={locale} t={t} />
+        ) : (
+          !cargando && <span style={{ fontSize: 12.5, color: 'var(--text-muted)', lineHeight: 1.5 }}>{t('soporte.antesDeEscribir')}</span>
+        )}
         {cargando ? (
           <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>{t('soporte.cargando')}</span>
         ) : fallo ? (
@@ -176,13 +249,14 @@ function Conversacion({ conv, usuarios, onVolver }) {
       </button>
       <Identidad q={q} />
       <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <Radicado ficha={conv} locale={locale} t={t} admin />
         {cargando ? (
           <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>{t('soporte.cargando')}</span>
         ) : (
           <Hilo mensajes={mensajes} propio="admin" locale={locale} t={t} />
         )}
         <Escribir t={t} etiqueta={t('soporte.responder')} onEnviar={(texto) => responder({ uid: conv.uid, texto })} />
-        {conv.pendiente === true && (
+        {(conv.pendiente === true || conv.casoAbierto === true) && (
           <button
             type="button"
             onClick={async () => setEstado(await marcarAtendida(conv.uid))}
@@ -209,6 +283,11 @@ function Identidad({ q }) {
           </span>
         )}
         {q.nombre && <span style={{ fontWeight: 600 }}>{q.nombre}</span>}
+        {q.radicado && (
+          <span className="mono" dir="ltr" style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
+            {q.radicado}
+          </span>
+        )}
       </span>
       <span className="mono" dir="ltr" style={{ fontSize: 12, color: 'var(--text-muted)', overflowWrap: 'anywhere' }}>
         {q.email}
@@ -249,7 +328,7 @@ function Bandeja({ usuarios }) {
             </span>
             <span style={{ fontSize: 11.5, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
               <span style={{ fontWeight: 700, color: c.pendiente === true ? 'var(--amber)' : 'var(--text-muted)' }}>
-                {t(c.pendiente === true ? 'soporte.sinContestar' : 'soporte.contestada')}
+                {radicadoDe(c) ? t(`soporte.estado.${estadoSolicitud(c)}`) : t(c.pendiente === true ? 'soporte.sinContestar' : 'soporte.contestada')}
               </span>
               <span style={{ color: 'var(--text-muted)' }}>{fechaHora(c.ultimoEl, locale)}</span>
             </span>

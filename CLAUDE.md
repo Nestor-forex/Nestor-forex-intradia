@@ -3325,3 +3325,16 @@ GEMELOS. Cuatro lecciones (m5-2, m2-3, m6-3, m11-1) llevan un ejercicio con
 los números de hoy del par que elija la persona. Aquí el Stop-loss del
 ejercicio es `ATR_STOP` (1,5 ATR de velas de una hora). El detalle está en el
 `CLAUDE.md` de Swing.
+
+---
+
+# El número de radicado en el soporte (2026-12-24)
+
+Cambio emparejado con Swing (gemelos: `soporte.js`, `useSoporte.js`,
+`Soporte.jsx`, `prueba-soporte.mjs`, `dobles.js` y `firestore.rules`). Cada
+solicitud de soporte recibe un número `PQR-<año>-<6 cifras>` con la fecha y la
+hora del servidor (Ley 2439 de 2024), de un contador único `contadores/pqr`
+subido en la misma transacción que el mensaje. Se cierra con «Marcar como
+atendida»; si la persona vuelve a escribir, abre otra con otro número. El
+detalle está en el `CLAUDE.md` de Swing. ⚠️ Hay que publicar las reglas de
+Firestore (desde Swing) después de fusionar.

@@ -7,6 +7,12 @@ import {
   CORREO_SOPORTE,
   HORAS_RESPUESTA,
   MAX_RESUMEN,
+  PREFIJO_RADICADO,
+  abreSolicitudNueva,
+  cambiosAlAtender,
+  formatoRadicado,
+  radicadoDe,
+  siguienteRadicado,
   MAX_TEXTO,
   cambiosAlResponder,
   contarPendientes,
@@ -86,6 +92,36 @@ ok(/request\.resource\.data\.de == 'usuario'/.test(reglas) && /esAdmin\(\) && re
 const bloqueMensajes = reglas.slice(reglas.indexOf('match /mensajes/{msgId}'), reglas.indexOf('match /pushSubs'))
 ok(bloqueMensajes.length > 100 && /allow create/.test(bloqueMensajes) && !/allow update/.test(bloqueMensajes), 'un mensaje no se cambia nunca')
 ok(/texto\.size\(\) <= 2000/.test(reglas), `las reglas dejan el mismo largo que la app (${MAX_TEXTO})`)
+
+console.log('— 7. El número de radicado (Ley 2439 de 2024) —')
+ok(PREFIJO_RADICADO === 'PQR' && formatoRadicado(12, 2026) === 'PQR-2026-000012', 'el radicado se escribe PQR-año-número de seis cifras')
+ok(formatoRadicado(1234567, 2027) === 'PQR-2027-1234567', 'pasado el millón no se corta')
+ok([formatoRadicado(0, 2026), formatoRadicado(1.5, 2026), formatoRadicado(3, null), formatoRadicado(undefined, 2026)].every((x) => x === null), 'con datos rotos no se inventa un número')
+ok(radicadoDe({ radicadoN: 7, radicadoAnio: 2026 }) === 'PQR-2026-000007' && radicadoDe(null) === null, 'se lee de la ficha')
+ok(abreSolicitudNueva(null), 'la primera vez se abre una solicitud')
+ok(abreSolicitudNueva({ pendiente: true }), 'una conversación de antes de los radicados recibe su número al escribir')
+ok(abreSolicitudNueva({ radicadoN: 3, casoAbierto: false }), 'si la última está atendida, se abre otra')
+ok(!abreSolicitudNueva({ radicadoN: 3, casoAbierto: true, pendiente: false }), 'contestar NO cierra: lo que escriba sigue en la misma')
+ok(siguienteRadicado(null) === 1 && siguienteRadicado({ n: 41 }) === 42 && siguienteRadicado({ n: 'x' }) === 1, 'el número es el siguiente del contador')
+const conNumero = fichaDeUsuario({ uid: 'u', email: 'a@b.c', app: 'swing', texto: 'hola', ahora: 'T', radicado: { n: 5, anio: 2026 } })
+ok(conNumero.radicadoN === 5 && conNumero.radicadoAnio === 2026 && conNumero.radicadoEl === 'T' && conNumero.casoAbierto === true, 'al abrirla guarda el número, el año y la hora del servidor')
+ok(!('radicadoN' in f) && !('casoAbierto' in f), 'sin solicitud nueva no toca el número')
+const at = cambiosAlAtender()
+ok(at.casoAbierto === false && at.pendiente === false && at.avisoAdmin === false, '«Marcar como atendida» cierra la solicitud')
+ok(!('casoAbierto' in r), 'contestar no la cierra')
+ok(quienEs({ uid: 'u', email: 'a@b.c', radicadoN: 9, radicadoAnio: 2026 }, []).radicado === 'PQR-2026-000009', 'la bandeja enseña el radicado')
+ok(/runTransaction/.test(hook) && /doc\(db, 'contadores', 'pqr'\)/.test(hook) && /tx\.set\(refContador/.test(hook), 'el número se toma del contador en la MISMA transacción que el mensaje')
+ok(/radicado: n/.test(hook), 'el mensaje lleva el número de su solicitud')
+ok(/cambiosAlAtender\(\)/.test(hook), '«Marcar como atendida» usa la cuenta compartida')
+ok(/<Radicado ficha=\{ficha\}/.test(sop) && /<Radicado ficha=\{conv\}/.test(sop), 'la persona lo ve arriba de su conversación, y el administrador también')
+ok(/soporte\.radicadoNota/.test(sop) && /soporte\.antesDeEscribir/.test(sop), 'se explica para qué sirve y que se da al escribir')
+ok(/match \/contadores\/pqr/.test(reglas), 'el contador tiene reglas')
+ok(/getAfter\(rutaContadorPqr\(\)\)\.data\.n == d\.radicadoN/.test(reglas) && /get\(rutaContadorPqr\(\)\)\.data\.n \+ 1 == d\.radicadoN/.test(reglas), 'las reglas exigen que el número sea exactamente el siguiente')
+ok(/d\.radicadoEl == request\.time/.test(reglas) && /d\.radicadoAnio == request\.time\.year\(\)/.test(reglas), 'la fecha y el año los pone el servidor')
+ok(/radicadoSigueIgual\(\) \|\| radicadoNuevoValido\(\)/.test(reglas), 'con la solicitud abierta el número no se puede cambiar')
+ok(/request\.resource\.data\.n == resource\.data\.n \+ 1/.test(reglas), 'el contador solo sube de uno en uno')
+const bloqueAdmin = reglas.slice(reglas.indexOf('|| (esAdmin()', reglas.indexOf('match /soporte/{uid}')), reglas.indexOf('allow delete', reglas.indexOf('match /soporte/{uid}')))
+ok(bloqueAdmin.length > 50 && !/radicadoN/.test(bloqueAdmin.replace(/\/\/.*$/gm, '')), 'el administrador no puede tocar el número de radicado')
 
 console.log(fallos ? `\n✗ ${fallos} comprobaciones fallaron` : '\n✓ todo bien')
 process.exit(fallos ? 1 : 0)
