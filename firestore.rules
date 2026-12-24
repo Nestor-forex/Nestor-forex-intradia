@@ -43,6 +43,16 @@ service cloud.firestore {
       return get(/databases/$(database)/documents/users/$(uid)).data.estado == 'aprobado';
     }
 
+    // Aprobado y con un plan DE PAGO (2026-12-19). Una ficha sin `plan` es la
+    // plataforma completa (los miembros de antes de los planes); la prueba
+    // gratis y un plan que no se reconoce, NO. Es la misma cuenta que `planDe`
+    // de `src/lib/planes.js`.
+    function tienePlanDePago(uid) {
+      let f = get(/databases/$(database)/documents/users/$(uid)).data;
+      return f.estado == 'aprobado'
+        && f.get('plan', 'completa') in ['completa', 'swing', 'intradia'];
+    }
+
     // El perfil de riesgo de una persona: los cuatro campos obligatorios y la
     // moneda opcional, ni uno más, cada uno dentro de sus límites. ⚠️ Los números son los de
     // `LIMITES` en `src/lib/perfilRiesgo.js`: si cambian allí, cambian aquí y
@@ -458,12 +468,31 @@ service cloud.firestore {
       allow read: if request.auth != null;
     }
 
+    // LAS PLAZAS DE FUNDADOR (2026-12-19), para la página web de venta. La lee
+    // CUALQUIERA, sin sesión: solo dice cuántas plazas hay tomadas de cuántas
+    // (`tomadas`, `max`, `el`), nunca de quién. La escribe SOLO el robot de la
+    // práctica con la cuenta de servicio, contando con `contarFundadores`, la
+    // misma cuenta que la pestaña Miembros.
+    match /publico/fundadores {
+      allow read: if true;
+    }
+
     // EL CURSO DE PAGO (2026-12-18, la caja fuerte A). Un documento por app
     // (`curso/swing`, `curso/intradia`) con las lecciones de pago. Lo escribe
     // SOLO el workflow «Publicar el curso cerrado» (cuenta de servicio, que no
     // pasa por estas reglas) y solo lo lee un miembro aprobado o el
     // administrador. Las lecciones gratis no están aquí: siguen en la app.
+    //
+    // ⚠️ DESDE EL 2026-12-19 LA PRUEBA GRATIS NO LO LEE (`curso.js`,
+    // `PRUEBA_EXTRA`): `curso/{app}` trae las lecciones de pago que se abren
+    // al suscribirse y pide un plan de pago; `cursoPrueba/{app}` trae las seis
+    // que se abren también en la prueba y lo lee cualquier miembro aprobado.
     match /curso/{app} {
+      allow get: if request.auth != null
+        && (esAdmin() || tienePlanDePago(request.auth.uid));
+    }
+
+    match /cursoPrueba/{app} {
       allow get: if request.auth != null
         && (esAdmin() || estaAprobado(request.auth.uid));
     }
