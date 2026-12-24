@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { useT, useIdioma } from '../lib/i18n'
 import { useMuro, useOpiniones } from '../lib/useComunidad'
-import { MAX_FIRMA, MAX_MOTIVO, MAX_TEXTO_MURO, MAX_TEXTO_OPINION, MAX_CORREO, TIPOS_OPINION, msDe } from '../lib/comunidad'
+import Votaciones from './Votaciones'
+import { DIAS_BONO_OPINION, MAX_FIRMA, MAX_MOTIVO, MAX_TEXTO_MURO, MAX_TEXTO_OPINION, MAX_CORREO, TIPOS_OPINION, msDe } from '../lib/comunidad'
 
 // La comunidad (2026-12-12): el muro de análisis y las opiniones sobre la app.
 //
@@ -192,7 +193,7 @@ function Estrellas({ valor, cambiar }) {
   )
 }
 
-function Opiniones({ uid, esAdmin, nombre }) {
+function Opiniones({ uid, esAdmin, nombre, perfil }) {
   const t = useT()
   const { locale } = useIdioma()
   const o = useOpiniones(uid, esAdmin)
@@ -207,7 +208,7 @@ function Opiniones({ uid, esAdmin, nombre }) {
 
   const enviar = async () => {
     setEnviando(true)
-    const r = await o.enviar({ tipo, firma, correo, texto, estrellas: tipo === 'resena' ? estrellas : null, autoriza })
+    const r = await o.enviar({ tipo, firma, correo, texto, estrellas, autoriza })
     setEnviando(false)
     setEstado(r)
     if (r.ok) {
@@ -222,6 +223,14 @@ function Opiniones({ uid, esAdmin, nombre }) {
       <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         <div style={{ fontSize: 14, fontWeight: 700 }}>{t('comunidad.opinionTitulo')}</div>
         <p style={TEXTO}>{t('comunidad.opinionIntro')}</p>
+        <p style={TEXTO}>{t('comunidad.peticiones')}</p>
+        {/* Los días de regalo por opinar: solo a quien está en la prueba. Los da
+            el robot (`bonosPorOpinion`), no esta pantalla. */}
+        {perfil?.plan === 'prueba' && (
+          <p style={{ ...TEXTO, padding: '8px 10px', borderRadius: 8, border: '1px solid var(--cta)', color: 'var(--text-primary)' }}>
+            {perfil?.bonoOpinion ? t('comunidad.bonoRecibido', { dias: DIAS_BONO_OPINION }) : t('comunidad.bonoPrueba', { dias: DIAS_BONO_OPINION })}
+          </p>
+        )}
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
           {TIPOS_OPINION.map((k) => (
             <button
@@ -244,12 +253,11 @@ function Opiniones({ uid, esAdmin, nombre }) {
             </button>
           ))}
         </div>
-        {tipo === 'resena' && (
-          <label style={{ ...TEXTO, display: 'flex', flexDirection: 'column', gap: 4 }}>
-            {t('comunidad.estrellas')}
-            <Estrellas valor={estrellas} cambiar={setEstrellas} />
-          </label>
-        )}
+        {/* La calificación, en cualquier tipo de opinión (2026-12-24). */}
+        <label style={{ ...TEXTO, display: 'flex', flexDirection: 'column', gap: 4 }}>
+          {t('comunidad.estrellas')}
+          <Estrellas valor={estrellas} cambiar={setEstrellas} />
+        </label>
         <textarea
           className="field"
           rows={4}
@@ -330,7 +338,7 @@ function Opiniones({ uid, esAdmin, nombre }) {
   )
 }
 
-export default function Comunidad({ uid, esAdmin, nombre }) {
+export default function Comunidad({ uid, esAdmin, nombre, perfil }) {
   const t = useT()
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -338,8 +346,9 @@ export default function Comunidad({ uid, esAdmin, nombre }) {
         <div style={{ fontSize: 15, fontWeight: 700 }}>{t('comunidad.titulo')}</div>
         <p style={{ ...TEXTO, color: 'var(--amber)' }}>{t('comunidad.aviso')}</p>
       </div>
+      <Votaciones uid={uid} esAdmin={esAdmin} perfil={perfil} />
       <Muro uid={uid} esAdmin={esAdmin} nombre={nombre} />
-      <Opiniones uid={uid} esAdmin={esAdmin} nombre={nombre} />
+      <Opiniones uid={uid} esAdmin={esAdmin} nombre={nombre} perfil={perfil} />
     </div>
   )
 }

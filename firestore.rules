@@ -477,6 +477,14 @@ service cloud.firestore {
       allow read: if true;
     }
 
+    // EL PROMEDIO DE LAS CALIFICACIONES (2026-12-24): lo escribe el robot
+    // (cuenta de servicio) con TODAS las calificaciones, no solo las
+    // publicadas, y la página web lo lee sin sesión. Solo números: ni nombres
+    // ni correos.
+    match /publico/calificaciones {
+      allow read: if true;
+    }
+
     // EL CURSO DE PAGO (2026-12-18, la caja fuerte A). Un documento por app
     // (`curso/swing`, `curso/intradia`) con las lecciones de pago. Lo escribe
     // SOLO el workflow «Publicar el curso cerrado» (cuenta de servicio, que no
@@ -571,6 +579,67 @@ service cloud.firestore {
         && request.resource.data.publicada is bool;
 
       allow delete: if esAdmin() || (request.auth != null && resource.data.uid == request.auth.uid);
+    }
+
+    // LAS VOTACIONES (2026-12-24): las mejoras que cuestan dinero. Las abre y
+    // las cierra SOLO el administrador; votan los miembros con un plan de pago
+    // (fundadores incluidos), una vez cada uno y solo mientras esté abierta.
+    // Quien está en la prueba la ve y no vota. `avisar` lo apaga el robot
+    // (cuenta de servicio) al mandar el aviso al celular.
+    //
+    // ⚠️ Los límites están también en `src/lib/votaciones.js`, y
+    // `prueba-votaciones.mjs` falla si se separan.
+    match /votaciones/{vid} {
+      allow get, list: if request.auth != null && (esAdmin() || estaAprobado(request.auth.uid));
+
+      // ⚠️ NINGUNA MEJORA LE SUBE EL PRECIO A QUIEN NO LA PIDE: un complemento
+      // lleva un mínimo de personas para hacerse, y una mejora general lleva
+      // quién la paga (el desarrollador, solo los que entren después, o se
+      // espera) y su precio para fundadores es siempre 0.
+      allow create: if esAdmin()
+        && request.resource.data.keys().hasOnly(['titulo', 'que', 'noHace', 'clase', 'precioMes', 'precioFundador', 'minimo', 'pago', 'abierta', 'avisar', 'creado'])
+        && request.resource.data.creado == request.time
+        && request.resource.data.abierta == true
+        && request.resource.data.avisar == true
+        && request.resource.data.titulo is string && request.resource.data.titulo.size() >= 1 && request.resource.data.titulo.size() <= 120
+        && request.resource.data.que is string && request.resource.data.que.size() >= 1 && request.resource.data.que.size() <= 1200
+        && request.resource.data.noHace is string && request.resource.data.noHace.size() >= 1 && request.resource.data.noHace.size() <= 1200
+        && request.resource.data.clase in ['complemento', 'general']
+        && request.resource.data.precioMes is number && request.resource.data.precioMes >= 0 && request.resource.data.precioMes <= 100
+        && request.resource.data.precioFundador is number && request.resource.data.precioFundador >= 0
+        && request.resource.data.precioFundador <= request.resource.data.precioMes
+        && (
+          (request.resource.data.clase == 'complemento'
+            && request.resource.data.precioMes > 0
+            && request.resource.data.minimo is int && request.resource.data.minimo >= 1 && request.resource.data.minimo <= 1000
+            && !('pago' in request.resource.data.keys()))
+          ||
+          (request.resource.data.clase == 'general'
+            && request.resource.data.pago in ['desarrollador', 'nuevos', 'espera']
+            && request.resource.data.precioFundador == 0
+            && ((request.resource.data.pago == 'nuevos' && request.resource.data.precioMes > 0)
+              || (request.resource.data.pago != 'nuevos' && request.resource.data.precioMes == 0))
+            && !('minimo' in request.resource.data.keys()))
+        );
+
+      // Solo se cierra (o se vuelve a abrir): lo demás no se cambia, para que
+      // nadie vote una cosa y luego se cobre otra.
+      allow update: if esAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['abierta'])
+        && request.resource.data.abierta is bool;
+
+      allow delete: if esAdmin();
+
+      match /votos/{uid} {
+        allow get, list: if request.auth != null && (esAdmin() || estaAprobado(request.auth.uid));
+        allow create, update: if esPropio(uid)
+          && tienePlanDePago(uid)
+          && get(/databases/$(database)/documents/votaciones/$(vid)).data.abierta == true
+          && request.resource.data.keys().hasOnly(['voto', 'el'])
+          && request.resource.data.voto in ['si', 'no']
+          && request.resource.data.el == request.time;
+        allow delete: if esAdmin();
+      }
     }
 
     // LO QUE SALE EN LA PÁGINA WEB: lo lee cualquiera, sin sesión. ⚠️ NUNCA el
