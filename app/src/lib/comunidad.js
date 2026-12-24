@@ -14,6 +14,8 @@
 // en el teléfono y se puede saltar; las reglas no). `prueba-comunidad.mjs`
 // falla si se separan.
 
+import { diasRestantes, esFechaISO, extender } from './vencimientos.js'
+
 export const MAX_TEXTO_MURO = 1500
 export const MAX_FIRMA = 60
 export const MAX_TEXTO_OPINION = 1000
@@ -88,7 +90,9 @@ export function fichaOpinion({ uid, app, tipo, firma, correo, texto, estrellas, 
   const f = { uid, app, tipo, firma: firmaValida(firma), texto: texto.trim(), autoriza: autoriza === true }
   const c = typeof correo === 'string' ? correo.trim() : ''
   if (c) f.correo = c
-  if (tipo === 'resena' && Number.isInteger(estrellas)) f.estrellas = estrellas
+  // La calificación vale en cualquier tipo desde el 2026-12-24: es lo que da
+  // los días de regalo a quien está en la prueba.
+  if (Number.isInteger(estrellas) && estrellas >= 1 && estrellas <= 5) f.estrellas = estrellas
   return f
 }
 
@@ -101,3 +105,47 @@ export function camposPublicos(opinion) {
 
 /** Los milisegundos de una fecha de Firestore, o 0 si todavía no llegó. */
 export const msDe = (f) => (f?.toMillis ? f.toMillis() : 0)
+
+// ── Los días de regalo por opinar (2026-12-24, decidido por Néstor) ─────────
+//
+// Quien está en la prueba gratis y deja una opinión CON CALIFICACIÓN recibe
+// 2 días más, una sola vez. Los da el robot que corre cada 15 minutos
+// (`scripts/bono-opinion.mjs`, solo en la app de Swing: las dos apps
+// comparten las fichas).
+//
+// ⚠️ Cuenta IGUAL si la opinión es buena o mala: se paga por opinar, no por
+// elogiar. Y la página web dice que hay opiniones de personas que recibieron
+// este regalo. Las dos cosas las exige la honestidad y la ley de consumo.
+export const DIAS_BONO_OPINION = 2
+
+/** ¿Esta opinión da el regalo? Tiene que traer calificación y texto. */
+export function cuentaParaBono(op) {
+  return Number.isInteger(op?.estrellas) && op.estrellas >= 1 && op.estrellas <= 5 && typeof op?.texto === 'string' && op.texto.trim().length > 0
+}
+
+/** ¿Esta persona puede recibir el regalo (sin mirar sus opiniones)? */
+export function puedeRecibirBono(ficha, hoy) {
+  return ficha?.estado === 'aprobado'
+    && ficha?.plan === 'prueba'
+    && !ficha?.bonoOpinion
+    && esFechaISO(ficha?.venceEl)
+    // ⚠️ Solo a una prueba que todavía no venció: el regalo alarga la prueba,
+    // no la reabre.
+    && diasRestantes(ficha.venceEl, hoy) >= 0
+}
+
+/**
+ * A quién darle el regalo hoy, y con qué fecha nueva. Devuelve
+ * [{ ficha, venceEl }]. Ni lee ni escribe nada: eso lo hace el robot.
+ */
+export function bonosPorOpinion(fichas, opiniones, hoy) {
+  const conCalificacion = new Set((opiniones ?? []).filter(cuentaParaBono).map((o) => o.uid))
+  const r = []
+  for (const f of fichas ?? []) {
+    const uid = f?.id ?? f?.uid
+    if (!uid || !conCalificacion.has(uid) || !puedeRecibirBono(f, hoy)) continue
+    const venceEl = extender(f.venceEl, hoy, DIAS_BONO_OPINION)
+    if (venceEl) r.push({ ficha: f, venceEl })
+  }
+  return r
+}

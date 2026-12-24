@@ -15,6 +15,9 @@ import {
   MAX_TEXTO_OPINION,
   TIPOS_OPINION,
   camposPublicos,
+  bonosPorOpinion,
+  cuentaParaBono,
+  DIAS_BONO_OPINION,
   fichaOpinion,
   revisarOpinion,
   revisarPublicacion,
@@ -77,7 +80,8 @@ comprobar('un texto largo no pasa', revisarOpinion({ ...base, texto: 'a'.repeat(
 
 const f1 = fichaOpinion({ uid: 'u1', app: 'swing', tipo: 'sugerencia', firma: ' Ana ', correo: '', texto: ' hola ', estrellas: 4, autoriza: 'si' })
 comprobar('sin correo, la ficha no lo trae (null no es un correo)', !('correo' in f1))
-comprobar('las estrellas solo van en una reseña', !('estrellas' in f1))
+comprobar('la calificación va en cualquier tipo de opinión (2026-12-24)', f1.estrellas === 4)
+comprobar('una calificación fuera de 1-5 no se guarda', !('estrellas' in fichaOpinion({ uid: 'u1', app: 'swing', tipo: 'sugerencia', firma: 'Ana', texto: 'x', estrellas: 9 })))
 comprobar('autoriza solo es verdad si es true', f1.autoriza === false)
 comprobar('la firma y el texto van recortados', f1.firma === 'Ana' && f1.texto === 'hola')
 
@@ -152,6 +156,30 @@ for (const k of usados) {
 for (const tipo of TIPOS_OPINION) comprobar(`existe comunidad.tipo.${tipo}`, typeof es.comunidad?.tipo?.[tipo] === 'string')
 for (const e of ['pendiente', 'aprobado', 'rechazado']) comprobar(`existe comunidad.estado.${e}`, typeof es.comunidad?.estado?.[e] === 'string')
 for (const m of ['vacio', 'largo', 'senal', 'enlace', 'firma', 'tipo', 'correo', 'estrellas']) comprobar(`existe comunidad.motivo.${m}`, es.comunidad?.motivo?.[m] != null)
+
+// ── Los días de regalo por opinar (2026-12-24) ──────────────────────────────
+console.log('\n— Los días de regalo por opinar —')
+const HOY = '2026-12-24'
+const prueba = (id, extra = {}) => ({ id, estado: 'aprobado', plan: 'prueba', venceEl: '2026-12-28', ...extra })
+const opi = (uid, estrellas, texto = 'opinión') => ({ uid, estrellas, texto })
+comprobar('el regalo son 2 días', DIAS_BONO_OPINION === 2)
+comprobar('una opinión MALA cuenta igual que una buena', cuentaParaBono(opi('a', 1)) && cuentaParaBono(opi('a', 5)))
+comprobar('sin calificación no cuenta', !cuentaParaBono(opi('a', undefined)) && !cuentaParaBono(opi('a', 0)))
+comprobar('sin texto no cuenta', !cuentaParaBono(opi('a', 4, '   ')))
+const b1 = bonosPorOpinion([prueba('a')], [opi('a', 2)], HOY)
+comprobar('se suma DESDE la fecha que ya tenía', b1.length === 1 && b1[0].venceEl === '2026-12-30', JSON.stringify(b1.map((x) => x.venceEl)))
+comprobar('una sola vez: con la marca ya no se da', bonosPorOpinion([prueba('a', { bonoOpinion: '2026-12-20' })], [opi('a', 5)], HOY).length === 0)
+comprobar('solo a quien está en la prueba', bonosPorOpinion([prueba('a', { plan: 'completa' })], [opi('a', 5)], HOY).length === 0)
+comprobar('sin plan (la completa) tampoco', bonosPorOpinion([prueba('a', { plan: undefined })], [opi('a', 5)], HOY).length === 0)
+comprobar('a una prueba vencida no se le da (no reabre)', bonosPorOpinion([prueba('a', { venceEl: '2026-12-23' })], [opi('a', 5)], HOY).length === 0)
+comprobar('a un retirado no se le da', bonosPorOpinion([prueba('a', { estado: 'retirado' })], [opi('a', 5)], HOY).length === 0)
+comprobar('la opinión de OTRA persona no le da el regalo', bonosPorOpinion([prueba('a')], [opi('b', 5)], HOY).length === 0)
+comprobar('dos opiniones con calificación: un solo regalo', bonosPorOpinion([prueba('a')], [opi('a', 5), opi('a', 3)], HOY).length === 1)
+
+// La pantalla avisa a quien está en la prueba, y el robot es quien lo da.
+const pantallaCom = leer('src/components/Comunidad.jsx')
+comprobar('la pantalla lee el número de días del módulo, no a mano', /DIAS_BONO_OPINION/.test(pantallaCom) && !/\b2 días\b/.test(pantallaCom))
+comprobar('la calificación ya no depende de que sea una reseña', !/tipo === 'resena' \?/.test(pantallaCom) && !/tipo === 'resena' &&/.test(pantallaCom))
 
 console.log(mal ? `\n✗ ${mal} comprobaciones fallaron` : '\n✓ todo bien')
 process.exit(mal ? 1 : 0)

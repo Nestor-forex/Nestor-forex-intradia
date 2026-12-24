@@ -475,7 +475,7 @@ export default function App() {
                 />
               )}
               {tab === 'avisos' && <MisAvisos uid={authUser.uid} perfil={perfil} />}
-              {tab === 'comunidad' && <Comunidad uid={authUser.uid} esAdmin={esAdmin} nombre={perfil?.nombre} />}
+              {tab === 'comunidad' && <Comunidad uid={authUser.uid} esAdmin={esAdmin} nombre={perfil?.nombre} perfil={perfil} />}
               {tab === 'soporte' && <Soporte uid={authUser.uid} email={authUser.email} esAdmin={esAdmin} usuarios={miembros.usuarios} />}
               {tab === 'calc' && (
                 <CalculadoraTab
