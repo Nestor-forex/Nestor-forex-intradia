@@ -32,6 +32,14 @@ const PAGINAS = Object.freeze({
 })
 export const URL_VIDEOS = `${PAGINAS[APP]}curso/videos/`
 
+// La guía gratis en PDF (2026-12-24): «Cómo calcular el lote para no vaciar tu
+// cuenta». La hace `web/guia/hacer-guia-lote.mjs` (repositorio de swing), que
+// deja una copia en `public/curso/guia-lote.pdf`; Intradía guarda la misma copia.
+// Es un archivo de GitHub Pages: bajarla no cuesta nada. Va en español.
+export const URL_GUIA = `${PAGINAS[APP]}curso/guia-lote.pdf`
+// En qué lección sale además de en la lista del curso: la del lote.
+export const LECCION_GUIA = 'm2-3'
+
 // Tope de la lista guardada. Lo mismo dice `firestore.rules`.
 export const MAX_HECHAS = 100
 

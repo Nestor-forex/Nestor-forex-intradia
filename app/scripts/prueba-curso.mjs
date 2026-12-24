@@ -7,7 +7,7 @@
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { LECCIONES as LECCIONES_PUBLICAS, GRATIS, VIDEOS_PUBLICOS, esPago, PRUEBA_EXTRA, EN_PRUEBA, abiertaEnPrueba, videoDePrueba, MAX_HECHAS, MODULOS, PROXIMOS, TODAS, conHecha, leerHechas, modulosTerminados, progresoModulo, siguiente } from '../src/lib/curso.js'
+import { LECCIONES as LECCIONES_PUBLICAS, LECCION_GUIA, URL_GUIA, GRATIS, VIDEOS_PUBLICOS, esPago, PRUEBA_EXTRA, EN_PRUEBA, abiertaEnPrueba, videoDePrueba, MAX_HECHAS, MODULOS, PROXIMOS, TODAS, conHecha, leerHechas, modulosTerminados, progresoModulo, siguiente } from '../src/lib/curso.js'
 import { OPS_PARA_CREER } from '../src/lib/sombra.js'
 import { PLANES_ELEGIBLES } from '../src/lib/planes.js'
 import { margen } from '../src/lib/diagnostico.js'
@@ -478,6 +478,25 @@ console.log('\n10. La prueba gratis (2026-12-19): lo que se abre y lo que no')
   for (const { codigo } of IDIOMAS) {
     const t = crearT(codigo)
     ok(t('curso.leccion_soloPago', { n: 22 }).includes('22') && t('curso.video_soloPago') && t('curso.alSuscribirte'), `${codigo}: los textos de la prueba`)
+  }
+}
+
+console.log('\n11. La guía gratis en PDF (2026-12-24)')
+{
+  const ruta = join(RAIZ, 'public/curso/guia-lote.pdf')
+  const pdf = existsSync(ruta) ? readFileSync(ruta) : null
+  ok(pdf && pdf.subarray(0, 5).toString() === '%PDF-' && pdf.length < 2 * 1024 * 1024, 'la guía está en `public/curso/guia-lote.pdf` de ESTA app, es un PDF y pesa menos de 2 MB')
+  ok(URL_GUIA.endsWith('/curso/guia-lote.pdf') && URL_GUIA.startsWith('https://'), 'el enlace apunta a la guía de esta app')
+  ok(LECCIONES_PUBLICAS[LECCION_GUIA] && GRATIS.includes(LECCION_GUIA), 'la lección donde sale la guía existe y es gratis')
+  const pant = leer('src/components/Curso.jsx')
+  ok((pant.match(/<GuiaPDF /g) || []).length >= 3 && /id === LECCION_GUIA && <GuiaPDF/.test(pant), 'sale en la lista del curso (teléfono y web) y en la lección del lote')
+  // La misma guía en las dos apps: se compara con la que hace el generador, si está a mano.
+  const original = [join(RAIZ, '../web/guia/guia-lote.pdf'), join(RAIZ, '../../Nestor-forex/web/guia/guia-lote.pdf')].find((r) => existsSync(r))
+  if (original && pdf) ok(readFileSync(original).equals(pdf), 'la guía de esta app es la misma que hace `web/guia/hacer-guia-lote.mjs`')
+  else console.log('  (sin `web/guia/guia-lote.pdf` a mano: no se compara con el original)')
+  for (const { codigo } of IDIOMAS) {
+    const t = crearT(codigo)
+    ok(t('curso.guiaTitulo') && t('curso.guiaDesc') && t('curso.guiaBoton'), `${codigo}: los textos de la guía`)
   }
 }
 
