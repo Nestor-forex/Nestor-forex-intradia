@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useT, useIdioma } from '../lib/i18n'
 import { useMuro, useOpiniones } from '../lib/useComunidad'
+import Votaciones from './Votaciones'
 import { DIAS_BONO_OPINION, MAX_FIRMA, MAX_MOTIVO, MAX_TEXTO_MURO, MAX_TEXTO_OPINION, MAX_CORREO, TIPOS_OPINION, msDe } from '../lib/comunidad'
 
 // La comunidad (2026-12-12): el muro de análisis y las opiniones sobre la app.
@@ -345,6 +346,7 @@ export default function Comunidad({ uid, esAdmin, nombre, perfil }) {
         <div style={{ fontSize: 15, fontWeight: 700 }}>{t('comunidad.titulo')}</div>
         <p style={{ ...TEXTO, color: 'var(--amber)' }}>{t('comunidad.aviso')}</p>
       </div>
+      <Votaciones uid={uid} esAdmin={esAdmin} perfil={perfil} />
       <Muro uid={uid} esAdmin={esAdmin} nombre={nombre} />
       <Opiniones uid={uid} esAdmin={esAdmin} nombre={nombre} perfil={perfil} />
     </div>

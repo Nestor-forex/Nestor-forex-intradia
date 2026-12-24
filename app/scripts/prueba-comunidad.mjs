@@ -17,6 +17,7 @@ import {
   camposPublicos,
   bonosPorOpinion,
   cuentaParaBono,
+  resumenCalificaciones,
   DIAS_BONO_OPINION,
   fichaOpinion,
   revisarOpinion,
@@ -175,6 +176,13 @@ comprobar('a una prueba vencida no se le da (no reabre)', bonosPorOpinion([prueb
 comprobar('a un retirado no se le da', bonosPorOpinion([prueba('a', { estado: 'retirado' })], [opi('a', 5)], HOY).length === 0)
 comprobar('la opinión de OTRA persona no le da el regalo', bonosPorOpinion([prueba('a')], [opi('b', 5)], HOY).length === 0)
 comprobar('dos opiniones con calificación: un solo regalo', bonosPorOpinion([prueba('a')], [opi('a', 5), opi('a', 3)], HOY).length === 1)
+
+console.log('\n— El promedio de estrellas de la web —')
+const rc = resumenCalificaciones([{ estrellas: 5 }, { estrellas: 4 }, { estrellas: 1 }, { estrellas: 9 }, { texto: 'sin calificación' }])
+comprobar('cuenta solo las calificaciones válidas', rc.n === 3 && rc.por[5] === 1 && rc.por[4] === 1 && rc.por[1] === 1, JSON.stringify(rc))
+comprobar('la media es 3,3 (no se redondea a favor)', rc.media === 3.3)
+comprobar('sin calificaciones la media es null, nunca 0', resumenCalificaciones([]).media === null)
+comprobar('el resumen no lleva nombres, correos ni uid', !/firma|correo|uid|email/.test(JSON.stringify(resumenCalificaciones([{ estrellas: 5, firma: 'Ana', correo: 'a@b.co', uid: 'x' }]))))
 
 // La pantalla avisa a quien está en la prueba, y el robot es quien lo da.
 const pantallaCom = leer('src/components/Comunidad.jsx')

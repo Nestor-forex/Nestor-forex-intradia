@@ -149,3 +149,25 @@ export function bonosPorOpinion(fichas, opiniones, hoy) {
   }
   return r
 }
+
+/**
+ * El promedio de las calificaciones para la página web (2026-12-24).
+ *
+ * ⚠️ Sale de TODAS las opiniones con calificación, no solo de las publicadas:
+ * si saliera de las publicadas, el desarrollador elegiría qué cuenta y el
+ * número dejaría de ser honesto. Solo números: ni nombres ni correos.
+ * Sin ninguna calificación, `media` es null (nunca 0).
+ */
+export function resumenCalificaciones(opiniones) {
+  const por = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }
+  let n = 0
+  let suma = 0
+  for (const o of opiniones ?? []) {
+    const e = o?.estrellas
+    if (!Number.isInteger(e) || e < 1 || e > 5) continue
+    por[e]++
+    n++
+    suma += e
+  }
+  return { n, media: n ? Math.round((suma / n) * 10) / 10 : null, por }
+}
