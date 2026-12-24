@@ -1,5 +1,8 @@
 {
-  "actualizadoEl": "2026-12-24T03:15:14.550Z",
-  "vela": "2026-12-24 03:00:00",
-  "senales": []
+  "actualizadoEl": "2026-12-24T04:23:36.660Z",
+  "vela": "2026-12-24 04:00:00",
+  "senales": [
+    "NZD/JPY|COMPRA|tendencia",
+    "NZD/JPY|COMPRA|razonable"
+  ]
 }
