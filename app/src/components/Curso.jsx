@@ -12,7 +12,7 @@
 
 import { useState } from 'react'
 import { useIdioma } from '../lib/i18n'
-import { EN_PRUEBA, LECCIONES, MODULOS, PROXIMOS, PRUEBA_EXTRA, URL_VIDEOS, abiertaEnPrueba, esPago, moduloDe, progresoModulo, siguiente, texto, TODAS, videoDePrueba, videoEsCerrado } from '../lib/curso'
+import { EN_PRUEBA, LECCION_GUIA, LECCIONES, MODULOS, PROXIMOS, PRUEBA_EXTRA, URL_VIDEOS, abiertaEnPrueba, esPago, moduloDe, progresoModulo, siguiente, texto, TODAS, URL_GUIA, videoDePrueba, videoEsCerrado } from '../lib/curso'
 import { planDe } from '../lib/planes'
 import { useLeccionesPago } from '../lib/useLeccionesPago'
 import { useVideoCerrado } from '../lib/videoCerrado'
@@ -147,6 +147,28 @@ function ListaHerramientas({ onAbrir, t, compacta }) {
   )
 }
 
+// La guía gratis en PDF (2026-12-24). Un enlace a un archivo estático: no
+// guarda nada ni pide nada. Sale en la lista del curso y en la lección del lote.
+function GuiaPDF({ t }) {
+  return (
+    <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 8, borderColor: 'var(--cta)' }}>
+      <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)' }}>{t('curso.guiaTitulo')}</div>
+      <p style={{ ...TEXTO, fontSize: 12.5 }}>{t('curso.guiaDesc')}</p>
+      <div>
+        <a
+          href={URL_GUIA}
+          target="_blank"
+          rel="noopener noreferrer"
+          download="guia-lote-nestor-forex.pdf"
+          style={{ display: 'inline-flex', alignItems: 'center', minHeight: 40, padding: '0 14px', borderRadius: 10, background: 'var(--cta)', color: 'var(--cta-tinta)', fontWeight: 700, textDecoration: 'none' }}
+        >
+          {t('curso.guiaBoton')} ↓
+        </a>
+      </div>
+    </div>
+  )
+}
+
 function Pregunta({ q, t }) {
   const [elegida, setElegida] = useState(null)
   const ok = elegida === q.correcta
@@ -258,6 +280,7 @@ export function Leccion({ id, hecha, onTerminar, onSiguiente, onIr, t, muestra =
           </button>
         </div>
       </Parte>
+      {id === LECCION_GUIA && <GuiaPDF t={t} />}
       {/* El ejercicio con los datos de hoy (2026-12-16), solo en las lecciones que lo tienen. */}
       <EjercicioCurso idLeccion={id} mercado={mercado} perfil={perfil} onAnalizar={muestra ? null : onAnalizar} t={t} />
       <Parte titulo={t('curso.preguntas')}>
@@ -399,6 +422,7 @@ export default function Curso({ uid, ficha, onIr, onRecorrido, web = false, merc
                     {t('curso.empezar')} →
                   </button>
                 </div>
+                <GuiaPDF t={t} />
               </div>
             )}
           </div>
@@ -465,6 +489,7 @@ export default function Curso({ uid, ficha, onIr, onRecorrido, web = false, merc
                 </div>
               )
             )}
+          <GuiaPDF t={t} />
           <ListaHerramientas onAbrir={abrirHerramienta} t={t} />
         </div>
       )}
