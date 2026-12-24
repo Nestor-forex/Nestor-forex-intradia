@@ -58,7 +58,10 @@ ok(quienEs({ uid: 'x', email: 'z@z.z' }, []).numero === null, 'sin número, solo
 
 console.log('— 4. Lo que se promete —')
 ok(HORAS_RESPUESTA === 24, 'se promete contestar en menos de 24 horas')
-ok(typeof CORREO_SOPORTE === 'string', 'el correo de soporte es un texto (vacío hasta que exista)')
+ok(typeof CORREO_SOPORTE === 'string', 'el correo de soporte es un texto')
+ok(CORREO_SOPORTE === '' || /^[a-z0-9._-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(CORREO_SOPORTE), 'el correo de soporte, si lo hay, tiene forma de correo')
+// El de soporte es un alias público: nunca el correo personal del administrador.
+ok(!/gmail\.com$/i.test(CORREO_SOPORTE), 'el correo de soporte no es una cuenta personal de Gmail')
 const sop = leer('src/components/Soporte.jsx')
 ok(/HORAS_RESPUESTA/.test(sop) && /CORREO_SOPORTE &&/.test(sop), 'la pantalla LEE el tiempo y el correo, y no nombra un correo vacío')
 

@@ -15,10 +15,11 @@
 export const HORAS_RESPUESTA = 24
 
 // El correo de soporte para quien no puede entrar a la app (retirados, quien
-// olvidó la contraseña, quien todavía no es suscriptor). ⚠️ VACÍO hasta que
-// Néstor lo cree: mientras esté vacío la pantalla no lo nombra, en vez de
-// enseñar una dirección que no existe.
-export const CORREO_SOPORTE = ''
+// olvidó la contraseña, quien todavía no es suscriptor). Es un alias del buzón
+// de Néstor en Zoho Mail, con el dominio propio (2026-12-24, probado en las
+// dos direcciones). Si algún día se vacía, la pantalla deja de nombrarlo en vez
+// de enseñar una dirección que no existe.
+export const CORREO_SOPORTE = 'soporte@nestorforexdesk.com'
 
 // Lo mismo que exigen las reglas de Firestore (`soporte/{uid}/mensajes`).
 export const MAX_TEXTO = 2000
