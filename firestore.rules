@@ -592,8 +592,12 @@ service cloud.firestore {
     match /votaciones/{vid} {
       allow get, list: if request.auth != null && (esAdmin() || estaAprobado(request.auth.uid));
 
+      // ⚠️ NINGUNA MEJORA LE SUBE EL PRECIO A QUIEN NO LA PIDE: un complemento
+      // lleva un mínimo de personas para hacerse, y una mejora general lleva
+      // quién la paga (el desarrollador, solo los que entren después, o se
+      // espera) y su precio para fundadores es siempre 0.
       allow create: if esAdmin()
-        && request.resource.data.keys().hasOnly(['titulo', 'que', 'noHace', 'clase', 'precioMes', 'precioFundador', 'abierta', 'avisar', 'creado'])
+        && request.resource.data.keys().hasOnly(['titulo', 'que', 'noHace', 'clase', 'precioMes', 'precioFundador', 'minimo', 'pago', 'abierta', 'avisar', 'creado'])
         && request.resource.data.creado == request.time
         && request.resource.data.abierta == true
         && request.resource.data.avisar == true
@@ -601,9 +605,22 @@ service cloud.firestore {
         && request.resource.data.que is string && request.resource.data.que.size() >= 1 && request.resource.data.que.size() <= 1200
         && request.resource.data.noHace is string && request.resource.data.noHace.size() >= 1 && request.resource.data.noHace.size() <= 1200
         && request.resource.data.clase in ['complemento', 'general']
-        && request.resource.data.precioMes is number && request.resource.data.precioMes > 0 && request.resource.data.precioMes <= 100
+        && request.resource.data.precioMes is number && request.resource.data.precioMes >= 0 && request.resource.data.precioMes <= 100
         && request.resource.data.precioFundador is number && request.resource.data.precioFundador >= 0
-        && request.resource.data.precioFundador <= request.resource.data.precioMes;
+        && request.resource.data.precioFundador <= request.resource.data.precioMes
+        && (
+          (request.resource.data.clase == 'complemento'
+            && request.resource.data.precioMes > 0
+            && request.resource.data.minimo is int && request.resource.data.minimo >= 1 && request.resource.data.minimo <= 1000
+            && !('pago' in request.resource.data.keys()))
+          ||
+          (request.resource.data.clase == 'general'
+            && request.resource.data.pago in ['desarrollador', 'nuevos', 'espera']
+            && request.resource.data.precioFundador == 0
+            && ((request.resource.data.pago == 'nuevos' && request.resource.data.precioMes > 0)
+              || (request.resource.data.pago != 'nuevos' && request.resource.data.precioMes == 0))
+            && !('minimo' in request.resource.data.keys()))
+        );
 
       // Solo se cierra (o se vuelve a abrir): lo demás no se cambia, para que
       // nadie vote una cosa y luego se cobre otra.

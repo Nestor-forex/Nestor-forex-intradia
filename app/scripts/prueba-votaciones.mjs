@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 import {
   CLASES_VOTACION, MAX_PRECIO_VOT, MAX_TEXTO_VOT, MAX_TITULO_VOT,
-  contarVotos, fichaVotacion, puedeVotar, resultadoVotacion, revisarVotacion,
+  FORMAS_PAGO, MAX_MINIMO, contarVotos, fichaVotacion, puedeVotar, resultadoVotacion, revisarVotacion,
 } from '../src/lib/votaciones.js'
 import es from '../src/lib/i18n/textos/es.js'
 
@@ -29,7 +29,8 @@ comprobar('un plan desconocido NO vota', !puedeVotar({ estado: 'aprobado', plan:
 comprobar('un pendiente o un retirado NO votan', !puedeVotar({ estado: 'pendiente' }) && !puedeVotar({ estado: 'retirado', plan: 'completa' }))
 
 console.log('\n— Abrir una votación —')
-const base = { titulo: 'Más preguntas al Asistente', que: 'Sube de 8 a 20 preguntas al día.', noHace: 'No hace que aciertes más.', clase: 'complemento', precioMes: 2, precioFundador: 0.5 }
+const base = { titulo: 'Más preguntas al Asistente', que: 'Sube de 8 a 20 preguntas al día.', noHace: 'No hace que aciertes más.', clase: 'complemento', precioMes: 2, precioFundador: 0.5, minimo: 20 }
+const gen = { titulo: 'Gráficos más rápidos', que: 'Carga las velas antes.', noHace: 'No cambia ninguna señal.', clase: 'general', pago: 'desarrollador' }
 comprobar('una votación bien escrita pasa', revisarVotacion(base).ok)
 comprobar('sin «qué no hace» no pasa: siempre se dice', revisarVotacion({ ...base, noHace: '  ' }).motivo === 'texto')
 comprobar('sin título no pasa', revisarVotacion({ ...base, titulo: '' }).motivo === 'titulo')
@@ -39,14 +40,26 @@ comprobar('el precio de fundador nunca más que el normal', revisarVotacion({ ..
 comprobar('el precio de fundador puede ser 0', revisarVotacion({ ...base, precioFundador: 0 }).ok)
 comprobar('precios con más de dos decimales no pasan', revisarVotacion({ ...base, precioMes: 1.999 }).motivo === 'precio')
 comprobar('nace abierta y con el aviso pendiente', (() => { const f = fichaVotacion(base); return f.abierta === true && f.avisar === true })())
+comprobar('un complemento sin mínimo de personas no pasa', revisarVotacion({ ...base, minimo: undefined }).motivo === 'minimo')
+comprobar('el mínimo es un entero de 1 o más', revisarVotacion({ ...base, minimo: 0 }).motivo === 'minimo' && revisarVotacion({ ...base, minimo: 2.5 }).motivo === 'minimo' && revisarVotacion({ ...base, minimo: MAX_MINIMO + 1 }).motivo === 'minimo')
+comprobar('una mejora general sin forma de pago no pasa', revisarVotacion({ ...gen, pago: undefined }).motivo === 'pago')
+comprobar('las tres formas de pago pasan', FORMAS_PAGO.every((f) => revisarVotacion({ ...gen, pago: f, precioMes: f === 'nuevos' ? 1.5 : 0 }).ok))
+comprobar('«solo los nuevos» lleva su precio', revisarVotacion({ ...gen, pago: 'nuevos', precioMes: 0 }).motivo === 'precio')
+// ⚠️ Lo que pidió Néstor: ninguna mejora general le sube el precio a quien ya está.
+comprobar('⚠️ una mejora general NUNCA cobra a los fundadores ni a los de hoy', FORMAS_PAGO.every((f) => { const x = fichaVotacion({ ...gen, pago: f, precioMes: 3, precioFundador: 2 }); return x.precioFundador === 0 && (f === 'nuevos' ? x.precioMes === 3 : x.precioMes === 0) && x.minimo === undefined }))
+comprobar('un complemento guarda su mínimo y no lleva forma de pago', (() => { const f = fichaVotacion({ ...base, pago: 'nuevos' }); return f.minimo === 20 && f.pago === undefined })())
 
 console.log('\n— Contar y decidir —')
 const c = contarVotos([{ voto: 'si' }, { voto: 'si' }, { voto: 'no' }, { voto: 'quizá' }, null])
 comprobar('cuenta los sí y los no, y un voto raro no cuenta', c.si === 2 && c.no === 1 && c.total === 3, JSON.stringify(c))
-comprobar('una mejora general pasa con mayoría', resultadoVotacion('general', { si: 3, no: 2, total: 5 }).aprobada === true)
-comprobar('un empate NO basta', resultadoVotacion('general', { si: 2, no: 2, total: 4 }).aprobada === false)
-comprobar('sin votos no se aprueba', resultadoVotacion('general', { si: 0, no: 0, total: 0 }).aprobada === false)
-comprobar('un complemento no se aprueba: lo tienen los interesados', resultadoVotacion('complemento', { si: 4, no: 9, total: 13 }).interesados === 4)
+comprobar('una mejora general con mayoría va primero', resultadoVotacion(gen, { si: 3, no: 2, total: 5 }).prioridad === true)
+comprobar('un empate NO basta', resultadoVotacion(gen, { si: 2, no: 2, total: 4 }).prioridad === false)
+comprobar('sin votos no va primero', resultadoVotacion(gen, { si: 0, no: 0, total: 0 }).prioridad === false)
+comprobar('el resultado de una mejora general no habla de precio', !('aprobada' in resultadoVotacion(gen, { si: 3, no: 0, total: 3 })) && Object.keys(resultadoVotacion(gen, { si: 3, no: 0, total: 3 })).every((k) => ['tipo', 'prioridad'].includes(k)))
+comprobar('un complemento lo tienen los interesados', resultadoVotacion(base, { si: 4, no: 9, total: 13 }).interesados === 4)
+comprobar('un complemento se hace al llegar al mínimo, y los «no» no lo frenan', resultadoVotacion({ ...base, minimo: 4 }, { si: 4, no: 9, total: 13 }).seHace === true)
+comprobar('un complemento por debajo del mínimo no se hace', resultadoVotacion(base, { si: 19, no: 0, total: 19 }).seHace === false)
+comprobar('un complemento sin mínimo leíble no se da por hecho', resultadoVotacion({ ...base, minimo: 'x' }, { si: 50, no: 0, total: 50 }).seHace === false)
 
 console.log('\n— Las reglas de Firestore dicen lo mismo —')
 let reglas = ''
@@ -56,9 +69,12 @@ comprobar('las clases de las reglas son las mismas', new RegExp(`clase in \\[${C
 comprobar('el título tiene el mismo tope', reglas.includes(`titulo.size() <= ${MAX_TITULO_VOT}`))
 comprobar('los textos tienen el mismo tope', reglas.includes(`que.size() <= ${MAX_TEXTO_VOT}`) && reglas.includes(`noHace.size() <= ${MAX_TEXTO_VOT}`))
 comprobar('el precio tiene el mismo tope', reglas.includes(`precioMes <= ${MAX_PRECIO_VOT}`))
+comprobar('las formas de pago de las reglas son las mismas', new RegExp(`pago in \\[${FORMAS_PAGO.map((k) => `'${k}'`).join(', ')}\\]`).test(reglas))
+comprobar('el mínimo tiene el mismo tope', reglas.includes(`minimo <= ${MAX_MINIMO}`))
+comprobar('⚠️ las reglas exigen fundador a 0 en una mejora general', /clase == 'general'[\s\S]{0,200}precioFundador == 0/.test(reglas))
 comprobar('solo vota quien tiene un plan de pago', /match \/votos\/\{uid\}[\s\S]{0,400}tienePlanDePago\(uid\)/.test(reglas))
 comprobar('solo se vota mientras está abierta', /match \/votos\/\{uid\}[\s\S]{0,600}abierta == true/.test(reglas))
-comprobar('solo el administrador abre y cierra', /match \/votaciones\/\{vid\}[\s\S]{0,300}allow create: if esAdmin\(\)/.test(reglas))
+comprobar('solo el administrador abre y cierra', /match \/votaciones\/\{vid\}[\s\S]{0,900}allow create: if esAdmin\(\)/.test(reglas))
 
 console.log('\n— La pantalla —')
 const pantalla = leer('src/components/Votaciones.jsx')
@@ -75,6 +91,9 @@ for (const k of usados) {
 // Ningún texto puede prometer ganancias.
 const textos = JSON.stringify(Object.fromEntries(Object.entries(es.votacion ?? {}).map(([k, v]) => [k, typeof v === 'function' ? v({ p: 1, si: 1, no: 1, titulo: 'x', n: 1 }) : v])))
 comprobar('ningún texto promete ganar más', !/ganar[aá]s m[aá]s|m[aá]s ganancias|asegura/i.test(textos))
+// ⚠️ Néstor (2026-12-24): nadie tiene que irse por no estar de acuerdo.
+comprobar('⚠️ ningún texto invita a cancelar o retirarse por no estar de acuerdo', !/cancel|penalid|retir/i.test(textos))
+comprobar('hay un texto para cada forma de pago', FORMAS_PAGO.every((f) => typeof es.votacion?.opcion?.[f] === 'string' && es.votacion.opcion[f].length > 0))
 
 // El aviso al celular vive solo en la app de Swing (el robot de los avisos).
 if (existsSync(join(APP_DIR, 'scripts/lib/votaciones-avisos.mjs'))) {
