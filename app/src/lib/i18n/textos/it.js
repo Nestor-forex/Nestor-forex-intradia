@@ -967,6 +967,7 @@ export default {
     darPrueba: ({ dias }) => `Prova di ${dias} giorni`,
     fundador: "Fondatore",
     fundadores: ({ n, max }) => `Fondatori: ${n} su ${max}`,
+    fundadoresLleno: ({ max }) => `È stato raggiunto il numero promozionale di ${max} fondatori. Il sito mostra ora i prezzi normali.`,
     planDesconocido: "Piano non riconosciuto: non apre nessuna app",
     planesAyuda: ({ dias }) => `Il piano decide quale app apre ogni persona e quante domande al giorno ha all’Assistente Nestor: la piattaforma completa apre le due app (8 domande), «Solo Swing» o «Solo Intraday» ne aprono una (5). «Prova di ${dias} giorni» approva la persona, apre le due app con 2 domande al giorno e senza internet, e mette la data di fine: il robot la chiude da solo alla scadenza. Una scheda senza piano è la piattaforma completa. Fondatore: prezzo basso per sempre, solo i primi 100.`,
     conteo: {

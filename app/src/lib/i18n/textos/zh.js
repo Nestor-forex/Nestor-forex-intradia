@@ -964,6 +964,7 @@ export default {
     darPrueba: ({ dias }) => `${dias} 天试用`,
     fundador: "创始会员",
     fundadores: ({ n, max }) => `创始会员：${n} / ${max}`,
+    fundadoresLleno: ({ max }) => `已达到 ${max} 位创始会员的优惠名额。网站现在显示正常价格。`,
     planDesconocido: "无法识别的套餐：不开放任何应用",
     planesAyuda: ({ dias }) => `套餐决定每个人能打开哪个应用，以及每天能向 Nestor 助手提问几次：完整平台开放两个应用（8 次），“仅 Swing”或“仅 Intraday”开放一个（5 次）。“${dias} 天试用”会批准此人，开放两个应用，每天 2 次提问且不联网，并设定结束日期：到期时机器人会自动关闭。没有套餐的记录即为完整平台。创始会员：永久低价，仅限前 100 名。`,
     conteo: {
