@@ -111,6 +111,9 @@ export default function MiembrosTab({ usuarios, cargando, onAprobar, onRetirar, 
         <span>{t('miembros.numeroAyuda')}</span>
         <span>{t('miembros.fundadorAyuda', { dias: DIAS_EXTRA_FUNDADOR })}</span>
         <span style={{ fontWeight: 600, color: 'var(--text-secondary)' }}>{t('miembros.fundadores', { n: nFundadores, max: FUNDADORES_MAX })}</span>
+        {/* Con las plazas llenas (2026-12-24) la página web pasa sola a los
+            precios normales; aquí se dice para que no sea una sorpresa. */}
+        {!hayPuesto && <span style={{ fontWeight: 600, color: 'var(--amber)' }}>{t('miembros.fundadoresLleno', { max: FUNDADORES_MAX })}</span>}
       </div>
 
       {cargando && (

@@ -971,6 +971,7 @@ export default {
     darPrueba: ({ dias }) => `${dias}-day trial`,
     fundador: "Founder",
     fundadores: ({ n, max }) => `Founders: ${n} of ${max}`,
+    fundadoresLleno: ({ max }) => `The promotional number of ${max} founders has been reached. The website now shows the regular prices.`,
     planDesconocido: "Unrecognised plan: it opens no app",
     planesAyuda: ({ dias }) => `The plan decides which app each person can open and how many questions a day they get to the Nestor Assistant: the full platform opens both apps (8 questions), “Swing only” or “Intraday only” open one (5). “${dias}-day trial” approves the person, opens both apps with 2 questions a day and no internet, and sets the end date: the robot closes it on its own when it ends. A record with no plan is the full platform. Founder: a lower price forever, only the first 100.`,
     conteo: {

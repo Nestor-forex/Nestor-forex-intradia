@@ -967,6 +967,7 @@ export default {
     darPrueba: ({ dias }) => `${dias} günlük deneme`,
     fundador: "Kurucu üye",
     fundadores: ({ n, max }) => `Kurucu üyeler: ${n} / ${max}`,
+    fundadoresLleno: ({ max }) => `${max} kurucu üyelik promosyon sayısına ulaşıldı. Web sitesi artık normal fiyatları gösteriyor.`,
     planDesconocido: "Tanınmayan plan: hiçbir uygulamayı açmaz",
     planesAyuda: ({ dias }) => `Plan, her kişinin hangi uygulamayı açacağını ve Nestor Asistanına günde kaç soru soracağını belirler: tam platform iki uygulamayı açar (8 soru), «Yalnız Swing» veya «Yalnız Intraday» birini açar (5). «${dias} günlük deneme» kişiyi onaylar, iki uygulamayı günde 2 soruyla ve internetsiz açar, bitiş tarihini koyar: bitince robot kendisi kapatır. Planı olmayan kayıt tam platformdur. Kurucu üye: sonsuza dek düşük fiyat, yalnızca ilk 100 kişi.`,
     conteo: {

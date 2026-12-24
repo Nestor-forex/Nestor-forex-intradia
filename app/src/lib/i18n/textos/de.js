@@ -971,6 +971,7 @@ export default {
     darPrueba: ({ dias }) => `${dias} Tage Test`,
     fundador: "Gründer",
     fundadores: ({ n, max }) => `Gründer: ${n} von ${max}`,
+    fundadoresLleno: ({ max }) => `Die Aktionszahl von ${max} Gründern ist erreicht. Die Website zeigt jetzt die normalen Preise.`,
     planDesconocido: "Unbekannter Plan: öffnet keine App",
     planesAyuda: ({ dias }) => `Der Plan bestimmt, welche App eine Person öffnen kann und wie viele Fragen pro Tag sie an den Nestor-Assistenten hat: die komplette Plattform öffnet beide Apps (8 Fragen), „Nur Swing“ oder „Nur Intraday“ öffnen eine (5). „${dias} Tage Test“ schaltet die Person frei, öffnet beide Apps mit 2 Fragen pro Tag und ohne Internet und setzt das Enddatum: der Roboter schließt den Zugang am Ende von selbst. Ein Eintrag ohne Plan ist die komplette Plattform. Gründer: für immer günstiger, nur die ersten 100.`,
     conteo: {

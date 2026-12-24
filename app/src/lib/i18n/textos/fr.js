@@ -971,6 +971,7 @@ export default {
     darPrueba: ({ dias }) => `Essai de ${dias} jours`,
     fundador: "Fondateur",
     fundadores: ({ n, max }) => `Fondateurs : ${n} sur ${max}`,
+    fundadoresLleno: ({ max }) => `Le nombre promotionnel de ${max} fondateurs est atteint. Le site affiche maintenant les prix normaux.`,
     planDesconocido: "Forfait non reconnu : n’ouvre aucune app",
     planesAyuda: ({ dias }) => `Le forfait décide quelle app chaque personne peut ouvrir et combien de questions par jour elle a à l’Assistant Nestor : la plateforme complète ouvre les deux apps (8 questions), « Swing seul » ou « Intraday seul » en ouvrent une (5). « Essai de ${dias} jours » approuve la personne, lui ouvre les deux apps avec 2 questions par jour et sans internet, et fixe la date de fin : le robot ferme l’accès tout seul à la fin. Une fiche sans forfait est la plateforme complète. Fondateur : prix réduit pour toujours, seulement les 100 premiers.`,
     conteo: {
