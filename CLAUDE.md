@@ -3369,3 +3369,10 @@ El informe está en `notas/revision-seguridad-2026-12-25.md` del repositorio de
 Swing. Aquí cambiaron los gemelos (`opinionesIA.js`, que no cuenta las opiniones
 de lados desiguales; `Noticias.jsx`, que solo abre enlaces http(s);
 `firestore.rules`; y sus pruebas), y seis workflows quedaron en «solo leer».
+
+## La opción B, parte 1: el espejo en Storage (2026-12-25)
+
+El mismo espejo que Swing: `espejar-datos.mjs` y `lib/espejo-datos.mjs`
+(GEMELOS) copian la rama `datos` a `datos/intradia/` de Storage cada vez que
+termina un programa que escribe en ella (`espejo-datos.yml`, `workflow_run`).
+El detalle está en el `CLAUDE.md` de Swing.

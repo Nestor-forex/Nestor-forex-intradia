@@ -1,0 +1,74 @@
+# El espejo de la rama `datos` en Storage (la opción B, 2026-12-25).
+#
+# Cada vez que termina un programa que escribe en la rama `datos`, éste copia
+# lo que cambió a `datos/intradia/` de Firebase Storage, que solo lee un miembro
+# aprobado. Ver app/scripts/lib/espejo-datos.mjs.
+#
+# ⚠️ Solo COPIA: no toca la rama. Mientras dure el cambio, la rama es la copia
+# buena (el historial de señales no se puede volver a fabricar).
+# ⚠️ El reloj de fuera NO lo pulsa: lo dispara la propia GitHub al terminar
+# cada programa (`workflow_run`), así que no hay crones que puedan llegar tarde.
+#
+# Con el botón: «Espejo de los datos en Firebase» → Run workflow. Sin marcar
+# «solo_mirar» copia; con «cors» marcado deja al navegador leer los datos (se
+# hace una vez).
+name: Espejo de los datos en Firebase
+
+on:
+  workflow_run:
+    workflows:
+      - Calendario económico
+      - Estacionalidad (recorrido por hora, por día y por mes)
+      - Publicar el barrido para la app
+      - Tasas de los bancos centrales
+      - Vigía por hora
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      solo_mirar:
+        description: 'Solo mirar qué se copiaría, sin copiar nada'
+        type: boolean
+        default: false
+      cors:
+        description: 'Poner el CORS del almacén (una vez), en vez de copiar'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: espejo-datos
+  cancel-in-progress: false
+
+jobs:
+  espejo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: app
+      - name: Traer los datos
+        if: ${{ !inputs.cors }}
+        uses: actions/checkout@v4
+        with:
+          ref: datos
+          path: datos
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Copiar a Firebase
+        working-directory: app
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          SOLO_MIRAR: ${{ inputs.solo_mirar && '1' || '' }}
+          CORS: ${{ inputs.cors && '1' || '' }}
+        run: |
+          ARGS=""
+          if [ -z "$SOLO_MIRAR" ]; then ARGS="--aplicar"; fi
+          if [ -n "$CORS" ]; then
+            node scripts/espejar-datos.mjs --cors $ARGS
+          else
+            node scripts/espejar-datos.mjs --dir ../datos $ARGS
+          fi
