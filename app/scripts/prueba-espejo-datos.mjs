@@ -9,6 +9,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { CARPETAS_ESPEJO, archivosAEspejar, md5, rutaStorage, tipoDe } from './lib/espejo-datos.mjs'
 import { APPS_DATOS, CARPETA_DATOS, respuestaDeError, rutaDato } from '../src/lib/datosRuta.js'
+import { APP } from '../src/lib/identidad.js'
 
 let mal = 0
 const ok = (cond, que) => {
@@ -84,7 +85,7 @@ console.log('\n5 · El workflow copia después de CADA programa que escribe en l
   // Los que escriben en `datos` y NO hace falta copiar, con su motivo.
   const FUERA = {
     'reporte-diario.yml': 'escribe estado/reporte.json, que la app no lee',
-    'respaldo-historial.yml': 'escribe en la rama `respaldos`, no en `datos`',
+    'respaldo-historial.yml': 'escribe en la rama de respaldos, no en la de los datos',
   }
   const nombres = {}
   let escritores = 0
@@ -92,7 +93,7 @@ console.log('\n5 · El workflow copia después de CADA programa que escribe en l
     const t = readFileSync(new URL(f, dir), 'utf8')
     const nombre = (t.match(/^name:\s*(.+)$/m) ?? [])[1]?.trim()
     nombres[nombre] = f
-    if (!/ref: datos/.test(t) || !/git push/.test(t) || FUERA[f]) continue
+    if (!/repository: Nestor-forex\/nestor-forex-datos/.test(t) || !/git push/.test(t) || FUERA[f]) continue
     escritores++
     ok(lista.includes(nombre), `«${nombre}» (${f}) escribe en la rama y el espejo copia después`)
   }
@@ -102,6 +103,63 @@ console.log('\n5 · El workflow copia después de CADA programa que escribe en l
   ok(!/^\s*schedule:/m.test(wf), 'sin crones: no puede llegar tarde ni hace falta el reloj de fuera')
   ok(/permissions:\s*\n\s*contents: read/.test(wf), 'solo lee el repositorio')
   ok(/FIREBASE_SERVICE_ACCOUNT: \$\{\{ secrets\.FIREBASE_SERVICE_ACCOUNT \}\}/.test(wf), 'lleva la llave de Firebase')
+}
+
+{
+  console.log('\n— Parte 3: los datos viven en el repositorio PRIVADO, no en la rama pública —')
+  // Lo que esto vigila: que un programa nuevo (o uno viejo copiado de antes)
+  // vuelva a escribir en la rama `datos` del repositorio PÚBLICO. No fallaría
+  // nada: escribiría datos a la vista de cualquiera, y la app ni se enteraría,
+  // porque lee la copia de Storage que sale del repositorio privado.
+  const REPO = 'Nestor-forex/nestor-forex-datos'
+  const rama = APP
+  const dir = new URL('../../.github/workflows/', import.meta.url)
+  let traen = 0
+  for (const f of readdirSync(dir).filter((x) => x.endsWith('.yml'))) {
+    const t = readFileSync(new URL(f, dir), 'utf8')
+    ok(!/^\s*ref: datos\s*$/m.test(t), `${f}: no trae la rama pública \`datos\``)
+    ok(!/(?:HEAD:|origin )(?:datos|respaldos)(?![\w-])/.test(t), `${f}: no escribe en las ramas públicas \`datos\` ni \`respaldos\``)
+    if (!t.includes(`repository: ${REPO}`)) continue
+    traen++
+    ok(new RegExp(`repository: ${REPO}\\n\\s*ref: ${rama}\\n\\s*token: \\$\\{\\{ secrets\\.DATOS_TOKEN \\}\\}`).test(t), `${f}: trae la rama \`${rama}\` con la llave DATOS_TOKEN`)
+    if (/git push/.test(t) && f !== 'respaldo-historial.yml') {
+      ok(new RegExp(`origin ${rama}(?![\\w-])`).test(t) && new RegExp(`HEAD:${rama}(?![\\w-])`).test(t), `${f}: guarda en la rama \`${rama}\` y no en la de la otra app`)
+      ok(/permissions:\s*\n\s*contents: read/.test(t), `${f}: ya no escribe en este repositorio, así que el token de Actions solo lee`)
+    }
+  }
+  ok(traen >= 6, `se encontraron los programas que traen los datos (${traen}); si fueran 0, esto no miraría nada`)
+  const resp = leer('../../.github/workflows/respaldo-historial.yml')
+  ok(resp.includes(`github.com/${REPO}.git`) && new RegExp(`HEAD:respaldos-${rama}\\b`).test(resp), `las copias de seguridad van a \`respaldos-${rama}\` del repositorio privado`)
+  ok(/DATOS_TOKEN: \$\{\{ secrets\.DATOS_TOKEN \}\}/.test(resp) && !/GITHUB_TOKEN/.test(resp), 'la copia usa la llave del repositorio privado, no la de este')
+  // Los programas que LEEN los datos desde GitHub tampoco pueden volver a la
+  // rama pública: dejó de actualizarse, así que darían datos viejos con cara de
+  // buenos.
+  const scripts = new URL('./', import.meta.url)
+  for (const f of readdirSync(scripts).filter((x) => x.endsWith('.mjs'))) {
+    const t = readFileSync(new URL(f, scripts), 'utf8').replace(/^\s*\/\/.*$/gm, '')
+    ok(!/raw\.githubusercontent\.com\/Nestor-forex\/[^'"`\s]*\/datos\//i.test(t) && !/Nestor-forex(?:-intradia)?\/datos\//.test(t), `${f}: no lee la rama pública \`datos\``)
+  }
+  const priv = new URL('./lib/datos-privados.mjs', import.meta.url)
+  if (existsSync(priv)) {
+    const t = readFileSync(priv, 'utf8')
+    ok(t.includes(`'${REPO}'`) && /swing: 'swing'/.test(t) && /intradia: 'intradia'/.test(t), 'los programas leen del repositorio privado, una rama por app')
+    ok(!/raw\.githubusercontent/.test(t.replace(/^\s*\/\/.*$/gm, '')), 'y por la API de contenidos con la llave, no por raw.githubusercontent')
+    const m = await import(priv.href)
+    ok(m.urlDatoPrivado('intradia', 'estado/barrido.json') === `https://api.github.com/repos/${REPO}/contents/estado/barrido.json?ref=intradia`, 'cada app lee su propia rama')
+    let malo = 0
+    for (const [a, r] of [['otra', 'estado/x.json'], ['swing', '../x'], ['swing', '']]) {
+      try { m.urlDatoPrivado(a, r) } catch { malo++ }
+    }
+    ok(malo === 3, 'una app desconocida, «..» o una ruta vacía no se piden')
+    let sinLlave = ''
+    try { await m.pedirDatoPrivado('swing', 'estado/barrido.json', { token: '' }) } catch (e) { sinLlave = e.message }
+    ok(/DATOS_TOKEN/.test(sinLlave), 'sin la llave dice que falta, en vez de caer a la rama pública')
+  }
+  const puente = new URL('../../puente-mt5/bridge_mt5.py', import.meta.url)
+  if (existsSync(puente)) {
+    const t = readFileSync(puente, 'utf8')
+    ok(/^REPO = "Nestor-forex\/nestor-forex-datos"$/m.test(t) && /^RAMA = "swing"$/m.test(t), 'el puente de MT5 escribe en la rama `swing` del repositorio privado')
+  }
 }
 
 {
