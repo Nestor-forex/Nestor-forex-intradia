@@ -11,7 +11,7 @@ import { conPlantilla, leerPlantillas, sinPlantilla } from '../../src/lib/analiz
 import { leerEstilo } from '../../src/lib/estilo.js'
 import { EJEMPLO_ACIERTO, EJEMPLO_GRUPOS } from '../../src/lib/curso/es.js'
 import { fichaOpinion, firmaValida, revisarOpinion, revisarPublicacion } from '../../src/lib/comunidad.js'
-import { revisarMensaje } from '../../src/lib/soporte.js'
+import { abreSolicitudNueva, cambiosAlAtender, fichaDeUsuario, formatoRadicado, revisarMensaje, siguienteRadicado } from '../../src/lib/soporte.js'
 import { VERSION_AVISO } from '../../src/lib/aceptacion.js'
 
 const hoy = () => {
@@ -262,13 +262,27 @@ export const usePendientesMuro = () => 0
 // El soporte: una sola conversación en memoria. La RESPUESTA del desarrollador
 // la pone la escena con `window.__respuestaDeEjemplo(texto)`, y el rótulo del
 // video dice que es un ejemplo.
-const soporteMem = { mensajes: [], oyentes: new Set() }
+// El número de radicado sale de las MISMAS cuentas que en la app
+// (`abreSolicitudNueva`, `siguienteRadicado`, `fichaDeUsuario`), con un
+// contador en memoria que empieza en cero: el número del video es de ejemplo.
+const soporteMem = { mensajes: [], ficha: null, contador: 0, oyentes: new Set() }
 const avisarSoporte = () => soporteMem.oyentes.forEach((f) => f())
-function anotarMensaje(de, texto) {
-  soporteMem.mensajes = [...soporteMem.mensajes, { id: `s${soporteMem.mensajes.length + 1}`, de, texto, creado: ahoraTs() }]
+function anotarMensaje(de, texto, radicado) {
+  const m = { id: `s${soporteMem.mensajes.length + 1}`, de, texto, creado: ahoraTs() }
+  if (Number.isInteger(radicado)) m.radicado = radicado
+  soporteMem.mensajes = [...soporteMem.mensajes, m]
   avisarSoporte()
 }
-if (typeof window !== 'undefined') window.__respuestaDeEjemplo = (texto) => anotarMensaje('admin', texto)
+if (typeof window !== 'undefined') {
+  window.__respuestaDeEjemplo = (texto) => {
+    if (soporteMem.ficha) soporteMem.ficha = { ...soporteMem.ficha, pendiente: false }
+    anotarMensaje('admin', texto)
+  }
+  window.__atenderDeEjemplo = () => {
+    if (soporteMem.ficha) soporteMem.ficha = { ...soporteMem.ficha, ...cambiosAlAtender() }
+    avisarSoporte()
+  }
+}
 
 export function useConversacion() {
   const [, setN] = useState(0)
@@ -277,14 +291,22 @@ export function useConversacion() {
     soporteMem.oyentes.add(f)
     return () => soporteMem.oyentes.delete(f)
   }, [])
-  return { mensajes: soporteMem.mensajes, ficha: null, cargando: false, fallo: false }
+  return { mensajes: soporteMem.mensajes, ficha: soporteMem.ficha, cargando: false, fallo: false }
 }
 
 export async function enviarMensaje({ texto }) {
   const r = revisarMensaje(texto)
   if (!r.ok) return r
-  anotarMensaje('usuario', r.texto)
-  return { ok: true }
+  const antes = soporteMem.ficha
+  const ahora = ahoraTs()
+  let nuevo = null
+  if (abreSolicitudNueva(antes)) {
+    soporteMem.contador = siguienteRadicado({ n: soporteMem.contador })
+    nuevo = { n: soporteMem.contador, anio: new Date().getUTCFullYear() }
+  }
+  soporteMem.ficha = { ...(antes ?? {}), ...fichaDeUsuario({ uid: 'ejemplo', email: '', app: APP, texto: r.texto, ahora, radicado: nuevo }) }
+  anotarMensaje('usuario', r.texto, soporteMem.ficha.radicadoN)
+  return { ok: true, radicado: formatoRadicado(soporteMem.ficha.radicadoN, soporteMem.ficha.radicadoAnio), nuevo: Boolean(nuevo) }
 }
 export const marcarVisto = async () => ({ ok: true })
 export const responder = async () => ({ ok: true })

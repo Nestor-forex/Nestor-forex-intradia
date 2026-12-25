@@ -72,10 +72,52 @@ export function contarPendientes(conversaciones) {
   return (conversaciones ?? []).filter((c) => c?.pendiente === true).length
 }
 
+// ─── El número de radicado (2026-12-24) ─────────────────────────────────────
+// La Ley 2439 de 2024 (que reformó el literal g del artículo 50 de la Ley 1480)
+// pide que cada petición, queja o reclamo reciba un NÚMERO DE RADICADO con su
+// fecha y su hora, y una forma de seguirlo. Aquí:
+//
+// · Una SOLICITUD se abre cuando la persona escribe y no tiene ninguna abierta
+//   (la primera vez, o después de que el administrador la marcó «atendida»).
+//   Mientras sigue abierta, lo que escriba va a la misma solicitud: contestarle
+//   no la cierra, la cierra «Marcar como atendida».
+// · El número sale de un contador único (`contadores/pqr`) que se sube en la
+//   MISMA transacción que escribe el mensaje, así que dos personas no pueden
+//   recibir el mismo. Las reglas de Firestore lo comprueban.
+// · La fecha y la hora las pone el servidor (`radicadoEl`), no el teléfono.
+// · El año del número es el del servidor en UTC (las reglas lo exigen): una
+//   solicitud del 31 de diciembre por la noche en Colombia ya lleva el año
+//   siguiente. No cambia nada: lo que lo hace único es el número.
+export const PREFIJO_RADICADO = 'PQR'
+
+/** `PQR-2026-000012`, o null si los datos no sirven. */
+export function formatoRadicado(n, anio) {
+  if (!Number.isInteger(n) || n < 1 || !Number.isInteger(anio) || anio < 2000) return null
+  return `${PREFIJO_RADICADO}-${anio}-${String(n).padStart(6, '0')}`
+}
+
+/** El radicado de una ficha de conversación, ya escrito (o null). */
+export function radicadoDe(ficha) {
+  return formatoRadicado(ficha?.radicadoN, ficha?.radicadoAnio)
+}
+
+/** ¿Lo que escriba ahora la persona abre una solicitud NUEVA? Sí si no hay
+ *  ficha, si la que hay está cerrada, o si es de antes de los radicados. */
+export function abreSolicitudNueva(ficha) {
+  return !ficha || ficha.casoAbierto !== true || !Number.isInteger(ficha.radicadoN)
+}
+
+/** El número que toca, a partir del contador (vacío o roto cuenta como 0). */
+export function siguienteRadicado(contador) {
+  const n = contador?.n
+  return (Number.isInteger(n) && n >= 0 ? n : 0) + 1
+}
+
 /** La ficha de la conversación cuando escribe la PERSONA. La hora la pone el
- *  servidor (quien llama pasa `serverTimestamp()` en `ahora`). */
-export function fichaDeUsuario({ uid, email, app, texto, ahora }) {
-  return {
+ *  servidor (quien llama pasa `serverTimestamp()` en `ahora`). Con `radicado`
+ *  ({ n, anio }) abre una solicitud nueva; sin él, sigue en la que está abierta. */
+export function fichaDeUsuario({ uid, email, app, texto, ahora, radicado = null }) {
+  const ficha = {
     uid,
     email,
     app,
@@ -85,6 +127,19 @@ export function fichaDeUsuario({ uid, email, app, texto, ahora }) {
     pendiente: true,
     avisoAdmin: true,
   }
+  if (radicado) {
+    ficha.radicadoN = radicado.n
+    ficha.radicadoAnio = radicado.anio
+    ficha.radicadoEl = ahora
+    ficha.casoAbierto = true
+  }
+  return ficha
+}
+
+/** Lo que cambia cuando el administrador da la solicitud por ATENDIDA: deja de
+ *  esperar respuesta y se cierra. Si la persona vuelve a escribir, abre otra. */
+export function cambiosAlAtender() {
+  return { pendiente: false, avisoAdmin: false, casoAbierto: false }
 }
 
 /** Lo que cambia en la ficha cuando CONTESTA el administrador. */
@@ -107,5 +162,6 @@ export function quienEs(conversacion, usuarios) {
     numero: ficha?.numero || null,
     nombre: ficha?.nombre || null,
     email: conversacion?.email || ficha?.email || '',
+    radicado: radicadoDe(conversacion),
   }
 }
