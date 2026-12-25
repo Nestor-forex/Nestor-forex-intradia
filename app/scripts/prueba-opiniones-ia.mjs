@@ -16,6 +16,8 @@ import {
   fichaOpinion,
   idOpinion,
   opinionDeRespuesta,
+  TOLERANCIA_SIMETRIA,
+  nivelesSimetricos,
   resumenOpiniones,
 } from '../src/lib/opinionesIA.js'
 import { resolverPractica } from '../src/lib/practica.js'
@@ -93,13 +95,15 @@ console.log('\n4 · Se resuelven con las MISMAS reglas que la práctica')
 
 console.log('\n5 · El resumen')
 {
+  // Niveles de la vara 1:1, como los anota la app.
+  const V = { entrada: 1.1, sl: 1.09, tp: 1.11 }
   const ops = [
-    { app: 'swing', tarea: 'libre', estado: 'ganada', r: 1, version: 'v3', par: 'EUR/USD', lado: 'COMPRA', vela: 'a', creado: '2026-12-01T00:00:00Z', uid: 'SECRETO' },
-    { app: 'swing', tarea: 'escenarios', estado: 'perdida', r: -1, version: 'v3', par: 'USD/JPY', lado: 'VENTA', vela: 'b', creado: '2026-12-02T00:00:00Z' },
-    { app: 'swing', tarea: 'libre', estado: 'perdida', r: -1, version: 'v4', par: 'EUR/USD', lado: 'VENTA', vela: 'c', creado: '2026-12-03T00:00:00Z' },
-    { app: 'swing', tarea: 'libre', par: 'EUR/USD', lado: 'COMPRA', vela: 'd', creado: '2026-12-04T00:00:00Z' },
-    { app: 'swing', tarea: 'libre', estado: 'caducada', par: 'EUR/USD', lado: 'COMPRA', vela: 'e', creado: '2026-11-30T00:00:00Z' },
-    { app: 'intradia', tarea: 'libre', estado: 'ganada', r: 1, par: 'EUR/USD', lado: 'COMPRA', vela: 'f', creado: '2026-12-05T00:00:00Z' },
+    { ...V, app: 'swing', tarea: 'libre', estado: 'ganada', r: 1, version: 'v3', par: 'EUR/USD', lado: 'COMPRA', vela: 'a', creado: '2026-12-01T00:00:00Z', uid: 'SECRETO' },
+    { ...V, app: 'swing', tarea: 'escenarios', estado: 'perdida', r: -1, version: 'v3', par: 'USD/JPY', lado: 'VENTA', vela: 'b', creado: '2026-12-02T00:00:00Z' },
+    { ...V, app: 'swing', tarea: 'libre', estado: 'perdida', r: -1, version: 'v4', par: 'EUR/USD', lado: 'VENTA', vela: 'c', creado: '2026-12-03T00:00:00Z' },
+    { ...V, app: 'swing', tarea: 'libre', par: 'EUR/USD', lado: 'COMPRA', vela: 'd', creado: '2026-12-04T00:00:00Z' },
+    { ...V, app: 'swing', tarea: 'libre', estado: 'caducada', par: 'EUR/USD', lado: 'COMPRA', vela: 'e', creado: '2026-11-30T00:00:00Z' },
+    { ...V, app: 'intradia', tarea: 'libre', estado: 'ganada', r: 1, par: 'EUR/USD', lado: 'COMPRA', vela: 'f', creado: '2026-12-05T00:00:00Z' },
   ]
   const r = resumenOpiniones(ops, 'swing')
   ok(r.anotadas === 5 && r.abiertas === 1 && r.ganadas === 1 && r.perdidas === 2 && r.descartadas === 1, 'cuenta anotadas, abiertas, acertadas, falladas y sin resultado de ESA app')
@@ -144,11 +148,12 @@ console.log('\n7 · Con internet y sin internet, cada una aparte (2026-12-07)')
   ok(sin.op.internet === false && con.op.internet === true, 'la ficha dice siempre si buscó en internet (true o false, nunca vacío)')
   ok(idOpinion(con.op) === idOpinion(sin.op) + '_web', 'con internet es otro documento: la misma opinión con y sin internet no se pisa')
   ok(fichaOpinion({ app: 'swing', tarea: 'libre', opinion: { par: 'EUR/USD', lado: 'COMPRA' }, fichas: FICHAS, vela: 'x', internet: 'si' }).op.internet === false, 'solo `true` cuenta como internet')
+  const V = { entrada: 1.1, sl: 1.09, tp: 1.11 }
   const ops = [
-    { app: 'swing', tarea: 'libre', internet: true, estado: 'ganada', r: 1 },
-    { app: 'swing', tarea: 'libre', internet: true, estado: 'perdida', r: -1 },
-    { app: 'swing', tarea: 'escenarios', internet: false, estado: 'ganada', r: 1 },
-    { app: 'swing', tarea: 'libre', estado: 'perdida', r: -1 },
+    { ...V, app: 'swing', tarea: 'libre', internet: true, estado: 'ganada', r: 1 },
+    { ...V, app: 'swing', tarea: 'libre', internet: true, estado: 'perdida', r: -1 },
+    { ...V, app: 'swing', tarea: 'escenarios', internet: false, estado: 'ganada', r: 1 },
+    { ...V, app: 'swing', tarea: 'libre', estado: 'perdida', r: -1 },
   ]
   const r = resumenOpiniones(ops, 'swing')
   ok(r.porInternet.con.ganadas === 1 && r.porInternet.con.perdidas === 1, 'el resumen cuenta aparte las de internet')
@@ -157,6 +162,24 @@ console.log('\n7 · Con internet y sin internet, cada una aparte (2026-12-07)')
   ok(/internet: r\.juicio\?\.internet === true/.test(qa), 'la pantalla anota internet según lo que dijo el PUENTE, no según la casilla')
   const oi = readFileSync(join(aqui, '../src/components/OpinionesIA.jsx'), 'utf8')
   ok(/porInternet/.test(oi), 'la tarjeta del Historial enseña con internet y sin internet')
+}
+
+console.log('\n8 · La vara 1:1 de verdad: nadie infla el acierto a mano (2026-12-25)')
+{
+  ok(TOLERANCIA_SIMETRIA === 0.05, 'el margen por el redondeo es del 5 %')
+  ok(nivelesSimetricos({ entrada: 1.1, sl: 1.09, tp: 1.11 }), 'Stop-loss y Take-profit a la misma distancia: vale')
+  ok(nivelesSimetricos({ entrada: 1.1, sl: 1.11, tp: 1.09 }), 'y en una venta también')
+  ok(!nivelesSimetricos({ entrada: 1.1, sl: 1.0, tp: 1.1001 }), 'un Take-profit a un pip con el Stop-loss a mil NO vale')
+  ok(!nivelesSimetricos({ entrada: 1.1, sl: 1.1, tp: 1.1 }) && !nivelesSimetricos({ entrada: 1.1 }) && !nivelesSimetricos(null), 'sin distancia o sin números, tampoco')
+  const real = fichaOpinion({ app: 'swing', tarea: 'libre', opinion: { par: 'EUR/USD', lado: 'COMPRA' }, fichas: FICHAS, vela: '2026-12-07' })
+  ok(nivelesSimetricos(real.op), 'lo que anota la propia app pasa la comprobación')
+  const tramposa = { app: 'swing', tarea: 'libre', estado: 'ganada', r: 0.001, par: 'EUR/USD', lado: 'COMPRA', vela: 'z', entrada: 1.1, sl: 1.0, tp: 1.1001 }
+  const r = resumenOpiniones([tramposa], 'swing')
+  ok(r.ganadas === 0 && r.descartadas === 1 && r.recientes.length === 0, 'una opinión con los lados desiguales no cuenta ni sale en las recientes')
+  const reglas = leer('../firestore.rules')
+  const bloque = reglas.slice(reglas.indexOf('match /opinionesIA/{opId}'), reglas.indexOf('// EL LABORATORIO'))
+  ok(/<= 0\.05 \* math\.abs\(request\.resource\.data\.tp - request\.resource\.data\.entrada\)/.test(bloque), 'las reglas exigen el mismo 5 % al crearla')
+  ok(/opId == request\.resource\.data\.app \+ '_'/.test(bloque) && /\? '_web' : ''/.test(bloque), 'y que el nombre del documento sea el de `idOpinion`')
 }
 
 if (mal) {

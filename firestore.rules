@@ -355,7 +355,23 @@ service cloud.firestore {
           && request.resource.data.vela is string && request.resource.data.vela.size() <= 25
           && request.resource.data.modelo is string && request.resource.data.modelo.size() <= 60
           && request.resource.data.version is string && request.resource.data.version.size() <= 40
-          && request.resource.data.creado == request.time;
+          && request.resource.data.creado == request.time
+          // ⚠️ REVISIÓN DE SEGURIDAD (2026-12-25). El nombre del documento es
+          // el de `idOpinion` (app_PAR_LADO_VELA, y `_web` con internet): así
+          // nadie anota la misma opinión cien veces con nombres inventados.
+          && opId == request.resource.data.app + '_'
+               + request.resource.data.par.replace('[^A-Z]', '') + '_'
+               + request.resource.data.lado + '_'
+               + request.resource.data.vela.replace('[^0-9]', '')
+               + (request.resource.data.internet ? '_web' : '')
+          // Y la vara 1:1 de verdad: el Stop-loss y el Take-profit a la misma
+          // distancia del precio, con un 5 % por el redondeo
+          // (`TOLERANCIA_SIMETRIA` de `opinionesIA.js`). Sin esto, un
+          // Take-profit a un pip inflaría el acierto que ven todos.
+          && math.abs(request.resource.data.tp - request.resource.data.entrada) > 0
+          && math.abs(math.abs(request.resource.data.tp - request.resource.data.entrada)
+                      - math.abs(request.resource.data.sl - request.resource.data.entrada))
+             <= 0.05 * math.abs(request.resource.data.tp - request.resource.data.entrada);
       }
 
       // EL LABORATORIO (2026-11-18): las reglas que la persona arma y guarda

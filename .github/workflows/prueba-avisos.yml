@@ -15,6 +15,10 @@ name: Probar los avisos al celular
 on:
   workflow_dispatch:
 
+# Solo lee el repositorio (revisión de seguridad, 2026-12-25).
+permissions:
+  contents: read
+
 jobs:
   probar:
     runs-on: ubuntu-latest

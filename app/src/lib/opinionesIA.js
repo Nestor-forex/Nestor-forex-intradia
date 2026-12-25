@@ -61,6 +61,25 @@ export const MAX_RECIENTES = 15
 
 const num = (x) => typeof x === 'number' && Number.isFinite(x)
 
+// ⚠️ LA VARA ES 1:1, Y SE COMPRUEBA AL CONTAR (revisión de seguridad,
+// 2026-12-25). La app anota siempre el Stop-loss y el Take-profit a la misma
+// distancia del precio. Pero un miembro podría escribir una «opinión» a mano,
+// hablando con Firestore, con el Take-profit a un pip y el Stop-loss a mil: la
+// ganaría casi siempre e inflaría el acierto que ven todos. Por eso una
+// opinión cuyos dos lados no miden lo mismo (con un 5 % de margen por el
+// redondeo) no se cuenta. Las reglas de Firestore exigen lo mismo al crearla,
+// con el mismo 5 %: `prueba-opiniones-ia.mjs` falla si se separan.
+export const TOLERANCIA_SIMETRIA = 0.05
+
+/** `true` si el Stop-loss y el Take-profit están a la misma distancia del precio. */
+export function nivelesSimetricos(op) {
+  if (!op || ![op.entrada, op.sl, op.tp].every(num)) return false
+  const aTp = Math.abs(op.tp - op.entrada)
+  const aSl = Math.abs(op.sl - op.entrada)
+  if (!(aTp > 0) || !(aSl > 0)) return false
+  return Math.abs(aTp - aSl) <= TOLERANCIA_SIMETRIA * aTp
+}
+
 /**
  * El identificador del documento: el mismo par, lado y vela da el mismo
  * documento, y las reglas no dejan sobrescribirlo. Así una opinión repetida no
@@ -157,6 +176,10 @@ export function resumenOpiniones(ops, app) {
     recientes: [],
   }
   for (const o of mias) {
+    if (!nivelesSimetricos(o)) {
+      r.descartadas++
+      continue
+    }
     if (!o.estado) {
       r.abiertas++
       continue
@@ -176,7 +199,7 @@ export function resumenOpiniones(ops, app) {
   }
   r.sumaR = Math.round(r.sumaR * 100) / 100
   r.recientes = mias
-    .slice()
+    .filter(nivelesSimetricos)
     .sort((a, b) => (msDe(b.creado) ?? 0) - (msDe(a.creado) ?? 0))
     .slice(0, MAX_RECIENTES)
     .map((o) => ({ par: o.par, lado: o.lado, tarea: o.tarea, internet: o.internet === true, vela: o.vela, estado: o.estado || 'abierta' }))

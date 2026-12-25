@@ -3360,3 +3360,12 @@ servicio, y que al Asistente no se le envían su nombre ni su correo.
 - **No nombra la empresa del modelo de IA** (decisión de Néstor);
   `prueba-aceptacion.mjs` falla si aparece.
 - El banco de grabación acepta `?aviso=pendiente` para ver la pantalla.
+
+---
+
+# Revisión de seguridad, segunda vuelta (2026-12-25)
+
+El informe está en `notas/revision-seguridad-2026-12-25.md` del repositorio de
+Swing. Aquí cambiaron los gemelos (`opinionesIA.js`, que no cuenta las opiniones
+de lados desiguales; `Noticias.jsx`, que solo abre enlaces http(s);
+`firestore.rules`; y sus pruebas), y seis workflows quedaron en «solo leer».
