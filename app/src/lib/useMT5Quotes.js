@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { pedirDato } from './datosApp.js'
 // Con extensión `.js`: Vite lo resuelve sin ella, pero Node no, y
 // `scripts/prueba-mt5.mjs` importa este archivo desde Node.
 import { PAIR_NAMES } from './pairs.js'
@@ -33,8 +34,6 @@ import { PAIR_NAMES } from './pairs.js'
 // Ahora el puente **publica** en la rama `datos` y la app **lee un archivo**,
 // exactamente igual que con el barrido. Sin servidor: no hay contraseñas que
 // guardar, ni puertos que abrir, ni un servicio que pagar y vigilar.
-const URL_MT5 =
-  'https://raw.githubusercontent.com/Nestor-forex/Nestor-forex/datos/estado/mt5.json'
 
 // Cada dos minutos. El puente publica cada cinco (desde el 2026-11-17), y
 // GitHub tarda hasta cinco más en servir el archivo nuevo.
@@ -127,7 +126,7 @@ export function useMT5Quotes({ pares = PAIR_NAMES, activo = true } = {}) {
       // gastados mirando una pantalla que nadie tiene delante.
       if (document.visibilityState === 'hidden') return
       try {
-        const r = await fetch(URL_MT5, { signal: AbortSignal.timeout(LIMITE_MS), cache: 'no-cache' })
+        const r = await pedirDato('swing', 'estado/mt5.json', { limiteMs: LIMITE_MS })
         if (!r.ok) throw new Error('HTTP ' + r.status)
         const json = await r.json()
         if (cancelado) return

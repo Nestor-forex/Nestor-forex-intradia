@@ -1,27 +1,19 @@
 import { useEffect, useState } from 'react'
+import { pedirDato } from './datosApp.js'
 import { resumir } from './historialCalc.js'
 
 // De dónde salen los datos del historial.
 //
-// El vigía los va escribiendo en la rama `datos` del repositorio, y GitHub
-// sirve esos archivos tal cual por https. Así que la app los lee directamente
-// de ahí: sin base de datos, sin servidor propio y sin costo. El repositorio
-// es público, así que no hace falta ninguna clave.
-//
-// La alternativa habría sido guardarlos en Firestore, pero eso serían miles
-// de escrituras al mes para unos archivos que ya existen y que además
-// conviene que sean públicos: son la prueba de si la app acierta.
-const BASE = 'https://raw.githubusercontent.com/Nestor-forex/Nestor-forex-intradia/datos/historial'
+// El vigía los va escribiendo en la rama `datos` del repositorio. Hasta el
+// 2026-12-25 la app los leía de ahí, en abierto. Desde la opción B un programa
+// los copia a Firebase Storage y la app los lee con la sesión del miembro
+// (`datosApp.js`): solo los ve quien tiene suscripción. Los resúmenes públicos
+// (las opiniones de la IA, el agente) siguen en `publico/` de Firestore.
 
 const LIMITE_MS = 15_000
 
 async function bajarJsonl(archivo) {
-  const r = await fetch(`${BASE}/${archivo}`, {
-    signal: AbortSignal.timeout(LIMITE_MS),
-    // GitHub guarda estos archivos en caché unos minutos; con esto al menos
-    // no se suma la caché del propio navegador encima.
-    cache: 'no-cache',
-  })
+  const r = await pedirDato('intradia', `historial/${archivo}`, { limiteMs: LIMITE_MS })
 
   // Todavía no existe: es lo normal hasta que aparezca la primera señal.
   if (r.status === 404) return []

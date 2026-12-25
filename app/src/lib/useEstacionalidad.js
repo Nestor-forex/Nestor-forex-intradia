@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { pedirDato } from './datosApp.js'
 
 import { clave } from './identidad.js'
 
@@ -9,8 +10,6 @@ import { clave } from './identidad.js'
 // hora y allá no, y aquí los 11 cruces salen sin panel mensual de recorrido—
 // pero aunque lo fuera, si una app leyera el archivo de la otra un fallo del
 // workflow de la hermana la dejaría sin tarjeta y nadie sabría dónde buscar.
-const URL_DATOS =
-  'https://raw.githubusercontent.com/Nestor-forex/Nestor-forex-intradia/datos/estado/estacionalidad.json'
 
 // Con el prefijo de ESTA app: quien tenga las dos instaladas no debe pisarse la
 // caché entre ellas. Ver `identidad.js`.
@@ -47,7 +46,7 @@ export function useEstacionalidad() {
     const guardado = leerCache()
     if (guardado) setDatos(guardado)
 
-    fetch(URL_DATOS, { signal: AbortSignal.timeout(LIMITE_MS), cache: 'no-cache' })
+    pedirDato('intradia', 'estado/estacionalidad.json', { limiteMs: LIMITE_MS })
       .then((r) => {
         if (!r.ok) throw new Error('HTTP ' + r.status)
         return r.json()
