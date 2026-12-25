@@ -381,6 +381,11 @@ export const GEMELOS = [
   'src/lib/usePerfilRiesgo.js',
   'src/components/MiPerfil.jsx',
   'scripts/prueba-perfil.mjs',
+  // La opción B (2026-12-25): el espejo de la rama `datos` en Storage. La app
+  // sale de identidad.js, así que el mismo programa sirve a las dos.
+  'scripts/lib/espejo-datos.mjs',
+  'scripts/espejar-datos.mjs',
+  'scripts/prueba-espejo-datos.mjs',
   'scripts/prueba-moneda.mjs',
   // El guardian de riesgo del Diario: cuanto lleva perdido hoy la persona
   // frente a los dos frenos de su perfil. Identico porque lee el MISMO perfil
