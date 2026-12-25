@@ -313,3 +313,12 @@ export const marcarVisto = async () => ({ ok: true })
 export const responder = async () => ({ ok: true })
 export const marcarAtendida = async () => ({ ok: true })
 export const useBandejaSoporte = () => ({ lista: [], cargando: false, pendientes: 0 })
+
+// Los datos de las apps (`datosApp.js`, 2026-12-25). En la app de verdad salen
+// de Firebase Storage con la sesión del miembro; aquí no hay sesión, así que se
+// piden a la dirección de siempre de la rama `datos` y `banco.mjs` las sirve de
+// la carpeta que bajó `--bajar`. Mismo nombre y misma respuesta que el original.
+export async function pedirDato(appDatos, ruta) {
+  const repo = appDatos === 'intradia' ? 'Nestor-forex-intradia' : 'Nestor-forex'
+  return fetch(`https://raw.githubusercontent.com/Nestor-forex/${repo}/datos/${ruta}`)
+}

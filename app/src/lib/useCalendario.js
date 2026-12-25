@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { pedirDato } from './datosApp.js'
 
 import { clave } from './identidad.js'
 import { clasificarFallo } from './calendario.js'
@@ -20,8 +21,6 @@ import { clasificarFallo } from './calendario.js'
 // crédito de Twelve Data, así que la independencia sale gratis. Es el mismo
 // criterio que con `useMarketData` y `useHistorial`: cada app lee la rama
 // `datos` de SU repositorio.
-const URL_CALENDARIO =
-  'https://raw.githubusercontent.com/Nestor-forex/nestor-forex-intradia/datos/estado/calendario.json'
 
 // Con el prefijo de ESTA app: quien tenga las dos instaladas no debe pisarse la
 // caché entre ellas. Ver `identidad.js`.
@@ -65,7 +64,7 @@ export function useCalendario() {
     const guardado = leerCache()
     if (guardado) setCal(guardado)
 
-    fetch(URL_CALENDARIO, { signal: AbortSignal.timeout(LIMITE_MS), cache: 'no-cache' })
+    pedirDato('intradia', 'estado/calendario.json', { limiteMs: LIMITE_MS })
       .then((r) => {
         if (!r.ok) throw new Error('HTTP ' + r.status)
         return r.json()

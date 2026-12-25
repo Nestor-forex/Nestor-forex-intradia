@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { pedirDato } from './datosApp.js'
 import { derivarVista } from './marketCalc'
 import { useT } from './i18n'
 
@@ -31,8 +32,8 @@ import { useT } from './i18n'
 // Ninguna señal cambia por eso: la app calcula sobre velas de una hora YA
 // CERRADAS, y esas no se mueven. Y a cambio, abrir la app ya no puede fallar
 // por cuota agotada, que era un fallo mucho peor y bastante más probable.
-const URL_BARRIDO =
-  'https://raw.githubusercontent.com/Nestor-forex/nestor-forex-intradia/datos/estado/barrido.json'
+// Desde el 2026-12-25 se lee de Firebase Storage con la sesión del miembro
+// (`datosApp.js`), no del repositorio público: una copia de la rama `datos`.
 
 // v3: antes aquí se guardaban las velas crudas de Twelve Data; ahora se guarda
 // el barrido ya calculado, que es otra cosa. Se cambia la clave para que una
@@ -98,10 +99,7 @@ function leerCache() {
 // siga sirviendo de algo sin señal.
 async function obtenerBarrido() {
   try {
-    const r = await fetch(URL_BARRIDO, {
-      signal: AbortSignal.timeout(LIMITE_MS),
-      cache: 'no-cache',
-    })
+    const r = await pedirDato('intradia', 'estado/barrido.json', { limiteMs: LIMITE_MS })
     if (!r.ok) throw new Error('HTTP ' + r.status)
     const barrido = await r.json()
     if (!barrido?.pares?.length) throw new Error('barrido vacío')

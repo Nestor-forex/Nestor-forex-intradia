@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { pedirDato } from './datosApp.js'
 
 import { clave } from './identidad.js'
 
@@ -15,8 +16,6 @@ import { clave } from './identidad.js'
 // (El puente de MT5 es la excepción, y por una razón distinta: allí el archivo
 // lo escribe un programa que corre en el computador de Néstor, y tener dos
 // sería tener que arrancar dos cada mañana.)
-const URL_TASAS =
-  'https://raw.githubusercontent.com/Nestor-forex/nestor-forex-intradia/datos/estado/tasas.json'
 
 // Con el prefijo de ESTA app: quien tenga las dos instaladas no debe pisarse la
 // caché entre ellas. Ver `identidad.js`.
@@ -51,7 +50,7 @@ export function useTasas() {
     const guardado = leerCache()
     if (guardado) setDatos(guardado)
 
-    fetch(URL_TASAS, { signal: AbortSignal.timeout(LIMITE_MS), cache: 'no-cache' })
+    pedirDato('intradia', 'estado/tasas.json', { limiteMs: LIMITE_MS })
       .then((r) => {
         if (!r.ok) throw new Error('HTTP ' + r.status)
         return r.json()

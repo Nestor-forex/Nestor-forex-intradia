@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { APP } from './identidad.js'
+import { pedirDato } from './datosApp.js'
 
 // Las velas guardadas con las que el laboratorio prueba las reglas
 // (2026-11-18). Cada app lee SU archivo: velas diarias en Swing, de una hora
@@ -12,12 +13,8 @@ import { APP } from './identidad.js'
 // `fallo` dice qué pasó — nunca una historia vacía, que se leería como «esta
 // regla no dispara nunca».
 
-const URLS = {
-  swing: 'https://raw.githubusercontent.com/Nestor-forex/Nestor-forex/datos/estado/historia.json',
-  intradia: 'https://raw.githubusercontent.com/Nestor-forex/Nestor-forex-intradia/datos/estado/historia.json',
-}
-
-export const URL_HISTORIA = URLS[APP]
+// En Storage, `datos/{APP}/estado/historia.json` (ver `datosApp.js`).
+export const RUTA_HISTORIA = 'estado/historia.json'
 
 export function historiaValida(h) {
   if (!h || typeof h !== 'object' || !Array.isArray(h.fechas) || h.fechas.length < 30) return false
@@ -32,7 +29,7 @@ export function useHistoria(activo) {
     if (!activo || estado.historia) return
     let vivo = true
     setEstado((e) => ({ ...e, cargando: true, fallo: null }))
-    fetch(URL_HISTORIA, { cache: 'no-cache' })
+    pedirDato(APP, RUTA_HISTORIA, { limiteMs: 30_000 })
       .then((r) => {
         if (!r.ok) throw Object.assign(new Error('http'), { codigo: r.status })
         return r.json()

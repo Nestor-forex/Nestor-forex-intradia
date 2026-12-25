@@ -3376,3 +3376,38 @@ El mismo espejo que Swing: `espejar-datos.mjs` y `lib/espejo-datos.mjs`
 (GEMELOS) copian la rama `datos` a `datos/intradia/` de Storage cada vez que
 termina un programa que escribe en ella (`espejo-datos.yml`, `workflow_run`).
 El detalle está en el `CLAUDE.md` de Swing.
+
+## La opción B, parte 2: las apps leen de Storage (2026-12-25). En las dos apps
+
+```
+src/lib/datosApp.js    pedirDato(app, ruta, { limiteMs }) con getBytes   GEMELO (nuevo)
+src/lib/datosRuta.js   rutaDato y respuestaDeError, puras                 GEMELO (nuevo)
+```
+
+Son **213 gemelos**. Los diez lectores de Swing (y los ocho de Intradía) piden
+con `pedirDato` en vez de `fetch` a `raw.githubusercontent.com`. El espejo de
+la parte 1 subía los datos con un PATCH aparte que daba 403: ahora los
+metadatos van en la misma subida (multipart), y una copia sin «no-store» se
+vuelve a subir.
+
+- **`getBytes`, nunca una dirección de descarga**: así cada descarga lleva la
+  sesión y la regla se mira cada vez.
+- **Devuelve un `Response`** (404, 403…), un fallo de red como `TypeError` y el
+  tiempo agotado como `TimeoutError`: los lectores solo cambiaron la línea que
+  pide el archivo, y la copia guardada y los avisos de fallo siguen igual.
+- **Espera a que haya sesión** y el reloj del límite empieza después: varios
+  lectores arrancan antes de iniciar sesión.
+- **Firebase se carga dentro de la función**: las pruebas importan los lectores
+  en Node, donde `firebase.js` no se puede arrancar.
+- El banco de grabación dobla `datosApp` (no tiene sesión) y sigue sirviendo los
+  archivos de `--bajar`.
+- `prueba-espejo-datos.mjs` falla si un lector vuelve a la rama pública, si se
+  usa `getDownloadURL` o si la app y el espejo nombran sitios distintos.
+- Comprobado: sin aprobar, Firebase contesta 403 con la librería de verdad
+  (cuenta temporal, borrada). ⚠️ Con un miembro aprobado no se pudo comprobar
+  desde aquí: es la misma regla que los videos del curso, que sí se comprobó el
+  2026-12-18. **Después de fusionar, Néstor abre las dos apps y mira.**
+- 📌 Mi prueba de «que muerda» no mordía al principio: para quitar comentarios
+  borraba todo lo que va detrás de `//`, y eso incluye `https://`.
+- ⚠️ La rama `datos` sigue pública hasta la parte 3, y los programas de GitHub
+  la siguen leyendo.

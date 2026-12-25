@@ -203,8 +203,9 @@ console.log('\n8 · La pantalla')
   ok(/activo && \(r\.seguir \|\| seguidas < MAX_SEGUIDAS\)/.test(adel), 'el botón de seguir solo sale con el servicio activo y sin pasar el límite')
   ok(!/seguir\(r\.id/.test(lab), 'el botón de seguir vive en la tarjeta del seguimiento, no en «Mis reglas» del laboratorio')
   const hook = leer('src/lib/useHistoria.js')
-  ok(/swing:\s*'https:\/\/raw\.githubusercontent\.com\/Nestor-forex\/Nestor-forex\/datos\/estado\/historia\.json'/.test(hook), 'Swing lee su historia')
-  ok(/intradia:\s*'https:\/\/raw\.githubusercontent\.com\/Nestor-forex\/Nestor-forex-intradia\/datos\/estado\/historia\.json'/.test(hook), 'Intradía lee la suya')
+  // Cada app lee SU historia, y desde la opción B (2026-12-25) de Storage con la sesión.
+  ok(/RUTA_HISTORIA = 'estado\/historia\.json'/.test(hook) && /pedirDato\(APP, RUTA_HISTORIA/.test(hook), 'cada app lee su historia (la app la dice APP), con la sesión')
+  ok(!/raw\.githubusercontent/.test(hook.replace(/^\s*\/\/.*$/gm, '')), 'la historia ya no se lee del repositorio público')
 }
 
 console.log('\n10 · El seguimiento hacia adelante')

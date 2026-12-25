@@ -8,6 +8,7 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { CARPETAS_ESPEJO, archivosAEspejar, md5, rutaStorage, tipoDe } from './lib/espejo-datos.mjs'
+import { APPS_DATOS, CARPETA_DATOS, respuestaDeError, rutaDato } from '../src/lib/datosRuta.js'
 
 let mal = 0
 const ok = (cond, que) => {
@@ -101,6 +102,48 @@ console.log('\n5 · El workflow copia después de CADA programa que escribe en l
   ok(!/^\s*schedule:/m.test(wf), 'sin crones: no puede llegar tarde ni hace falta el reloj de fuera')
   ok(/permissions:\s*\n\s*contents: read/.test(wf), 'solo lee el repositorio')
   ok(/FIREBASE_SERVICE_ACCOUNT: \$\{\{ secrets\.FIREBASE_SERVICE_ACCOUNT \}\}/.test(wf), 'lleva la llave de Firebase')
+}
+
+{
+  console.log('\n— Parte 2: las apps leen de Storage, con sesión —')
+  // La pantalla y el espejo tienen que nombrar el MISMO sitio: si se separaran,
+  // la app pediría un archivo que el espejo nunca escribe y no fallaría nada
+  // hasta abrirla (dirían «no se pudo bajar» para siempre).
+  ok(CARPETA_DATOS === 'datos', 'la carpeta de la app es la del espejo')
+  for (const a of APPS_DATOS) {
+    for (const r of ['estado/barrido.json', 'historial/senales.jsonl', 'estado/mt5.json']) {
+      ok(rutaDato(a, r) === rutaStorage(a, r), `${a} · ${r}: la app pide donde el espejo copia`)
+    }
+  }
+  ok(lanza(() => rutaDato('otra', 'estado/x.json')), 'una app desconocida no se pide')
+  ok(lanza(() => rutaDato('swing', '../x.json')), 'nadie se sale de su carpeta')
+  ok(respuestaDeError({ code: 'storage/object-not-found' }).status === 404, 'sin archivo = 404, como antes (el historial lo trata como «todavía nada»)')
+  ok(respuestaDeError({ code: 'storage/unauthorized' }).status === 403, 'sin permiso = 403')
+  ok(respuestaDeError({ code: 'storage/retry-limit-exceeded' }).tiempo === true, 'tiempo agotado = tiempo')
+  ok(respuestaDeError({ code: 'storage/otra-cosa' }).red === true, 'lo demás se trata como un fallo de red (TypeError), igual que fetch')
+  ok(respuestaDeError(null).red === true, 'sin error legible, fallo de red, nunca un 200')
+
+  const app = leer('../src/lib/datosApp.js').replace(/^\s*\/\/.*$/gm, '')
+  ok(/getBytes/.test(app) && !/getDownloadURL|getBlob\(|getStream/.test(app), 'baja con getBytes y nunca con una dirección de descarga (una dirección sirve sin sesión)')
+  ok(/esperarSesion\(\)/.test(app) && app.indexOf('await esperarSesion()') < app.indexOf('agotado(limiteMs)'), 'espera a que haya sesión y el reloj del límite empieza después')
+
+  // Ningún lector de la app vuelve al repositorio público.
+  const lib = new URL('../src/lib/', import.meta.url)
+  let lectores = 0
+  for (const f of readdirSync(lib)) {
+    if (!/^use.*\.js$/.test(f)) continue
+    const t = readFileSync(new URL(f, lib), 'utf8')
+    const codigo = t.replace(/^\s*\/\/.*$/gm, '')
+    ok(!/raw\.githubusercontent\.com/.test(codigo), `${f} no lee de la rama pública`)
+    if (/pedirDato\(/.test(codigo)) lectores++
+  }
+  ok(lectores >= 8, `los lectores piden con pedirDato (${lectores}); si fueran 0, esta comprobación no miraría nada`)
+
+  // El banco de grabación no tiene sesión: dobla `datosApp` y sirve los archivos.
+  const vc = leer('./videos/vite.config.js')
+  const dob = leer('./videos/dobles.js')
+  ok(/'\/lib\/datosApp'/.test(vc), 'el banco de los videos dobla datosApp')
+  ok(/export async function pedirDato/.test(dob), 'el doble tiene el mismo nombre')
 }
 
 if (mal) {

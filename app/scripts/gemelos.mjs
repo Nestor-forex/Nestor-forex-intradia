@@ -417,6 +417,9 @@ export const GEMELOS = [
   'src/lib/curso/base.js',
   'src/lib/useLeccionesPago.js',
   'src/lib/videoCerrado.js',
+  // Los datos de las apps, leídos de Storage con la sesión (opción B, parte 2).
+  'src/lib/datosApp.js',
+  'src/lib/datosRuta.js',
   'scripts/evaluar-curso.mjs',
   // El modo «Paso a paso» (2026-11-22): las herramientas en el orden en que se
   // usan. Igual en las dos apps; lo que cambia lo pone cada `App.jsx`.

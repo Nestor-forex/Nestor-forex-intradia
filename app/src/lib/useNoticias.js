@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { pedirDato } from './datosApp.js'
 
 import { clave } from './identidad.js'
 
@@ -13,7 +14,6 @@ import { clave } from './identidad.js'
 //
 // Sin conexión se pinta la copia guardada: cada titular lleva su fecha, así que
 // una copia de ayer se lee como de ayer.
-const URL_NOTICIAS = 'https://raw.githubusercontent.com/Nestor-forex/Nestor-forex/datos/estado/noticias.json'
 
 const CACHE_KEY = clave('noticias_v1')
 const LIMITE_MS = 12_000
@@ -30,7 +30,7 @@ export function useNoticias() {
       // Sin almacenamiento: se sigue sin copia.
     }
 
-    fetch(URL_NOTICIAS, { signal: AbortSignal.timeout(LIMITE_MS), cache: 'no-cache' })
+    pedirDato('swing', 'estado/noticias.json', { limiteMs: LIMITE_MS })
       .then((r) => {
         if (!r.ok) throw new Error('HTTP ' + r.status)
         return r.json()
