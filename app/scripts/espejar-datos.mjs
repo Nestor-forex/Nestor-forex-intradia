@@ -54,26 +54,33 @@ async function copiar(token, bucket, ruta, buf, tipo) {
   const cab = { authorization: `Bearer ${token}` }
   const ya = await fetch(`https://storage.googleapis.com/storage/v1/b/${bucket}/o/${enc}`, { headers: cab })
   if (ya.ok) {
-    if ((await ya.json()).md5Hash === md5(buf)) return 'igual'
+    const hay = await ya.json()
+    // Igual de contenido pero sin «no-store» (una copia de antes) se vuelve a subir.
+    if (hay.md5Hash === md5(buf) && hay.cacheControl === 'no-store') return 'igual'
   } else if (ya.status !== 404) {
     throw new Error(`no se pudo mirar ${ruta} (${ya.status})`)
   }
   if (!APLICAR) return 'copiaría'
   // Sin «ficha de descarga» a propósito (ver la cabecera del lib). Y que nadie
   // lo guarde en caché por el camino: un dato viejo se leería como de hoy.
-  const r = await fetch(`https://storage.googleapis.com/upload/storage/v1/b/${bucket}/o?uploadType=media&name=${enc}`, {
+  // Los metadatos van EN la subida (multipart), no en un PATCH aparte: así es
+  // una sola escritura y basta con el permiso de crear objetos. Un PATCH
+  // posterior dio 403 en producción (2026-12-25).
+  const meta = JSON.stringify({ name: ruta, contentType: tipo, cacheControl: 'no-store' })
+  const corte = `espejo${md5(buf).replace(/[^A-Za-z0-9]/g, '')}`
+  const cuerpo = Buffer.concat([
+    Buffer.from(`--${corte}\r\ncontent-type: application/json; charset=UTF-8\r\n\r\n${meta}\r\n--${corte}\r\ncontent-type: ${tipo}\r\n\r\n`),
+    buf,
+    Buffer.from(`\r\n--${corte}--\r\n`),
+  ])
+  const r = await fetch(`https://storage.googleapis.com/upload/storage/v1/b/${bucket}/o?uploadType=multipart`, {
     method: 'POST',
-    headers: { ...cab, 'content-type': tipo, 'cache-control': 'no-store' },
-    body: buf,
+    headers: { ...cab, 'content-type': `multipart/related; boundary=${corte}` },
+    body: cuerpo,
   })
   if (!r.ok) throw new Error(`no se pudo copiar ${ruta} (${r.status}): ${(await r.text()).slice(0, 200)}`)
-  // El `cache-control` va en los metadatos del objeto, no solo en la petición.
-  const m = await fetch(`https://storage.googleapis.com/storage/v1/b/${bucket}/o/${enc}`, {
-    method: 'PATCH',
-    headers: { ...cab, 'content-type': 'application/json' },
-    body: JSON.stringify({ cacheControl: 'no-store' }),
-  })
-  if (!m.ok) throw new Error(`no se pudo poner sin caché ${ruta} (${m.status})`)
+  const hecho = await r.json()
+  if (hecho.cacheControl !== 'no-store') throw new Error(`${ruta} se copió sin «no-store»: no sigo`)
   return 'copiado'
 }
 
