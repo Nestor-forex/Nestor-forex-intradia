@@ -3338,3 +3338,25 @@ subido en la misma transacción que el mensaje. Se cierra con «Marcar como
 atendida»; si la persona vuelve a escribir, abre otra con otro número. El
 detalle está en el `CLAUDE.md` de Swing. ⚠️ Hay que publicar las reglas de
 Firestore (desde Swing) después de fusionar.
+
+
+---
+
+# La autorización de enviar los datos a otros países (2026-12-25). En las dos apps
+
+El punto 5 de la cuarta parte de `notas/terminos-y-privacidad-propuesta.md`. El
+aviso que se acepta al entrar lleva un punto nuevo, `datos`: la persona autoriza
+que sus datos se guarden y se procesen en Estados Unidos y en otros países, con
+los proveedores que hacen funcionar la app (la base de datos, el alojamiento y el
+proveedor de inteligencia artificial del Asistente), solo para prestar el
+servicio, y que al Asistente no se le envían su nombre ni su correo.
+
+- **La casilla misma dice «autorizo»**: una autorización expresa no se da por
+  leída (art. 26, lit. a, Ley 1581 de 2012; el proveedor del modelo puede estar
+  fuera de la lista de la SIC).
+- **`VERSION_AVISO` pasó a `2026-12-25`**: todos los miembros lo vuelven a
+  aceptar una vez al abrir la app. No hace falta publicar reglas: las de
+  `aviso` no cambiaron.
+- **No nombra la empresa del modelo de IA** (decisión de Néstor);
+  `prueba-aceptacion.mjs` falla si aparece.
+- El banco de grabación acepta `?aviso=pendiente` para ver la pantalla.

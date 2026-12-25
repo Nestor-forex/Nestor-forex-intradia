@@ -26,7 +26,8 @@ export function useAuthUser() {
     nombre: 'Ejemplo',
     estado: 'aprobado',
     // El aviso ya aceptado: si no, taparía la pantalla en todos los videos.
-    aviso: { version: VERSION_AVISO },
+    // `?aviso=pendiente`: sin aceptar, para ver la pantalla del aviso.
+    ...(params().get('aviso') === 'pendiente' ? {} : { aviso: { version: VERSION_AVISO } }),
     curso: [],
     estilo: 'tendencias',
     // `?plan=prueba`: el usuario de ejemplo en su prueba gratis (el curso
