@@ -14,6 +14,10 @@ name: Banco de pruebas de las reglas
 on:
   workflow_dispatch:
 
+# Solo lee el repositorio (revisión de seguridad, 2026-12-25).
+permissions:
+  contents: read
+
 jobs:
   backtest:
     runs-on: ubuntu-latest

@@ -21,6 +21,10 @@ on:
     - cron: '40 6 * * *'
   workflow_dispatch:
 
+# Solo lee el repositorio (revisión de seguridad, 2026-12-25).
+permissions:
+  contents: read
+
 jobs:
   gemelos:
     runs-on: ubuntu-latest

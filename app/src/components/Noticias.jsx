@@ -4,6 +4,12 @@ import TarjetaPlegable from './TarjetaPlegable'
 import BotonQwen from './BotonQwen'
 import { datosNoticia } from '../lib/qwen'
 
+// ⚠️ Revisión de seguridad (2026-12-25): el enlace sale de un canal de fuera.
+// El publicador ya exige que vaya al mismo sitio que el canal, pero la app no
+// se fía: solo abre direcciones http(s). Cualquier otra cosa (`javascript:`…)
+// se enseña como texto, sin enlace.
+const enlaceSeguro = (u) => (typeof u === 'string' && /^https?:\/\//i.test(u.trim()) ? u.trim() : null)
+
 // NOTICIAS DE LOS BANCOS CENTRALES Y DE ING (2026-11-13).
 //
 // Titulares tal cual los publica cada fuente, con su fecha, su enlace y su
@@ -77,14 +83,20 @@ export default function Noticias() {
               <span style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>
                 {cuando(n.d)} · {nombre[n.f] ?? n.f}
               </span>
-              <a
-                href={n.u}
-                target="_blank"
-                rel="noopener noreferrer"
-                style={{ fontSize: 13, lineHeight: 1.45, color: 'var(--text-primary)' }}
-              >
-                <bdi>{n.t}</bdi>
-              </a>
+              {enlaceSeguro(n.u) ? (
+                <a
+                  href={enlaceSeguro(n.u)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{ fontSize: 13, lineHeight: 1.45, color: 'var(--text-primary)' }}
+                >
+                  <bdi>{n.t}</bdi>
+                </a>
+              ) : (
+                <span style={{ fontSize: 13, lineHeight: 1.45, color: 'var(--text-primary)' }}>
+                  <bdi>{n.t}</bdi>
+                </span>
+              )}
               {/* «Explícamelo con Qwen» (2026-12-06): los titulares van en
                   inglés y tal cual —el BCE y Nueva Zelanda piden no
                   alterarlos—, así que un principiante no los entiende. Qwen

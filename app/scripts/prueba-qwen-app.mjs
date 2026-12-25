@@ -179,6 +179,12 @@ console.log('\n5 · Los botones están enchufados')
     ok(/<Explica[^>]*qwen=\{/.test(leer(`../src/components/${archivo}`)), `${archivo} pasa datos a Qwen`)
   }
   ok(/<BotonQwen datos=\{datosNoticia\(n\)\}/.test(leer('../src/components/Noticias.jsx')), 'cada noticia de los bancos centrales tiene su botón')
+  // Revisión de seguridad (2026-12-25): el enlace de una noticia sale de un
+  // canal de fuera, así que solo se abre si es http(s).
+  const notJsx = leer('../src/components/Noticias.jsx')
+  ok(/href=\{enlaceSeguro\(n\.u\)\}/.test(notJsx) && !/href=\{n\.u\}/.test(notJsx) && /\^https\?:/.test(notJsx), 'el enlace de una noticia solo se abre si es http(s)')
+  const respJsx = leer('../src/components/RespuestaQwen.jsx')
+  ok(/fuentes/.test(respJsx) && /\^https\?:/.test(leer('../src/lib/qwen.js')), 'y las fuentes de internet del Asistente, igual (`fuentesSeguras`)')
   const an = leer('../src/components/AnalizadorTab.jsx')
   ok(/<QwenAnalizador/.test(an), 'el Analizador tiene la tarjeta de Qwen')
   ok(/lado: null/.test(an.slice(an.indexOf('<QwenAnalizador'))), 'el análisis de Qwen va SIN dirección: la elige la persona')

@@ -29,6 +29,10 @@ on:
         required: false
         default: '16'
 
+# Solo lee el repositorio (revisión de seguridad, 2026-12-25).
+permissions:
+  contents: read
+
 jobs:
   medir:
     runs-on: ubuntu-latest
