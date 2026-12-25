@@ -44,6 +44,15 @@ comprobar(exp.includes('999'), 'el listón entra por el hueco, no escrito a mano
 comprobar(!/\bcuando\b/i.test(exp), 'dice «mientras», nunca «cuando» un experimento pase (no promete)')
 comprobar(!/garantiz/i.test(JSON.stringify(Object.values(es.acepta).map((v) => (typeof v === 'function' ? v({ app: 'X', liston: 1 }) : v)))), 'no usa «garantiza» (ni en lo que niega)')
 
+console.log('\n3b. La autorización de enviar los datos a otros países (2026-12-25)')
+comprobar(VERSION_AVISO >= '2026-12-25', 'la versión se subió al añadir la autorización (todos la vuelven a aceptar)')
+comprobar(PUNTOS_AVISO.includes('datos'), 'el aviso tiene el punto `datos`')
+comprobar(/autorizo/i.test(es.acepta.datos) && /Estados Unidos/.test(es.acepta.datos) && /otros países/.test(es.acepta.datos), 'el punto dice que autoriza, y a dónde (Estados Unidos y otros países)')
+comprobar(/inteligencia artificial/.test(es.acepta.datos) && /nombre ni mi correo/.test(es.acepta.datos), 'nombra al proveedor de IA (sin su nombre) y dice que al Asistente no van el nombre ni el correo')
+comprobar(/autorizo/i.test(es.acepta.casilla), 'la casilla misma dice «autorizo»: la autorización es expresa, no se da por leída')
+const QUIEN = /qwen|alibaba|openrouter|deepseek|openai|anthropic/i
+comprobar(!QUIEN.test(es.acepta.datos + es.acepta.casilla), 'no nombra la empresa del modelo de IA')
+
 console.log('\n4. La pantalla: no se salta y el botón espera a la casilla')
 const pantalla = sinComentarios(leer('src/components/AceptarAviso.jsx'))
 comprobar(/type="checkbox"/.test(pantalla), 'tiene una casilla')
@@ -77,7 +86,7 @@ comprobar(/serverTimestamp\(\)/.test(guardar), 'la app guarda la hora del servid
 
 console.log('\n7. Los videos no lo enseñan (si no, taparía la pantalla en todos)')
 const dobles = leer('scripts/videos/dobles.js')
-comprobar(/aviso: \{ version: VERSION_AVISO \}/.test(dobles), 'el usuario de ejemplo ya lo aceptó')
+comprobar(/\{ aviso: \{ version: VERSION_AVISO \} \}/.test(dobles), 'el usuario de ejemplo ya lo aceptó (salvo con ?aviso=pendiente)')
 
 console.log(mal ? `\n✗ ${mal} comprobaciones fallan` : '\n✓ todo bien')
 process.exit(mal ? 1 : 0)

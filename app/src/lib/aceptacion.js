@@ -24,13 +24,22 @@
 // ⚠️ EL TEXTO NO PROMETE NADA SOBRE EL FUTURO. Dice «mientras un experimento no
 // pase su listón», nunca «cuando pase»: van muchas familias medidas sin pasar.
 //
+// ⚠️ SUBIDA EL 2026-12-25 con el punto `datos`: la AUTORIZACIÓN EXPRESA de
+// que los datos se guarden y procesen en otros países (Firebase, GitHub,
+// Cloudflare y el proveedor del modelo de IA, que puede estar fuera de la lista
+// de países con nivel adecuado de la SIC: art. 26, lit. a, Ley 1581 de 2012).
+// La casilla lo nombra también: la autorización tiene que ser expresa, no algo
+// que se da por leído. Al subir la versión, todos lo vuelven a aceptar una vez.
+// ⚠️ No se nombra al proveedor del modelo (decisión de Néstor); la ley pide la
+// finalidad y que hay transferencia, no el nombre de la empresa.
+//
 // GEMELO: igual en las dos apps. El listón se lee de `sombra.js`.
 
 /** La versión del texto. Se sube cuando el texto cambia en algo que importa. */
-export const VERSION_AVISO = '2026-12-16'
+export const VERSION_AVISO = '2026-12-25'
 
 /** Los puntos del aviso, en orden. Cada uno es `acepta.<id>` en los diccionarios. */
-export const PUNTOS_AVISO = Object.freeze(['info', 'experimentos', 'noDinero', 'riesgo', 'asistente', 'decision'])
+export const PUNTOS_AVISO = Object.freeze(['info', 'experimentos', 'noDinero', 'riesgo', 'asistente', 'datos', 'decision'])
 
 /** ¿Aceptó esta persona la versión de HOY del aviso? Ante la duda, no. */
 export function avisoAceptado(ficha) {
