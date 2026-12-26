@@ -1744,3 +1744,4 @@
 {"en":"2026-12-26T00:15:01.096Z","hora":0,"minuto":15,"vela":"2026-12-26 00:00:00","factorHora":1.02,"total":0,"nuevas":0,"disparo":"schedule"}
 {"en":"2026-12-26T01:21:25.724Z","hora":1,"minuto":21,"vela":"2026-12-26 01:00:00","factorHora":1.09,"total":0,"nuevas":0,"disparo":"schedule"}
 {"en":"2026-12-26T02:23:58.475Z","hora":2,"minuto":23,"vela":"2026-12-26 02:00:00","factorHora":0.93,"total":0,"nuevas":0,"disparo":"schedule"}
+{"en":"2026-12-26T03:00:26.959Z","hora":3,"minuto":0,"vela":"2026-12-26 02:00:00","factorHora":0.96,"total":0,"nuevas":0,"disparo":"schedule"}
