@@ -53,7 +53,9 @@ jobs:
         if: ${{ !inputs.cors }}
         uses: actions/checkout@v4
         with:
-          ref: datos
+          repository: Nestor-forex/nestor-forex-datos
+          ref: intradia
+          token: ${{ secrets.DATOS_TOKEN }}
           path: datos
       - uses: actions/setup-node@v4
         with:

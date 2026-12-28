@@ -23,10 +23,11 @@ on:
     - cron: '20 6 * * *'
   workflow_dispatch:
 
-# Escribe en la rama `datos`: por defecto el token de Actions es de solo
-# lectura.
+# Ya no escribe en este repositorio: los datos viven en el repositorio PRIVADO
+# `nestor-forex-datos` y se escriben con la llave DATOS_TOKEN (opción B,
+# parte 3). Por eso el token de Actions se queda en solo lectura.
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: tasas
@@ -46,7 +47,9 @@ jobs:
       - name: Traer los datos
         uses: actions/checkout@v4
         with:
-          ref: datos
+          repository: Nestor-forex/nestor-forex-datos
+          ref: intradia
+          token: ${{ secrets.DATOS_TOKEN }}
           path: datos
 
       - uses: actions/setup-node@v4
@@ -75,7 +78,7 @@ jobs:
           fi
           git commit -m "Tasas $(date -u +'%Y-%m-%d')"
           for i in 1 2 3; do
-            git pull --rebase origin datos && git push origin HEAD:datos && exit 0
+            git pull --rebase origin intradia && git push origin HEAD:intradia && exit 0
             sleep $((i * 5))
           done
           echo 'No se pudo guardar tras 3 intentos.'

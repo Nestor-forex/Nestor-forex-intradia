@@ -3411,3 +3411,27 @@ vuelve a subir.
   borraba todo lo que va detrás de `//`, y eso incluye `https://`.
 - ⚠️ La rama `datos` sigue pública hasta la parte 3, y los programas de GitHub
   la siguen leyendo.
+
+## La opción B, parte 3: los datos, en un repositorio privado (2026-12-25). En las dos apps
+
+Los datos (barrido, historial, historia, calendario, tasas, COT, oro, noticias,
+estacionalidad, precio del puente, reporte) dejan la rama `datos` PÚBLICA y
+pasan a **`Nestor-forex/nestor-forex-datos`** (privado): ramas `swing` e
+`intradia`, y las copias semanales en `respaldos-swing` y `respaldos-intradia`.
+
+- **Escriben** con la llave `DATOS_TOKEN` (secreto en los DOS repositorios,
+  Contents de lectura y escritura SOLO sobre el privado). Su token de Actions
+  pasa a solo lectura.
+- **Leen** desde GitHub con `app/scripts/lib/datos-privados.mjs` (solo Swing):
+  API de contenidos con `Accept: application/vnd.github.raw`. ⚠️ Sin la llave
+  falla diciendo «falta DATOS_TOKEN»; nunca cae a la rama pública, que ya no se
+  actualiza y daría datos viejos con cara de buenos.
+- **El puente de MT5** (`bridge_mt5.py`) escribe en la rama `swing` del
+  privado; la llave de su `token.txt` tiene que incluir ese repositorio.
+- `prueba-espejo-datos.mjs` (gemelo), bloque «Parte 3»: falla si un workflow
+  vuelve a traer o escribir `datos`/`respaldos` públicos, si una app escribe en
+  la rama de la otra, o si un guion vuelve a leer la rama pública.
+- ⚠️ **El orden de la mudanza** (el historial es irrecuperable): copiar las
+  ramas públicas al privado CON su historia antes de fusionar; fusionar; volver
+  a copiar lo escrito entre medias. Borrar las ramas públicas solo con permiso
+  de Néstor. Detalle en `notas/revision-seguridad-2026-12-25.md` §5.
