@@ -4,6 +4,7 @@ import { DIAS_EXTRA_FUNDADOR, DIAS_PRUEBA, FUNDADORES_MAX, PLANES_ELEGIBLES, con
 import { ADMIN_EMAIL } from '../lib/firebase'
 import { avisoAceptado, fechaAceptacion } from '../lib/aceptacion'
 import { useBandejaSoporte } from '../lib/useSoporte'
+import CuentasPorBorrar from './CuentasPorBorrar'
 
 // El color del aviso de vencimiento. Aquí SÍ hay colores —al revés que en la
 // correlación o el COT— porque aquí el color sí afirma algo verdadero y
@@ -28,7 +29,7 @@ function Cifra({ n, texto, color }) {
   )
 }
 
-export default function MiembrosTab({ usuarios, cargando, onAprobar, onRetirar, onFijarVence, onFijarPlan, onDarPrueba, onFundador, onIrSoporte }) {
+export default function MiembrosTab({ usuarios, cargando, onAprobar, onRetirar, onFijarVence, onFijarPlan, onDarPrueba, onFundador, onAvisoBorrado, onIrSoporte }) {
   const t = useT()
   const hoy = hoyUTC()
   const nFundadores = contarFundadores(usuarios)
@@ -91,6 +92,10 @@ export default function MiembrosTab({ usuarios, cargando, onAprobar, onRetirar, 
         )}
         <div style={{ fontSize: 11.5, color: 'var(--text-muted)', lineHeight: 1.5 }}>{t('miembros.conteo.nota', { total: cuenta.total })}</div>
       </div>
+      {/* LAS CUENTAS ABANDONADAS (2026-12-29): las que hay que avisar antes de
+          borrar. `cuentasPorBorrar` usa la MISMA cuenta que el robot. */}
+      {onAvisoBorrado && <CuentasPorBorrar usuarios={usuarios} hoy={hoy} adminEmail={ADMIN_EMAIL} onAvisoBorrado={onAvisoBorrado} />}
+
       <div style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.5 }}>
         {t('miembros.intro')}
       </div>

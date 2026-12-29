@@ -31,6 +31,7 @@ import { recorridoVisto } from './lib/recorrido'
 import AceptarAviso from './components/AceptarAviso'
 import { avisoAceptado } from './lib/aceptacion'
 import { useConstancia } from './lib/useConstancia'
+import { useUltimaVisita } from './lib/useUltimaVisita'
 import { useEstilo } from './lib/useEstilo'
 import MiEstilo from './components/MiEstilo'
 import SetupDetalle from './components/SetupDetalle'
@@ -129,6 +130,8 @@ export default function App() {
   const [detalleId, setDetalleId] = useState(null)
   // «Analista constante»: apunta el día al abrir el tablero completo (una vez al día).
   useConstancia(authUser?.uid, perfil, perfilEstado === 'aprobado' && tab === 'tablero')
+  // La última visita, para saber qué cuentas llevan 24 meses sin uso (2026-12-29).
+  useUltimaVisita(authUser?.uid, perfil)
   // Datos con los que llega precargado el formulario del Diario cuando se
   // anota un setup desde su detalle.
   const [prellenarDiario, setPrellenarDiario] = useState(null)
@@ -487,7 +490,7 @@ export default function App() {
                 />
               )}
               {tab === 'admin' && esAdmin && (
-                <MiembrosTab usuarios={miembros.usuarios} cargando={miembros.cargando} onAprobar={miembros.aprobar} onRetirar={miembros.retirar} onFijarVence={miembros.fijarVence} onFijarPlan={miembros.fijarPlan} onDarPrueba={miembros.darPrueba} onFundador={miembros.fijarFundador} onIrSoporte={() => { setTab('soporte'); window.scrollTo?.(0, 0) }} />
+                <MiembrosTab usuarios={miembros.usuarios} cargando={miembros.cargando} onAprobar={miembros.aprobar} onRetirar={miembros.retirar} onFijarVence={miembros.fijarVence} onFijarPlan={miembros.fijarPlan} onDarPrueba={miembros.darPrueba} onFundador={miembros.fijarFundador} onAvisoBorrado={miembros.marcarAvisoBorrado} onIrSoporte={() => { setTab('soporte'); window.scrollTo?.(0, 0) }} />
               )}
             </main>
             <BottomNav tab={tab} onTab={setTab} esAdmin={esAdmin} />

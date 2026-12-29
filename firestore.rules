@@ -189,7 +189,7 @@ service cloud.firestore {
             && request.resource.data.diff(resource.data).affectedKeys()
                  .hasOnly(['nombre', 'seguimiento', 'avisos', 'perfilRiesgo', 'plantillas',
                           'avisosExp_swing', 'avisosExp_intradia', 'avisosInt', 'diasTablero', 'estilo',
-                          'curso', 'seguimientoSolicitado', 'aviso', 'correoConfirmado'])
+                          'curso', 'seguimientoSolicitado', 'aviso', 'correoConfirmado', 'ultimaVisita'])
             && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['correoConfirmado'])
                 || (request.resource.data.correoConfirmado == true
                     && request.auth.token.email_verified == true))
@@ -203,6 +203,14 @@ service cloud.firestore {
                     && request.resource.data.aviso.version is string
                     && request.resource.data.aviso.version.size() <= 20
                     && request.resource.data.aviso.el == request.time))
+            // ⚠️ AMPLIADA EL 2026-12-29 con `ultimaVisita`: el día en que la
+            // persona abrió la app por última vez (`src/lib/abandono.js`), para
+            // saber qué cuentas llevan 24 meses sin uso. Solo la hora del
+            // SERVIDOR: nadie puede escribirse una visita en el futuro para que
+            // su cuenta no se borre nunca. La marca del aviso (`avisoBorrado`)
+            // NO está en la lista: la escribe solo el administrador.
+            && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['ultimaVisita'])
+                || request.resource.data.ultimaVisita == request.time)
             // ⚠️ AMPLIADA EL 2026-11-19 con `seguimientoSolicitado`: la persona
             // pide activar el seguimiento hacia adelante del laboratorio
             // (servicio adicional). Solo puede escribir la hora del servidor.

@@ -53,7 +53,8 @@ export function useAuthUser() {
     cargandoAuth: false,
     perfil,
     perfilEstado: 'aprobado',
-    esAdmin: false,
+    // `?admin=1` enseña la pestaña Miembros (2026-12-29, cuentas abandonadas).
+    esAdmin: params().get('admin') === '1',
     registrar: async () => ({ ok: false }),
     ingresar: async () => ({ ok: false }),
     salir: () => {},
@@ -163,8 +164,26 @@ export function usePractica() {
   return { ops, cargando: false, crear, borrar, abiertas: ops.filter((o) => !o.estado).length }
 }
 
+// `?miembros=abandono` llena la pestaña Miembros con fichas de MUESTRA en los
+// tres puntos de las cuentas abandonadas (por avisar, avisada, lista para
+// borrar), con fechas relativas al día de hoy. Nombres y correos inventados.
+function diaRel(diasAtras) {
+  return new Date(Date.now() - diasAtras * 86_400_000).toISOString().slice(0, 10)
+}
+function miembrosDeMuestra() {
+  if (params().get('miembros') !== 'abandono') return []
+  return [
+    { uid: 'm1', nombre: 'Persona de ejemplo A', email: 'a@ejemplo.com', estado: 'retirado', numero: 'NS0007', creado: diaRel(900), venceEl: diaRel(735) },
+    { uid: 'm2', nombre: 'Persona de ejemplo B', email: 'b@ejemplo.com', estado: 'retirado', creado: diaRel(900), venceEl: diaRel(745), avisoBorrado: diaRel(10) },
+    { uid: 'm3', nombre: 'Persona de ejemplo C', email: 'c@ejemplo.com', estado: 'retirado', numero: 'NF0003', creado: diaRel(1000), venceEl: diaRel(800), avisoBorrado: diaRel(40) },
+    { uid: 'm4', nombre: 'Persona de ejemplo D', email: 'd@ejemplo.com', estado: 'aprobado', plan: 'completa', creado: diaRel(100), venceEl: diaRel(-20) },
+  ]
+}
 export function useMembers() {
-  return { usuarios: [], cargando: false, aprobar: async () => {}, retirar: async () => {}, fijarVence: async () => {} }
+  const [usuarios, setU] = useState(miembrosDeMuestra)
+  const marcarAvisoBorrado = async (uid, si = true) =>
+    setU((xs) => xs.map((u) => (u.uid === uid ? { ...u, avisoBorrado: si ? diaRel(0) : undefined } : u)))
+  return { usuarios, cargando: false, aprobar: async () => {}, retirar: async () => {}, fijarVence: async () => {}, marcarAvisoBorrado }
 }
 
 // Las plantillas y el estilo se guardan EN MEMORIA durante la grabación

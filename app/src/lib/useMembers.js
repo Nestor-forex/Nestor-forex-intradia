@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { collection, deleteField, doc, onSnapshot, orderBy, query, runTransaction, updateDoc } from 'firebase/firestore'
+import { collection, deleteField, doc, onSnapshot, orderBy, query, runTransaction, serverTimestamp, updateDoc } from 'firebase/firestore'
 import { ADMIN_EMAIL, db } from './firebase'
 import { DIAS_EXTRA_FUNDADOR, DIAS_PRUEBA, PLANES_ELEGIBLES, PREFIJOS_NUMERO, formatoNumero } from './planes'
 import { esFechaISO, extender, hoyUTC } from './vencimientos'
@@ -122,5 +122,12 @@ export function useMembers(activo) {
     })
   }
 
-  return { usuarios, cargando, aprobar, retirar, fijarVence, fijarPlan, darPrueba, fijarFundador }
+  // ⚠️ LAS CUENTAS ABANDONADAS (2026-12-29). El administrador avisa por correo
+  // a mano y lo anota aquí. El robot (`borrar-abandonadas.mjs`) solo borra lo
+  // que se avisó hace 30 días o más (`src/lib/abandono.js`). La hora la pone el
+  // servidor; deshacerlo quita la marca y el robot vuelve a no poder borrar.
+  const marcarAvisoBorrado = (uid, si = true) =>
+    updateDoc(doc(db, 'users', uid), { avisoBorrado: si ? serverTimestamp() : deleteField() })
+
+  return { usuarios, cargando, aprobar, retirar, fijarVence, fijarPlan, darPrueba, fijarFundador, marcarAvisoBorrado }
 }

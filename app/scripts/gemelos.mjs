@@ -243,6 +243,13 @@ export const GEMELOS = [
   'src/lib/useAuthUser.js',
   'src/lib/useMembers.js',
   'src/lib/vencimientos.js',
+  // Las cuentas abandonadas (2026-12-29): la misma cuenta de fechas en las dos
+  // apps (comparten `users`), la última visita y la sección de Miembros. El
+  // robot que borra vive solo en Swing.
+  'src/lib/abandono.js',
+  'src/lib/useUltimaVisita.js',
+  'src/components/CuentasPorBorrar.jsx',
+  'scripts/prueba-abandono.mjs',
   'scripts/lib/firestore-rest.mjs',
   'scripts/prueba-aviso-real.mjs',
   'scripts/prueba-importar.mjs',
