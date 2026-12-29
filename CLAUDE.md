@@ -3435,3 +3435,16 @@ pasan a **`Nestor-forex/nestor-forex-datos`** (privado): ramas `swing` e
   ramas públicas al privado CON su historia antes de fusionar; fusionar; volver
   a copiar lo escrito entre medias. Borrar las ramas públicas solo con permiso
   de Néstor. Detalle en `notas/revision-seguridad-2026-12-25.md` §5.
+
+---
+
+# Las cuentas abandonadas (2026-12-29). Mitad de Intradía
+
+Cambio emparejado con Swing (misma rama). Aquí van las piezas GEMELAS:
+`src/lib/abandono.js`, `src/lib/useUltimaVisita.js`,
+`src/components/CuentasPorBorrar.jsx`, `scripts/prueba-abandono.mjs`, más
+`firestore.rules` (`ultimaVisita`), `MiembrosTab.jsx` y `useMembers.js`.
+
+**El robot que borra vive SOLO en Swing** (`borrar-abandonadas.mjs`), como el
+de vencimientos: las dos apps comparten la colección `users`. Está APAGADO
+(`BORRADO_ENCENDIDO = false`). El detalle está en el `CLAUDE.md` de Swing.
