@@ -3448,3 +3448,12 @@ Cambio emparejado con Swing (misma rama). Aquí van las piezas GEMELAS:
 **El robot que borra vive SOLO en Swing** (`borrar-abandonadas.mjs`), como el
 de vencimientos: las dos apps comparten la colección `users`. Está APAGADO
 (`BORRADO_ENCENDIDO = false`). El detalle está en el `CLAUDE.md` de Swing.
+
+---
+
+# El R:R promedio en «Tus números por grupos» (2026-12-30)
+
+Mitad de Intradía del cambio emparejado (detalle en el `CLAUDE.md` de Swing).
+`rrPromedio` (`diagnostico.js`, gemelo) es el R:R REALIZADO: ganancia media de
+las ganadas ÷ pérdida media de las perdidas, porque el Diario no guarda el
+Stop-loss. Al lado, el acierto para no perder y el real con su ±.

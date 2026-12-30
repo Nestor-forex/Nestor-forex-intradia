@@ -85,6 +85,35 @@ export default function Diagnostico({ trades }) {
           {/* ⚠️ PRIMERO, antes de cualquier número. */}
           <div style={{ fontSize: 12, color: 'var(--text-secondary)', lineHeight: 1.5, marginTop: 8 }}>{tr('diag.aviso')}</div>
 
+          {/* El R:R promedio, arriba de los cortes: es el número que dice si el
+              acierto de abajo alcanza. ⚠️ Sin color: un R:R alto con un
+              acierto bajo pierde igual, y el color afirmaría lo contrario. */}
+          {d.rr ? (
+            <div style={{ marginTop: 12 }}>
+              <div style={{ fontSize: 11, textTransform: 'uppercase', letterSpacing: 0.4, color: 'var(--text-muted)', marginBottom: 4 }}>{tr('diag.rrTitulo')}</div>
+              <div style={{ fontSize: 20, fontWeight: 700, color: 'var(--text)' }}>{num('1 : ' + d.rr.rr.toFixed(2))}</div>
+              <div style={{ fontSize: 12, color: 'var(--text-secondary)', lineHeight: 1.5, marginTop: 4 }}>
+                {tr('diag.rrMedias', {
+                  // Aislados (LRI/PDI): en árabe el signo se iría al otro lado.
+                  ganada: '\u2066+' + d.rr.mediaGanada.toFixed(2) + '\u2069',
+                  perdida: '\u2066−' + d.rr.mediaPerdida.toFixed(2) + '\u2069',
+                  ganadas: d.rr.ganadas,
+                  perdidas: d.rr.perdidas,
+                })}
+              </div>
+              <div style={{ fontSize: 12, color: 'var(--text-secondary)', lineHeight: 1.5, marginTop: 4 }}>
+                {tr('diag.rrEquilibrio', {
+                  equilibrio: Math.round(d.rr.equilibrio),
+                  acierto: Math.round(d.rr.acierto),
+                  margen: d.rr.margen,
+                })}
+              </div>
+              <div style={{ fontSize: 11.5, color: 'var(--text-muted)', lineHeight: 1.5, marginTop: 4 }}>{tr('diag.rrNota')}</div>
+            </div>
+          ) : (
+            <div style={{ fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.5, marginTop: 12 }}>{tr('diag.rrSinDatos')}</div>
+          )}
+
           {bloque(tr('diag.tipo'), d.tipoDePar.map((g) => fila(tr(g.clave === 'cruces' ? 'diag.cruces' : 'diag.dolar'), g)))}
           {bloque(tr('diag.direccion'), d.direccion.map((g) => fila(tr('direccion.' + g.clave), g)))}
 

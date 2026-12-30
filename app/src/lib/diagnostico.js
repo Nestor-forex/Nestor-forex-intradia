@@ -161,10 +161,62 @@ export function lotes(trades) {
   }
 }
 
+// ─────────────────────────────────────────────────────────────────────────
+// El R:R promedio (2026-12-30)
+// ─────────────────────────────────────────────────────────────────────────
+//
+// ⚠️ ES EL R:R REALIZADO, NO EL PLANEADO. El Diario no guarda el Stop-loss de
+// cada operación (solo par, dirección, lote y resultado), así que no se puede
+// saber cuánto se arriesgó en cada una. Lo que sí se sabe es lo que pasó:
+//
+//     R:R = ganancia media de las que ganaste ÷ pérdida media de las que perdiste
+//
+// Es la cifra que enseñan los diarios de trading, y la que decide si un acierto
+// alcanza: con un R:R de 1,5 basta acertar más del 40 % para no perder.
+//
+// ⚠️ EL ACIERTO PARA NO PERDER ES LA MISMA CUENTA QUE `aciertoDeEquilibrio` del
+// laboratorio (100 ÷ (1 + R:R)). No se importa porque `laboratorio.js` importa
+// este archivo y sería un círculo; `prueba-diario.mjs` comprueba que den igual.
+//
+// ⚠️ LOS EMPATES NO ENTRAN EN NINGUNO DE LOS DOS LADOS, y el acierto que se
+// compara se cuenta también sin ellos: si no, se compararían dos cuentas hechas
+// sobre operaciones distintas.
+//
+// ⚠️ SIN UNA GANADA Y UNA PERDIDA NO HAY R:R: devuelve `null`, nunca 0 ni
+// infinito. Con solo ganadas el R:R «infinito» se leería como un resultado
+// extraordinario, y es solo que todavía no ha llegado la primera pérdida.
+//
+// ⚠️ Va en dinero, así que si el lote cambia mucho de una operación a otra el
+// número mezcla tamaños. La pantalla lo dice.
+export function rrPromedio(trades) {
+  const lista = (Array.isArray(trades) ? trades : []).filter(cerrada)
+  const ganadas = lista.filter((t) => t.pl > 0)
+  const perdidas = lista.filter((t) => t.pl < 0)
+  if (!ganadas.length || !perdidas.length) return null
+
+  const mediaGanada = ganadas.reduce((a, t) => a + t.pl, 0) / ganadas.length
+  const mediaPerdida = Math.abs(perdidas.reduce((a, t) => a + t.pl, 0) / perdidas.length)
+  const rr = mediaGanada / mediaPerdida
+  const n = ganadas.length + perdidas.length
+  return {
+    rr,
+    mediaGanada,
+    mediaPerdida,
+    ganadas: ganadas.length,
+    perdidas: perdidas.length,
+    empates: lista.length - n,
+    // El acierto que haría falta con ese R:R para no perder, y el que hubo.
+    equilibrio: 100 / (1 + rr),
+    acierto: (ganadas.length / n) * 100,
+    margen: margen(n),
+  }
+}
+
 // Todo junto, que es lo que pinta la pantalla.
 export function diagnostico(trades, minimoPorPar = MINIMO_PARA_ENSEÑAR) {
   return {
     total: resumir(trades),
+    rr: rrPromedio(trades),
     tipoDePar: porTipoDePar(trades),
     direccion: porDireccion(trades),
     pares: porPar(trades, minimoPorPar),
