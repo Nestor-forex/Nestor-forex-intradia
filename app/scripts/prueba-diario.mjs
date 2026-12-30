@@ -21,6 +21,7 @@ import {
   porPar,
   porTipoDePar,
   resumir,
+  rrPromedio,
 } from '../src/lib/diagnostico.js'
 
 let hechas = 0
@@ -219,6 +220,50 @@ console.log('9. ⚠️ La explicación del ± va en la PANTALLA, y en su orden')
   const textos = fileURLToPath(new URL('../src/lib/i18n/textos/', import.meta.url))
   for (const archivo of readdirSync(textos).filter((f) => f.endsWith('.js'))) {
     ok(/\n\s*moneda: /.test(readFileSync(join(textos, archivo), 'utf8')), `${archivo} tiene diag.moneda`)
+  }
+}
+
+console.log('10. El R:R promedio: el que se logró, no el planeado')
+{
+  // Tres ganadas (+30, +60, +30 → media 40) y dos perdidas (−20, −30 → media
+  // 25), más un empate y una abierta que no cuentan. R:R = 40/25 = 1,6.
+  const lista = [
+    op('EUR/USD', 'Compra', 30),
+    op('EUR/USD', 'Compra', 60),
+    op('GBP/USD', 'Venta', 30),
+    op('EUR/CHF', 'Compra', -20),
+    op('USD/JPY', 'Venta', -30),
+    op('AUD/USD', 'Compra', 0),
+    op('NZD/USD', 'Compra', 99, { estado: 'abierta' }),
+  ]
+  const r = rrPromedio(lista)
+  ok(r && Math.abs(r.rr - 1.6) < 1e-9, `R:R = 1,6 (sale ${r?.rr})`)
+  ok(r && r.mediaGanada === 40 && r.mediaPerdida === 25, 'las dos medias cuadran (40 y 25)')
+  ok(r && r.ganadas === 3 && r.perdidas === 2 && r.empates === 1, 'el empate no entra en ningún lado y la abierta no cuenta')
+  ok(r && r.acierto === 60, 'el acierto se cuenta SIN empates (3 de 5 = 60 %)')
+  ok(r && r.margen === margen(5), 'el margen es el de las 5 que entran')
+
+  // ⚠️ El acierto para no perder es la MISMA cuenta del laboratorio. No se
+  // importa allí (sería un círculo): se comprueba aquí.
+  const { aciertoDeEquilibrio } = await import('../src/lib/laboratorio.js')
+  for (const rr of [0.5, 1, 1.5, 1.6, 2, 3]) {
+    const x = rrPromedio([op('EUR/USD', 'Compra', rr * 10), op('EUR/USD', 'Compra', -10)])
+    ok(Math.round(x.equilibrio) === aciertoDeEquilibrio(rr), `con R:R ${rr} el equilibrio es el del laboratorio (${aciertoDeEquilibrio(rr)} %)`)
+  }
+
+  // ⚠️ Sin una ganada Y una perdida no hay R:R: null, nunca 0 ni infinito.
+  ok(rrPromedio([op('EUR/USD', 'Compra', 10), op('EUR/USD', 'Compra', 5)]) === null, 'solo ganadas → null (no «infinito»)')
+  ok(rrPromedio([op('EUR/USD', 'Compra', -10)]) === null, 'solo perdidas → null (no 0)')
+  ok(rrPromedio([]) === null && rrPromedio(null) === null, 'sin operaciones → null')
+  ok(diagnostico(lista).rr?.rr === r.rr, 'diagnostico() lo trae')
+
+  // La pantalla lo pinta y los 13 idiomas traen sus textos.
+  const pantalla = readFileSync(fileURLToPath(new URL('../src/components/Diagnostico.jsx', import.meta.url)), 'utf8')
+  ok(/d\.rr\b/.test(pantalla) && /diag\.rrSinDatos/.test(pantalla), 'Diagnostico.jsx enseña el R:R y el caso sin datos')
+  const textos = fileURLToPath(new URL('../src/lib/i18n/textos/', import.meta.url))
+  for (const archivo of readdirSync(textos).filter((f) => f.endsWith('.js'))) {
+    const s = readFileSync(join(textos, archivo), 'utf8')
+    ok(['rrTitulo', 'rrMedias', 'rrEquilibrio', 'rrNota', 'rrSinDatos'].every((k) => new RegExp(`\\n\\s*${k}: `).test(s)), `${archivo} trae los cinco textos del R:R`)
   }
 }
 
